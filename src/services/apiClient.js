@@ -30,11 +30,18 @@ async function request(path, options = {}, retry = true) {
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
   if (options.hostelId) headers.set('X-Hostel-Id', options.hostelId)
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-    credentials: 'include',
-  })
+  let response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+      credentials: 'include',
+    })
+  } catch (cause) {
+    const error = new Error(`Cannot reach the backend at ${API_BASE_URL}. Start it and try again.`)
+    error.cause = cause
+    throw error
+  }
 
   if (response.status === 401 && retry && !path.startsWith('/auth/')) {
     try {

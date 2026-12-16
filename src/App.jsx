@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router'
 import AppLayout from './layouts/AppLayout.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import ResidentsPage from './pages/ResidentsPage.jsx'
@@ -31,23 +31,23 @@ function LoginRoute() {
   return <LoginPage />
 }
 
+const router = createBrowserRouter([
+  { path: '/login', element: <LoginRoute /> },
+  {
+    path: '/',
+    element: <PrivateLayout />,
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: 'hostels/new', element: <CreateHostelPage /> },
+      { path: 'residents', element: <ResidentsPage /> },
+      { path: 'rooms', element: <RoomsPage /> },
+      { path: 'rent', element: <RentPage /> },
+      { path: 'deposits', element: <DepositsPage /> },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+])
+
 export default function App() {
-  return (
-    <AuthProvider>
-      <HostelProvider>
-        <Routes>
-          <Route path="/login" element={<LoginRoute />} />
-          <Route element={<PrivateLayout />}>
-            <Route index element={<DashboardPage />} />
-            <Route path="hostels/new" element={<CreateHostelPage />} />
-            <Route path="residents" element={<ResidentsPage />} />
-            <Route path="rooms" element={<RoomsPage />} />
-            <Route path="rent" element={<RentPage />} />
-            <Route path="deposits" element={<DepositsPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
-      </HostelProvider>
-    </AuthProvider>
-  )
+  return <AuthProvider><HostelProvider><RouterProvider router={router} /></HostelProvider></AuthProvider>
 }

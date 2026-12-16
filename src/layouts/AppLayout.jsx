@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useState } from 'react'
+import { Icon } from '../components/Icon.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useHostels } from '../context/HostelContext.jsx'
 
@@ -10,26 +11,6 @@ const navigation = [
   { to: '/rent', label: 'Rent & payments', icon: 'receipt' },
   { to: '/deposits', label: 'Security deposits', icon: 'safe' },
 ]
-
-function Icon({ name, size = 19 }) {
-  const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
-  const paths = {
-    grid: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></>,
-    people: <><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M17 11a3.5 3.5 0 0 0 0-7m4 16v-1.5a4 4 0 0 0-3-3.87"/></>,
-    bed: <><path d="M3 19v-9m0 5h18v4M3 12h18a2 2 0 0 1 2 2v1H3z"/><path d="M7 12V8a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v4"/></>,
-    receipt: <><path d="M6 3.5h12a1 1 0 0 1 1 1v16l-3.5-2-3.5 2-3.5-2-3.5 2v-17a1 1 0 0 1 1-1Z"/><path d="M8.5 8h7m-7 4h7m-7 4h3"/></>,
-    safe: <><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 5V3h10v2m-6 4h5m-5 4h5m-9-4v4"/></>,
-    search: <><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></>,
-    bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></>,
-    chevron: <path d="m7 10 5 5 5-5"/>,
-    plus: <><path d="M12 5v14M5 12h14"/></>,
-    arrow: <><path d="M5 12h14m-6-6 6 6-6 6"/></>,
-    dots: <><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>,
-  }
-  return <svg {...common}>{paths[name]}</svg>
-}
-
-export { Icon }
 
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)

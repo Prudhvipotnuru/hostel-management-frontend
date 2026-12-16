@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Icon } from '../layouts/AppLayout.jsx'
+import { Icon } from '../components/Icon.jsx'
 import { useHostels } from '../context/HostelContext.jsx'
 import { api } from '../services/apiClient.js'
 
