@@ -1,0 +1,5 @@
+import { Icon } from '../layouts/AppLayout.jsx'
+
+export default function ResidentsPage() {
+  return <div className="page-content feature-page"><div className="page-heading-row"><div><p className="eyebrow">PEOPLE</p><h1>Residents</h1><p className="page-subtitle">Manage check-ins, stay details, and resident history.</p></div><button className="button-primary"><Icon name="plus" size={17} /> Add resident</button></div><div className="panel feature-panel"><div className="feature-toolbar"><div className="search-field"><Icon name="search" size={17}/><span>Search residents by name or phone</span></div><button className="filter-button">All residents <Icon name="chevron" size={15}/></button></div><div className="empty-state"><span className="empty-icon"><Icon name="people" size={23}/></span><h2>Resident records will appear here</h2><p>Once connected to the backend, you’ll be able to add residents, check them in, and review their stay and rent history.</p><button className="button-primary"><Icon name="plus" size={17}/> Add resident</button></div></div></div>
+}

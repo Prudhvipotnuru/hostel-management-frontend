@@ -1,0 +1,5 @@
+import { Icon } from '../layouts/AppLayout.jsx'
+
+export default function RoomsPage() {
+  return <div className="page-content feature-page"><div className="page-heading-row"><div><p className="eyebrow">HOSTEL SETUP</p><h1>Rooms & beds</h1><p className="page-subtitle">See every bed’s availability and who’s staying in it.</p></div><button className="button-primary"><Icon name="plus" size={17} /> Add room</button></div><div className="panel feature-panel"><div className="feature-toolbar"><div className="tab-group"><button className="selected-tab">All rooms <span>—</span></button><button>Available beds</button><button>Occupied beds</button></div><button className="filter-button">All floors <Icon name="chevron" size={15}/></button></div><div className="empty-state"><span className="empty-icon"><Icon name="bed" size={23}/></span><h2>Your room and bed list starts here</h2><p>Create a room, set its number of beds, and track each bed individually as residents move in and out.</p><button className="button-primary"><Icon name="plus" size={17}/> Add first room</button></div></div></div>
+}
