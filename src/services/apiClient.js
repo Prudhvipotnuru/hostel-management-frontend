@@ -1,0 +1,68 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1').replace(/\/$/, '')
+
+let accessToken = null
+let refreshPromise = null
+
+export function setAccessToken(token) {
+  accessToken = token
+}
+
+async function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    }).then(async (response) => {
+      const body = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(body.detail || body.message || 'Your session has expired. Please sign in again.')
+      accessToken = body.accessToken
+      return body
+    }).finally(() => {
+      refreshPromise = null
+    })
+  }
+  return refreshPromise
+}
+
+async function request(path, options = {}, retry = true) {
+  const headers = new Headers(options.headers || {})
+  if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
+  if (options.hostelId) headers.set('X-Hostel-Id', options.hostelId)
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+    credentials: 'include',
+  })
+
+  if (response.status === 401 && retry && !path.startsWith('/auth/')) {
+    try {
+      await refreshSession()
+      return request(path, options, false)
+    } catch {
+      accessToken = null
+      window.dispatchEvent(new Event('hms:session-expired'))
+    }
+  }
+
+  if (response.status === 204) return null
+  const body = await response.json().catch(() => null)
+  if (!response.ok) {
+    const error = new Error(body?.detail || body?.message || `Request failed (${response.status})`)
+    error.status = response.status
+    error.fieldErrors = body?.fieldErrors || {}
+    throw error
+  }
+  return body
+}
+
+export const api = {
+  get: (path, options = {}) => request(path, options),
+  post: (path, body, options = {}) => request(path, { ...options, method: 'POST', body: JSON.stringify(body) }),
+  patch: (path, body, options = {}) => request(path, { ...options, method: 'PATCH', body: JSON.stringify(body) }),
+  delete: (path, options = {}) => request(path, { ...options, method: 'DELETE' }),
+  refreshSession,
+  setAccessToken,
+  baseUrl: API_BASE_URL,
+}

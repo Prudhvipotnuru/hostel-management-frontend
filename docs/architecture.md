@@ -8,13 +8,13 @@ src/
   main.jsx                React entry point and browser router
   layouts/                Shared navigation and application shell
   pages/                  Route-level screens
-  services/               Shared API client (to add with API integration)
-  context/                Authentication and selected-hostel state (to add)
+  services/               Shared API client
+  context/                Authentication and selected-hostel state
   features/               Feature-specific components and workflows (to grow)
   utils/                  Formatting and shared helpers (to add)
 ```
 
-Start with route-level screens and a small shared shell. Move feature behavior into `features/` as the workflows are implemented. Avoid adding a state library until the app needs one. Authentication and selected hostel belong in lightweight React context; server data stays with the screen or feature that loads it.
+The current implementation starts with route-level screens and a small shared shell. Move feature behavior into `features/` as the workflows grow. Avoid adding a state library until the app needs one. Authentication and selected-hostel state live in lightweight React context; server data stays with the screen that loads it.
 
 ## First-release navigation
 
@@ -24,7 +24,7 @@ Start with route-level screens and a small shared shell. Move feature behavior i
 - Rent and payments
 - Security deposits
 
-Expenses and reports are deferred. Every hostel-specific view should display the selected hostel context. The current UI is a preview shell: dashboard sample values and names are illustrative, and feature screens contain no live data.
+Expenses and reports are deferred. Every hostel-specific view displays the selected hostel context. Dashboard, residents, rooms/beds, rent/payment, and deposit screens load through the backend API. Loading, empty, and API error states replace sample financial figures.
 
 ## Ownership and tenant isolation
 
@@ -54,36 +54,28 @@ The prorated daily rate is entered by the owner (prefilled from hostel defaults)
 
 Use a short-lived JWT access token held in memory and a refresh token in a `Secure`, `HttpOnly`, `SameSite` cookie. The backend provides login, refresh, logout, and current-owner endpoints, and enforces owner-level authorization for every protected endpoint. The frontend must not be treated as an authorization layer.
 
-## API conventions (proposed, not yet implemented)
+## API conventions
 
-Base URL comes from `VITE_API_BASE_URL` (example: `http://localhost:8080/api/v1`). Authenticated hostel-specific calls include `X-Hostel-Id`. JSON errors should have a stable code, human-readable message, and optional field errors. Backend status and balances are authoritative.
+Base URL comes from `VITE_API_BASE_URL` (example: `http://localhost:8080/api/v1`). Authenticated hostel-specific calls include `X-Hostel-Id`. API errors carry a stable code and message, with field errors for validation. Backend statuses and balances are authoritative.
 
 | Capability | Proposed endpoint | Notes |
 |---|---|---|
-| Login | `POST /auth/login` | Email or phone plus password; refresh cookie set by backend. |
-| Refresh / logout / session | `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me` | Refresh cookie; me returns owner summary. |
-| Hostels | `GET /hostels`, `POST /hostels`, `GET/PATCH /hostels/{hostelId}` | Only the authenticated owner's hostels. |
-| Hostel defaults | `GET/PATCH /hostels/{hostelId}/settings` | Includes default daily and monthly rent. |
-| Dashboard | `GET /dashboard?from=YYYY-MM-DD&to=YYYY-MM-DD` | Hostel header required; summary and recent activity. |
-| Rooms and beds | `GET/POST /rooms`, `GET/PATCH /rooms/{roomId}`, `POST /rooms/{roomId}/beds`, `PATCH /beds/{bedId}` | Individual beds and occupancy. |
-| Residents | `GET/POST /residents`, `GET/PATCH /residents/{residentId}` | List search/status/pagination; hostel-scoped phone uniqueness. |
-| Check-in/out | `POST /residents/{residentId}/check-ins`, `POST /residents/{residentId}/checkouts` | Check-in terms and optional bed; checkout date and reviewed deposit actions. |
-| Allocation history | `GET /residents/{residentId}/bed-allocations` | Current and previous bed assignments. |
-| Rent terms | `GET/POST /residents/{residentId}/rent-terms` | Default values may be overridden; changes effective-dated. |
-| Rent records | `GET /rent-records?status=&residentId=&from=&to=` | Dues are records with outstanding balance; GET has no write side effects. |
-| Rent generation | Backend daily job; optional `POST /rent-records/generation` for an explicit owner action | Idempotent per resident and covered period; no duplicate charges. |
-| Payments | `GET/POST /payments`, `GET /residents/{residentId}/payments` | Create a payment and allocation instructions; return applied and unallocated credit amounts. |
-| Deposit history | `GET/POST /residents/{residentId}/deposit-transactions` | Collection, deduction, and refund transactions, separate from rent. |
+| Owner provisioning | `POST /admin/owners` | Backend-only operation protected by `X-Provisioning-Key`; password is BCrypt hashed. |
+| Login | `POST /auth/login` | Email or phone plus password; backend sets the refresh cookie and returns short-lived access JWT. |
+| Refresh / logout / session | `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me` | Rotating refresh cookie; me returns owner summary. |
+| Hostels | `GET /hostels`, `POST /hostels` | Lists only the authenticated owner's hostels; create includes default rent settings. |
+| Dashboard | `GET /dashboard` | Requires `X-Hostel-Id`; returns current occupancy, month collection, and due/overdue rent. |
+| Rooms and beds | `GET/POST /rooms`, `GET /beds` | Creating a room creates its individual bed records. |
+| Residents | `GET/POST /residents` | Check-in is hostel-scoped, resident phone is globally unique, rent defaults prefill terms, bed assignment is optional. |
+| Check-in/out | `POST /residents/{residentId}/checkouts`, `POST /residents/{residentId}/bed-allocations` | Checkout releases the bed and preserves rent history even when dues remain. |
+| Rent terms | `POST /residents/{residentId}/rent-terms/preview`, `PATCH /residents/{residentId}/rent-terms` | Preview effective date and prorated transition before confirming the next-cycle change. |
+| Rent records | `GET /rent-records?outstandingOnly=true` | Returns each charge, paid amount, outstanding balance, due date, and status. GET has no write side effects. |
+| Rent generation | Backend daily job at the cycle boundary | Creates later cycle records idempotently; check-in creates the initial prorated and full-cycle records. |
+| Payments | `GET/POST /payments`, `POST /payments/{paymentId}/allocations` | Record payments, allocate to rent records, retain excess as rent credit, and allocate that credit later. |
+| Deposit history | `GET/POST /residents/{residentId}/deposit-transactions` | Collections, deductions, and refunds remain separate from rent. |
 
-For money, use a consistent decimal representation such as JSON decimal strings backed by PostgreSQL `NUMERIC(12,2)`. Backend validation must cover ownership, date ranges, duplicate period generation, occupied-bed conflicts, nonpositive amounts, and invalid payment allocation. Suggested conflict status is `409`; validation errors `400`; unauthenticated requests `401`.
+Money uses PostgreSQL `NUMERIC(12,2)` and is returned as JSON numbers. The backend checks ownership, date ranges, duplicate period generation, occupied-bed conflicts, positive payment amounts, and payment allocation limits. Conflicts return `409`, validation errors `400`, and unauthenticated requests `401`.
 
-## Development sequence
+## First release status
 
-1. Establish the app shell, route placeholders, configuration, and documented business rules.
-2. Agree and document backend DTOs, then implement the reusable API client and authentication flow.
-3. Add hostel setup and selected-hostel context.
-4. Build rooms, beds, resident, and allocation workflows.
-5. Build rent settings, rent records, payments, and deposits.
-6. Connect dashboard data and refine loading, empty, error, and responsive states.
-
-Implement one end-to-end workflow at a time and explain the backend contract before integrating each feature.
+Owner authentication, hostel setup, rooms and beds, resident lifecycle, rent records, payment allocations, security deposits, and dashboard workflows are connected to the backend. Expenses and reports remain deferred. Configure `VITE_API_BASE_URL` to the backend's `/api/v1` base URL before starting Vite.

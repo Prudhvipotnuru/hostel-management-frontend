@@ -14,18 +14,20 @@ npm run dev
 
 On PowerShell, copy `.env.example` to `.env` with `Copy-Item .env.example .env`.
 
-Set `VITE_API_BASE_URL` in `.env` to the Spring Boot API base URL. The current interface is a preview: the dashboard values are illustrative, and the feature pages are not connected to a backend yet.
+Set `VITE_API_BASE_URL` in `.env` to the Spring Boot API base URL. The app sends refresh requests with cookie credentials and keeps short-lived access JWTs in memory. The backend must allow the frontend origin through CORS.
 
 ## First release scope
 
-- Owner sign-in (owner accounts are provisioned by the backend)
-- Dashboard and hostel selection
-- Hostels, rooms, and individual beds
-- Residents, check-in, bed assignment, and checkout
-- Rent records, payments, and security deposits
+- Owner sign-in and rotating refresh session (owner accounts are provisioned by the backend)
+- Live dashboard and hostel selection/creation
+- Rooms with individually tracked beds
+- Resident check-in, later bed assignment, checkout, and rent-term changes
+- Rent records, payments, credit allocation, and security deposit transactions
 
 Expenses and reports are intentionally deferred.
 
+These workflows call the backend; the interface does not present financial demo values. See the backend repository’s `docs/first-release-schema.md` for provisioning and API setup.
+
 ## Architecture and business rules
 
-See [docs/architecture.md](docs/architecture.md) for the frontend structure, tenant boundary, planned API contracts, and rent-record lifecycle.
+See [docs/architecture.md](docs/architecture.md) for the frontend structure, tenant boundary, implemented API routes, and rent-record lifecycle.
