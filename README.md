@@ -22,7 +22,7 @@ Set `VITE_API_BASE_URL` in `.env` to the Spring Boot API base URL. The app sends
 - Live dashboard and hostel selection/creation
 - Rooms with individually tracked beds
 - Resident check-in, later bed assignment, checkout, and rent-term changes
-- Rent records, payments, credit allocation, and security deposit transactions
+- Rent records, payments, net balances and rent credits, and security deposit transactions
 
 Expenses and reports are intentionally deferred.
 
