@@ -65,7 +65,7 @@ Base URL comes from `VITE_API_BASE_URL` (example: `http://localhost:8080/api/v1`
 | Refresh / logout / session | `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me` | Rotating refresh cookie; me returns owner summary. |
 | Hostels | `GET /hostels`, `POST /hostels` | Lists only the authenticated owner's hostels; create includes default rent settings. |
 | Dashboard | `GET /dashboard` | Requires `X-Hostel-Id`; returns current occupancy, month collection, rent due, and rent credit. |
-| Rooms and beds | `GET/POST /rooms`, `GET /beds` | Creating a room creates its individual bed records. |
+| Rooms and beds | `GET/POST /rooms`, `PATCH /rooms/{roomId}/beds`, `GET /beds` | Creating a room makes its individual bed records. Bed count can be adjusted; occupied or maintenance beds cannot be removed. |
 | Residents | `GET/POST /residents` | Check-in is hostel-scoped, resident phone is globally unique, rent defaults prefill terms, bed assignment is optional. |
 | Check-in/out | `POST /residents/{residentId}/checkouts`, `POST /residents/{residentId}/bed-allocations` | Checkout releases the bed and preserves rent history even when dues remain. |
 | Rent terms | `POST /residents/{residentId}/rent-terms/preview`, `PATCH /residents/{residentId}/rent-terms` | Preview effective date and prorated transition before confirming the next-cycle change. |

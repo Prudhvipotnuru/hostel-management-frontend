@@ -1,0 +1,112 @@
+/* Small-screen defaults for the day-to-day owner workflows. */
+.mobile-first-page{width:100%;padding:18px 14px 28px}
+.mobile-first-page .page-heading-row{display:grid;gap:14px;align-items:stretch;margin-bottom:18px}
+.mobile-first-page .page-heading-row h1{font-size:27px;margin:0 0 6px}
+.mobile-first-page .page-heading-row>.button-primary{width:100%;min-height:48px;justify-content:center;margin:0}
+.mobile-first-page .page-subtitle{font-size:13px;line-height:1.5;margin:0}
+.mobile-first-page .inline-form-panel{padding:16px;margin-bottom:14px}
+.mobile-first-page .form-stack{gap:14px}
+.mobile-first-page .form-stack label{font-size:12px;gap:7px}
+.mobile-first-page .form-stack input,.mobile-first-page .form-stack select{min-height:46px;font-size:15px;padding:10px 12px}
+.mobile-first-page .form-two-col{grid-template-columns:1fr;gap:12px}
+.mobile-first-page .form-actions .button-primary{width:100%;min-height:48px;justify-content:center}
+.rent-summary-row{display:flex;overflow-x:auto;gap:9px;margin:0 -14px 14px;padding:0 14px 5px;scroll-snap-type:x mandatory}
+.rent-summary-card{flex:0 0 175px;min-width:175px;min-height:104px;padding:13px;scroll-snap-align:start}
+.rent-summary-card span,.rent-summary-card small{font-size:11px}
+.rent-summary-card strong{font-size:19px;overflow-wrap:anywhere}
+.balance-list-panel,.rent-record-panel,.payment-history-panel,.deposit-history-mobile{min-height:0;margin:0 0 14px;padding-bottom:10px}
+.balance-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 15px 12px}
+.balance-section-heading.compact{padding-bottom:12px}
+.balance-section-heading .eyebrow{margin-bottom:5px}
+.balance-section-heading h2{font-size:20px;margin:0 0 5px;font-family:Georgia,serif;font-weight:500}
+.balance-section-heading p:not(.eyebrow){font-size:12px;line-height:1.45;color:#7a857b;margin:0}
+.record-count{font-size:11px;color:#738174;white-space:nowrap;padding-top:22px}
+.balance-list-controls{padding:0 15px 14px;display:grid;gap:11px}
+.balance-search,.resident-picker-search{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 12px;border:1px solid #dfe6de;border-radius:8px;background:#fff;color:#79847a}
+.balance-search input,.resident-picker-search input{width:100%;min-width:0;min-height:42px;border:0;outline:0;background:transparent;color:#26352a;font:inherit;font-size:14px}
+.balance-filter-strip{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin}
+.balance-filter-strip button{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid #e2e8e0;border-radius:999px;background:#fff;color:#687369;font-size:12px;white-space:nowrap}
+.balance-filter-strip button.active{border-color:#315d44;background:#edf4ed;color:#315d44;font-weight:650}
+.balance-filter-strip button span{min-width:18px;height:18px;padding:1px 5px;border-radius:20px;background:#fff;font-size:10px;text-align:center}
+.balance-card-list,.rent-due-card-list,.payment-card-list,.deposit-transaction-list{display:grid;gap:9px;padding:0 12px}
+.balance-card,.rent-due-card,.payment-card,.deposit-transaction-card{min-width:0;border:1px solid #e8ece7;border-radius:9px;background:#fff;padding:13px}
+.balance-card-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.balance-resident{flex:1;min-width:0}
+.balance-resident strong,.balance-resident small{display:block;overflow-wrap:anywhere}
+.balance-resident strong,.rent-due-card strong,.payment-card strong,.deposit-transaction-card strong{font-size:13px;color:#2c382e}
+.balance-resident small,.rent-due-card small,.payment-card small,.deposit-transaction-card small{display:block;color:#828c83;font-size:11px;line-height:1.45;margin-top:3px}
+.balance-resident .balance-payment-note{color:#a84e38;font-weight:650}
+.balance-pill{flex:0 0 auto;border-radius:999px;padding:6px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+.balance-pill.due,.resident-picker-due{background:#fff0eb;color:#a84e38}
+.balance-pill.credit,.resident-picker-credit{background:#eaf4ec;color:#376945}
+.balance-pill.clear{background:#f0f2ef;color:#6d786f}
+.balance-card-totals{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #f0f2ef;margin-top:12px;padding-top:10px;color:#79847a;font-size:11px}
+.balance-card-totals span{display:grid;gap:3px}
+.balance-card-totals strong{font-size:12px;color:#405044}
+.balance-empty{padding:22px 15px;color:#788379;text-align:center;font-size:13px}
+.rent-due-card-heading,.rent-due-card-details,.rent-due-card-balance,.payment-card,.deposit-transaction-card{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rent-due-card-heading>div,.payment-card>div,.deposit-transaction-card>div{min-width:0}
+.rent-due-card-details{align-items:flex-start;justify-content:flex-start;flex-wrap:wrap;border-top:1px solid #eff2ee;margin-top:10px;padding-top:10px}
+.rent-due-card-details span{display:grid;gap:4px;color:#818a82;font-size:10px}
+.rent-due-card-details strong{font-size:11px}
+.rent-due-card-balance{border-top:1px solid #eff2ee;margin-top:10px;padding-top:9px;color:#788379;font-size:11px}
+.rent-due-card-balance strong{color:#a84e38;font-size:14px}
+.payment-card>strong,.deposit-transaction-card>strong{flex:0 0 auto;font-size:14px}
+.deposit-mobile-overview{display:grid;gap:10px;margin-bottom:14px}
+.deposit-balance{min-width:0;padding:13px 15px;border-radius:9px}
+.deposit-balance span{font-size:11px}
+.deposit-balance strong{font-size:22px}
+.deposit-transaction-card .deposit-in{color:#376945}
+.deposit-transaction-card .deposit-out{color:#a84e38}
+.resident-picker{display:grid;gap:8px;min-width:0}
+.resident-picker-label{color:#58645a;font-size:12px;font-weight:650}
+.resident-picker-selected{display:flex;align-items:center;gap:9px;min-height:60px;padding:9px 10px;border:1px solid #dfe6de;border-radius:8px;background:#fff}
+.resident-picker-selected>div:nth-child(1){flex:1;min-width:0}
+.resident-picker-selected strong,.resident-picker-selected small{display:block;overflow-wrap:anywhere}
+.resident-picker-selected strong{font-size:13px;color:#2c382e}
+.resident-picker-selected small{font-size:11px;color:#828c83;margin-top:3px}
+.resident-picker-balance{color:#9b543f;font-size:11px;font-weight:650;white-space:nowrap}
+.resident-picker-change{border:0;background:transparent;color:#38684a;font-size:12px;font-weight:650;padding:8px}
+.resident-picker-search{min-height:48px}
+.resident-picker-search button{border:0;background:transparent;color:#718074;font-size:21px}
+.resident-picker-results{max-height:270px;overflow-y:auto;border:1px solid #e4e9e3;border-radius:8px;background:#fff}
+.resident-picker-option{display:flex;align-items:center;gap:9px;width:100%;min-height:58px;padding:8px 10px;border:0;border-bottom:1px solid #eff2ef;background:#fff;text-align:left}
+.resident-picker-option:last-child{border-bottom:0}
+.resident-picker-option:active,.resident-picker-option[aria-selected=true]{background:#f1f6f0}
+.resident-picker-avatar{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#e9f0e7;color:#49644b;font-size:11px;font-weight:700}
+.resident-picker-copy{flex:1;min-width:0}
+.resident-picker-copy strong,.resident-picker-copy small{display:block;overflow-wrap:anywhere}
+.resident-picker-copy strong{font-size:12px;color:#344136}
+.resident-picker-copy small{font-size:10px;color:#858e86;margin-top:3px}
+.resident-picker-due,.resident-picker-credit{flex:0 0 auto;border-radius:999px;padding:5px 7px;font-size:10px;font-weight:650;white-space:nowrap}
+.resident-picker-empty{margin:0;padding:15px;color:#788379;font-size:12px;text-align:center}
+.room-overview-strip{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 14px;padding:0 14px 5px}
+.room-overview-strip span{flex:0 0 auto;padding:9px 11px;border:1px solid #e4e9e3;border-radius:8px;background:#fff;color:#627064;font-size:12px;font-weight:600;white-space:nowrap}
+.room-groups-mobile-first{padding:0;display:grid;gap:10px}
+.room-group-mobile-first{margin:0;padding:14px;border:1px solid #e7ebe6;border-radius:10px;background:#fff}
+.room-group-mobile-first .room-group-heading{align-items:center;gap:8px;padding:0 0 12px}
+.room-group-mobile-first .room-group-heading>div{min-width:0}
+.room-group-mobile-first .room-group-heading strong{font-size:16px}
+.room-adjust-button{flex:0 0 auto;display:flex;align-items:center;gap:5px;min-height:40px;padding:0 10px;border:1px solid #dfe7dd;border-radius:7px;background:#fff;color:#3c6647;font-size:11px;font-weight:650}
+.bed-count-form{display:grid;gap:9px;margin:0 0 12px;padding:12px;border-radius:8px;background:#f5f8f3}
+.bed-count-form label{display:grid;gap:5px;color:#556256;font-size:12px;font-weight:650}
+.bed-count-form input{width:100%;min-height:44px;padding:8px 10px;border:1px solid #dce5da;border-radius:7px;font:inherit;font-size:15px}
+.bed-count-form p{margin:0;color:#7c877c;font-size:11px;line-height:1.45}
+.bed-count-form .button-primary{min-height:44px;justify-content:center}
+.bed-grid-mobile-first{grid-template-columns:1fr;gap:7px;padding:0}
+.bed-tile-mobile-first{min-height:66px;padding:10px;border-radius:8px;background:#fafbfa}
+.bed-tile-mobile-first .bed-tile-icon{flex:0 0 32px}
+.bed-status.maintenance{background:#fff4da;color:#87651e}
+
+@media(min-width:700px){
+  .mobile-first-page{padding:30px 28px 42px}
+  .mobile-first-page .page-heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+  .mobile-first-page .page-heading-row>.button-primary{width:auto;min-width:180px}
+  .mobile-first-page .form-two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rent-summary-row{margin:0 0 15px;padding:0;overflow:visible}
+  .rent-summary-card{flex:1;min-width:0}
+  .balance-list-controls{grid-template-columns:minmax(220px,1fr) auto;align-items:center}
+  .balance-card-list,.rent-due-card-list,.payment-card-list,.deposit-transaction-list{padding:0 15px}
+  .room-overview-strip{margin:0 0 14px;padding:0}
+  .room-groups-mobile-first{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+}
