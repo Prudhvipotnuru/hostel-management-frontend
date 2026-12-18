@@ -5,9 +5,9 @@ export function BalanceCard({ balance }) {
   const credit = Number(balance.rentCredit)
   const state = due > 0 ? 'due' : credit > 0 ? 'credit' : 'clear'
   return (
-    <article className="balance-card">
-      <div className="balance-card-heading">
-        <div className="resident-picker-avatar">
+    <article className="min-w-0 border border-[#e8ece7] rounded-[12px] bg-[#fff] p-[13px] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex-[0_0_34px] w-8.5 h-8.5 grid place-items-center rounded-[50%] bg-[#e9f0e7] text-[#49644b] text-[11px] font-bold">
           {balance.residentName
             .split(' ')
             .map((part) => part[0])
@@ -15,21 +15,23 @@ export function BalanceCard({ balance }) {
             .join('')
             .toUpperCase()}
         </div>
-        <div className="balance-resident">
+        <div className="balance-resident flex-1 min-w-0 [&_strong]:block [&_strong]:wrap-anywhere [&_small]:block [&_small]:wrap-anywhere [&_strong]:text-[13px] [&_strong]:text-[#2c382e] [&_small]:text-[#828c83] [&_small]:text-[11px] [&_small]:leading-[1.45] [&_small]:mt-[3px]">
           <strong>{balance.residentName}</strong>
           <small>
             {balance.phoneNumber} ·{' '}
             {balance.status === 'ACTIVE' ? 'Active' : 'Checked out'}
           </small>
           {due > 0 && (
-            <small className="balance-payment-note">
+            <small className="[.balance-resident_&]:text-[#a84e38] [.balance-resident_&]:font-[650]">
               {Number(balance.totalPayments) === 0
                 ? 'No rent payments recorded'
                 : 'Payment received · balance still due'}
             </small>
           )}
         </div>
-        <span className={`balance-pill ${state}`}>
+        <span
+          className={`flex-none rounded-[9px] py-[7px] px-[9px] text-[11px] font-bold whitespace-nowrap [&.due]:bg-[#fff0e9] [&.due]:text-[#a34430] [&.credit]:bg-[#e9f5eb] [&.credit]:text-[#286b3b] [&.clear]:bg-[#f0f2ef] [&.clear]:text-[#6d786f] ${state}`}
+        >
           {state === 'due'
             ? `${money(due)} due`
             : state === 'credit'
@@ -37,7 +39,7 @@ export function BalanceCard({ balance }) {
               : 'Settled'}
         </span>
       </div>
-      <div className="balance-card-totals">
+      <div className="flex justify-between gap-2 border-t border-t-[#f0f2ef] mt-3 pt-2.5 text-[#79847a] text-[11px] [&_span]:grid [&_span]:gap-[3px] [&_strong]:text-[12px] [&_strong]:text-[#405044]">
         <span>
           Rent <strong>{money(balance.totalRent)}</strong>
         </span>
@@ -51,19 +53,21 @@ export function BalanceCard({ balance }) {
 
 export function RentDueCard({ record }) {
   return (
-    <article className="rent-due-card">
-      <div className="rent-due-card-heading">
+    <article className="min-w-0 border border-[#e8ece7] rounded-[12px] bg-[#fff] p-[13px] [&_strong]:text-[13px] [&_strong]:text-[#2c382e] [&_small]:block [&_small]:text-[#828c83] [&_small]:text-[11px] [&_small]:leading-[1.45] [&_small]:mt-[3px] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
+      <div className="flex items-center justify-between gap-3 [&>div]:min-w-0">
         <div>
           <strong>{record.residentName}</strong>
           <small>
             {formatDate(record.periodStart)} – {formatDate(record.periodEnd)}
           </small>
         </div>
-        <span className={`resident-status ${record.status.toLowerCase()}`}>
+        <span
+          className={`inline-flex rounded-[999px] py-1.5 px-[9px] text-[9px] bg-[#edf5ee] text-[#41704c] whitespace-nowrap [&.checked_out]:bg-[#fff0e9] [&.checked_out]:text-[#ab513b] [&.overdue]:bg-[#fff0e9] [&.overdue]:text-[#ab513b] [&.deduction]:bg-[#fff0e9] [&.deduction]:text-[#ab513b] [&.due]:bg-[#fff6df] [&.due]:text-[#8f6b1f] [&.upcoming]:bg-[#edf2fb] [&.upcoming]:text-[#4d668f] [&.refund]:bg-[#fff0e9] [&.refund]:text-[#ab513b] [&.paid]:bg-[#eef5ec] [&.paid]:text-[#527453] [&.collection]:bg-[#edf5ee] [&.collection]:text-[#41704c] font-bold tracking-[0.1px] ${record.status.toLowerCase()}`}
+        >
           {record.status}
         </span>
       </div>
-      <div className="rent-due-card-details">
+      <div className="flex items-start justify-start gap-3 flex-wrap border-t border-t-[#eff2ee] mt-2.5 pt-2.5 [&_span]:grid [&_span]:gap-1 [&_span]:text-[#818a82] [&_span]:text-[10px] [&_strong]:text-[11px]">
         <span>
           Due date <strong>{formatDate(record.dueDate)}</strong>
         </span>
@@ -74,7 +78,7 @@ export function RentDueCard({ record }) {
           Paid oldest first <strong>{money(record.amountPaid)}</strong>
         </span>
       </div>
-      <div className="rent-due-card-balance">
+      <div className="flex items-center justify-between gap-3 border-t border-t-[#eff2ee] mt-2.5 pt-[9px] text-[#788379] text-[11px] [&_strong]:text-[#a84e38] [&_strong]:text-[14px]">
         <span>Remaining</span>
         <strong>{money(record.outstanding)}</strong>
       </div>
@@ -84,7 +88,7 @@ export function RentDueCard({ record }) {
 
 export function PaymentCard({ payment }) {
   return (
-    <article className="payment-card flex items-center justify-between gap-3">
+    <article className="flex items-center justify-between gap-3 min-w-0 border border-[#e8ece7] rounded-[12px] bg-[#fff] p-[13px] [&_strong]:text-[13px] [&_strong]:text-[#2c382e] [&_small]:block [&_small]:text-[#828c83] [&_small]:text-[11px] [&_small]:leading-[1.45] [&_small]:mt-[3px] [&>div]:min-w-0 [&>strong]:flex-none [&>strong]:text-[14px] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
       <div className="min-w-0">
         <strong>{payment.residentName}</strong>
         <small>

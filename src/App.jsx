@@ -12,8 +12,8 @@ import { HostelProvider, useHostels } from './context/HostelContext.jsx'
 
 function LoadingScreen() {
   return (
-    <div className="screen-center">
-      <span className="loading-spinner" />
+    <div className="min-h-[100vh] flex flex-col items-center justify-center text-[#748075] text-[12px]">
+      <span className="w-[25px] h-[25px] border-2 border-[#dce6da] [border-top-color:#4d7754] rounded-[50%] [animation:spin_0.8s_linear_infinite]" />
       <p>Preparing your workspace…</p>
     </div>
   )

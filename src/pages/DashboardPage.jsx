@@ -14,9 +14,12 @@ const money = (value) =>
 
 function SectionHeading({ title, to, action }) {
   return (
-    <div className="section-heading">
+    <div className="section-heading flex items-center justify-between mb-3.5 [&_h2]:font-serif [&_h2]:font-medium [&_h2]:text-[19px] [&_h2]:tracking-[-0.2px] [&_h2]:m-0 [&_h2]:text-[#203c2c]">
       <h2>{title}</h2>
-      <Link className="text-action" to={to}>
+      <Link
+        className="flex items-center gap-1.5 text-[#547458] bg-transparent border-0 py-[3px] px-0 text-[9px] font-semibold [.section-heading_&]:text-[#39744d]"
+        to={to}
+      >
         {action}
         <Icon name="arrow" size={14} />
       </Link>
@@ -87,49 +90,70 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="page-content">
-      <div className="page-heading-row">
+    <div className="page-content w-[min(1320px,_100%)] my-0 mx-auto pt-[38px] px-[clamp(20px,_4vw,_54px)] pb-12 flex-1 max-[1100px]:pl-[25px] max-[1100px]:pr-[25px] max-[760px]:pt-[23px] max-[760px]:px-[15px] max-[760px]:pb-8.5 min-[1200px]:pl-14 min-[1200px]:pr-14">
+      <div className="page-heading-row flex justify-between items-end mb-6.5 [&_h1]:font-serif [&_h1]:text-[length:clamp(30px,_3vw,_38px)] [&_h1]:tracking-[-1.1px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:m-0 [&_h1]:text-[#183725] [.feature-page_&]:mb-[23px] max-[760px]:items-start max-[760px]:gap-3 max-[760px]:[&_h1]:text-[30px] max-[430px]:block [.mobile-first-page_&]:grid [.mobile-first-page_&]:gap-3.5 [.mobile-first-page_&]:items-stretch [.mobile-first-page_&]:mb-4.5 [.mobile-first-page_&_h1]:text-[27px] [.mobile-first-page_&_h1]:mt-0 [.mobile-first-page_&_h1]:mx-0 [.mobile-first-page_&_h1]:mb-1.5 min-[700px]:[.mobile-first-page_&]:flex min-[700px]:[.mobile-first-page_&]:items-end min-[700px]:[.mobile-first-page_&]:justify-between min-[700px]:[.mobile-first-page_&]:gap-5 gap-4.5 max-[760px]:[.feature-page_&]:mb-4.5">
         <div>
-          <p className="eyebrow">HOSTEL OVERVIEW</p>
+          <p className="eyebrow text-[9px] tracking-[1.55px] font-[750] text-[#64836c] mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-[#668470]">
+            HOSTEL OVERVIEW
+          </p>
           <h1>Good day, {summary ? 'here is your overview' : 'welcome'}</h1>
-          <p className="page-subtitle">
+          <p className="text-[#77857a] text-[13px] mt-2 mx-0 mb-0 max-[760px]:max-w-82.5 max-[760px]:leading-[1.5] [.confirm-modal>&]:leading-[1.6] [.confirm-modal>&]:mt-0 [.confirm-modal>&]:mx-0 [.confirm-modal>&]:mb-[17px] [.mobile-first-page_&]:text-[13px] [.mobile-first-page_&]:leading-[1.5] [.mobile-first-page_&]:m-0 leading-[1.55] max-w-162.5">
             Live occupancy and rent activity for {selectedHostel.name}.
           </p>
         </div>
-        <Link className="button-primary button-link" to="/residents">
+        <Link
+          className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[12px] font-[650] whitespace-nowrap border border-[#286a45] text-[#fff] bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-[760px]:[.page-heading-row>&]:mt-3 max-[430px]:[.page-heading-row>&]:mt-[15px] [text-decoration:none] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center min-[700px]:[.mobile-first-page_.page-heading-row>&]:w-auto min-[700px]:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
+          to="/residents"
+        >
           <Icon name="plus" size={17} /> Add resident
         </Link>
       </div>
       {error && (
-        <div className="page-error" role="alert">
+        <div
+          className="flex items-center justify-between gap-3 border border-[#efd8d2] bg-[#fff6f2] text-[#a34531] rounded-[10px] py-2.5 px-3 text-[12px] mb-[13px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-inherit [&_button]:text-[10px] [&_button]:[text-decoration:underline] border-[#f0d5cc] [.page-content>&]:mb-4 [.page-content>&]:py-[13px] [.page-content>&]:px-[15px]"
+          role="alert"
+        >
           {error}
           <button onClick={() => location.reload()}>Retry</button>
         </div>
       )}
-      <div className="summary-grid">
+      <div className="grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-3.5 mb-4.5 max-[1100px]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[760px]:gap-[9px]">
         {stats.map((item) => (
-          <article className="summary-card" key={item.label}>
-            <div className="summary-top">
+          <article
+            className="bg-[rgba(255,_255,_255,_0.94)] border border-[var(--line)] rounded-[15px] py-[19px] px-5 min-h-32.5 max-[760px]:p-3 max-[760px]:min-h-26 max-[430px]:p-2.5 shadow-[var(--shadow)] [transition:transform_0.18s_ease,_box-shadow_0.18s_ease] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] max-[760px]:rounded-[13px]"
+            key={item.label}
+          >
+            <div className="flex items-center justify-between text-[#68786d] text-[11px] max-[430px]:text-[9px] font-semibold">
               <span>{item.label}</span>
-              <span className={`stat-icon ${item.accent}`}>
+              <span
+                className={`h-8.5 w-8.5 rounded-[11px] grid place-items-center [&.green]:text-[#59825d] [&.green]:bg-[#edf4eb] [&.blue]:text-[#65869a] [&.blue]:bg-[#eff4f7] [&.gold]:text-[#a88949] [&.gold]:bg-[#f7f4e9] [&.rose]:text-[#b67668] [&.rose]:bg-[#f8efec] max-[430px]:w-[25px] max-[430px]:h-[25px] ${item.accent}`}
+              >
                 <Icon name={item.icon} size={18} />
               </span>
             </div>
-            <div className="summary-value">{loading ? '…' : item.value}</div>
-            <div className="summary-detail">{item.detail}</div>
+            <div className="font-serif text-[29px] leading-[1.2] text-[#173b29] mt-[9px] tracking-[-0.6px] max-[760px]:text-[21px] max-[430px]:text-[19px]">
+              {loading ? '…' : item.value}
+            </div>
+            <div className="text-[10px] text-[#869188] mt-[5px] max-[430px]:text-[8px]">
+              {item.detail}
+            </div>
           </article>
         ))}
       </div>
-      <div className="dashboard-grid">
-        <section className="panel payments-panel">
+      <div className="grid grid-cols-[minmax(0,_1.55fr)_minmax(260px,_0.95fr)] gap-4 max-[1100px]:grid-cols-[minmax(0,_1.3fr)_minmax(240px,_0.9fr)] max-[760px]:grid-cols-[1fr] max-[760px]:gap-[11px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-[var(--line)] rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 max-[760px]:pt-3.5 shadow-[var(--shadow)] pt-4.5 overflow-hidden max-[760px]:rounded-[13px]">
           <SectionHeading title="Recent payments" to="/rent" action="View rent records" />
           {loading ? (
-            <div className="panel-loading">Loading payments…</div>
+            <div className="py-[35px] px-4.5 text-center text-[#8d978e] text-[10px]">
+              Loading payments…
+            </div>
           ) : payments.length === 0 ? (
-            <div className="panel-empty">Payments you record will appear here.</div>
+            <div className="py-[35px] px-4.5 text-center text-[#8d978e] text-[10px]">
+              Payments you record will appear here.
+            </div>
           ) : (
-            <div className="table-wrap">
-              <table className="data-table">
+            <div className="overflow-auto m-0 pt-0 px-[9px] pb-2.5">
+              <table className="[border-collapse:collapse] w-full text-left [white-space:normal] [&_th]:h-7.5 [&_th]:bg-[#f7faf7] [&_th]:text-[#819087] [&_th]:text-[9px] [&_th]:font-[750] [&_th]:tracking-[1px] [&_th]:py-[13px] [&_th]:px-3.5 [&_th:first-child]:pl-[17px] [&_td:first-child]:pl-[17px] [&_th:last-child]:pr-[13px] [&_td:last-child]:pr-[13px] [&_td]:h-[59px] [&_td]:border-t [&_td]:border-t-[#f0f2ef] [&_td]:py-[15px] [&_td]:px-3.5 [&_td]:text-[11px] [&_td]:border-[#edf1ed] [&_td]:text-[#435147] [&_td]:[vertical-align:middle] [&_tbody_tr]:[transition:background_0.14s_ease] [&_tbody_tr:hover]:bg-[#f8fbf8] [&_td_strong]:text-[#243d2c] max-[760px]:whitespace-nowrap">
                 <thead>
                   <tr>
                     <th>RESIDENT</th>
@@ -142,8 +166,8 @@ export default function DashboardPage() {
                   {payments.map((payment) => (
                     <tr key={payment.id}>
                       <td>
-                        <div className="person-cell">
-                          <span className="person-avatar mint">
+                        <div className="flex items-center gap-2 [&_strong]:block [&_small]:block [&_strong]:text-[9px] [&_strong]:font-[650] [&_strong]:text-[#3b463e] [&_small]:text-[8px] [&_small]:text-[#969e96] [&_small]:mt-1">
+                          <span className="mint w-[29px] h-[29px] rounded-[50%] grid place-items-center text-[8px] font-bold text-[#536054] flex-none [&.lavender]:bg-[#eeebf5] [&.lavender]:text-[#716486] [&.peach]:bg-[#f7ece5] [&.peach]:text-[#9d7058] [&.mint]:bg-[#e9f2e9] [&.mint]:text-[#56755a]">
                             {payment.residentName
                               ?.split(' ')
                               .map((x) => x[0])
@@ -157,10 +181,16 @@ export default function DashboardPage() {
                         </div>
                       </td>
                       <td>
-                        <span className="method-tag">{payment.method}</span>
+                        <span className="border border-[#e9ede8] rounded-[4px] text-[#737c74] py-1 px-1.5 text-[8px]">
+                          {payment.method}
+                        </span>
                       </td>
-                      <td className="amount-cell">{money(payment.amount)}</td>
-                      <td className="muted-cell">{formatDate(payment.paymentDate)}</td>
+                      <td className="font-[650] text-[#39453b]">
+                        {money(payment.amount)}
+                      </td>
+                      <td className="text-[#929a93] text-[8px]!">
+                        {formatDate(payment.paymentDate)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -168,46 +198,46 @@ export default function DashboardPage() {
             </div>
           )}
         </section>
-        <section className="panel occupancy-panel">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-[var(--line)] rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 max-[760px]:pt-3.5 shadow-[var(--shadow)] pt-4.5 overflow-hidden max-[760px]:rounded-[13px]">
           <SectionHeading title="Bed occupancy" to="/rooms" action="Rooms & beds" />
-          <div className="occupancy-body">
+          <div className="flex items-center justify-center gap-[21px] pt-3 px-0 pb-4.5 max-[1100px]:gap-3 max-[760px]:justify-start max-[760px]:pl-[15%] max-[760px]:gap-7 max-[430px]:pl-[7%] max-[430px]:gap-[19px]">
             <div
-              className="occupancy-chart"
+              className="w-[121px] h-[121px] rounded-[50%] grid place-items-center [background:conic-gradient(#537d59_0_78%,_#eaf0e8_78%_100%)] relative flex-none [&:before]:content-[''] [&:before]:absolute [&:before]:[inset:10px] [&:before]:[background:white] [&:before]:rounded-[50%] max-[1100px]:w-[105px] max-[1100px]:h-[105px] shadow-[0_7px_18px_rgba(35,_100,_66,_0.12)]"
               style={{
                 background: `conic-gradient(#537d59 0 ${summary?.occupancyPercent || 0}%, #eaf0e8 ${summary?.occupancyPercent || 0}% 100%)`,
               }}
             >
-              <div className="chart-inner">
+              <div className="z-1 text-center [&_strong]:block [&_span]:block [&_strong]:font-serif [&_strong]:text-[24px] [&_strong]:font-medium [&_strong]:text-[#304334] [&_span]:text-[8px] [&_span]:text-[#8f9890] [&_span]:mt-0.5">
                 <strong>{loading ? '—' : `${summary?.occupancyPercent || 0}%`}</strong>
                 <span>occupied</span>
               </div>
             </div>
-            <div className="occupancy-legend">
+            <div className="grid gap-3 min-w-[103px] [&>div]:grid [&>div]:grid-cols-[7px_1fr_auto] [&>div]:items-center [&>div]:gap-1.5 [&>div]:text-[8px] [&>div]:text-[#8b948b] [&_strong]:text-[#505b51] [&_strong]:text-[8px] [&_strong]:font-semibold">
               <div>
-                <i className="legend-dot occupied-dot" />
+                <i className="w-1.5 h-1.5 rounded-[50%] bg-[#537d59] [.room-summary_&:not(:first-child)]:ml-2" />
                 <span>Occupied</span>
                 <strong>{summary?.occupiedBeds ?? '—'}</strong>
               </div>
               <div>
-                <i className="legend-dot available-dot" />
+                <i className="w-1.5 h-1.5 rounded-[50%] bg-[#c6d9c2] [.room-summary_&:not(:first-child)]:ml-2" />
                 <span>Available</span>
                 <strong>{summary?.availableBeds ?? '—'}</strong>
               </div>
               <div>
-                <i className="legend-dot maintenance-dot" />
+                <i className="w-1.5 h-1.5 rounded-[50%] bg-[#e7c890] [.room-summary_&:not(:first-child)]:ml-2" />
                 <span>Total beds</span>
                 <strong>{summary?.totalBeds ?? '—'}</strong>
               </div>
             </div>
           </div>
-          <div className="occupancy-foot">
+          <div className="border-t border-t-[#eff1ee] my-0 mx-[-17px] py-[11px] px-[17px] flex justify-between text-[#8a938b] text-[8px] [&_a]:text-[#56765a] [&_a]:[text-decoration:none] [&_a]:text-[8px]">
             <span>Bed availability by hostel</span>
             <Link to="/rooms">Manage beds</Link>
           </div>
         </section>
-        <section className="panel activity-panel">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-[var(--line)] rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 [grid-column:1/2] pb-[1px] max-[760px]:[grid-column:auto] shadow-[var(--shadow)] pt-4.5 overflow-hidden max-[760px]:rounded-[13px]">
           <SectionHeading title="Getting started" to="/residents" action="Residents" />
-          <div className="getting-started-list">
+          <div className="grid [&_a]:flex [&_a]:items-center [&_a]:gap-2.5 [&_a]:py-3 [&_a]:px-0 [&_a]:border-t [&_a]:border-t-[#eff1ee] [&_a]:text-[#5f6e61] [&_a]:[text-decoration:none] [&_a>span]:text-[#94a092] [&_a>span]:text-[9px] [&_a>div]:flex-1 [&_strong]:block [&_small]:block [&_strong]:text-[9px] [&_strong]:text-[#465448] [&_small]:text-[8px] [&_small]:text-[#929b93] [&_small]:mt-[3px] [&_svg]:text-[#728174]">
             <Link to="/rooms">
               <span>01</span>
               <div>
@@ -234,10 +264,10 @@ export default function DashboardPage() {
             </Link>
           </div>
         </section>
-        <section className="dues-card">
-          <div className="dues-copy">
-            <div className="dues-label">
-              <span className="due-indicator" /> RENT DUES
+        <section className="bg-[linear-gradient(120deg,_#1a4b32,_#2c7049)] rounded-[16px] min-h-48 py-5.5 px-[23px] flex justify-between relative overflow-hidden text-[#fff] [&_h2]:font-serif [&_h2]:font-medium [&_h2]:text-[19px] [&_h2]:tracking-[-0.2px] [&_h2]:mt-3 [&_h2]:mx-0 [&_h2]:mb-1.5 [&_p]:text-[9px] [&_p]:text-[#ccdbcd] [&_p]:m-0 [&_p]:max-w-52.5 [&_p]:leading-[1.5] max-[760px]:min-h-43.5 max-[430px]:py-[19px] max-[430px]:px-[17px] shadow-[0_14px_30px_rgba(27,_91,_53,_0.17)]">
+          <div className="z-1">
+            <div className="flex items-center gap-[7px] text-[8px] tracking-[1px] text-[#c8d7c8] font-bold">
+              <span className="w-1.5 h-1.5 bg-[#e0b56f] rounded-[50%]" /> RENT DUES
             </div>
             <h2>
               {loading
@@ -248,14 +278,20 @@ export default function DashboardPage() {
               Rent dues are total rent records minus payments. Any excess is shown as
               resident rent credit.
             </p>
-            <Link className="dues-button" to="/rent">
+            <Link
+              className="mt-4 bg-[#f3fbf3] text-[#225738] border-0 rounded-[9px] h-7.5 py-0 px-2.5 flex gap-[7px] items-center text-[9px] font-[650]"
+              to="/rent"
+            >
               Review rent dues <Icon name="arrow" size={15} />
             </Link>
           </div>
-          <div className="dues-art" aria-hidden="true">
-            <span className="art-circle circle-one" />
-            <span className="art-circle circle-two" />
-            <span className="art-card">
+          <div
+            className="dues-art w-23.5 absolute [right:3px] [top:0] [bottom:0] opacity-[0.9] max-[430px]:[right:-15px] max-[430px]:opacity-[0.55]"
+            aria-hidden="true"
+          >
+            <span className="absolute border border-[#83a18a] rounded-[50%] h-30 w-30 [right:-40px] [top:22px] [.dues-art_&]:bg-[rgba(199,_232,_200,_0.13)]" />
+            <span className="absolute border border-[#83a18a] rounded-[50%] h-[87px] w-[87px] [right:-23px] [top:39px] [.dues-art_&]:bg-[rgba(199,_232,_200,_0.13)]" />
+            <span className="absolute [right:29px] [top:63px] w-[45px] h-[61px] bg-[#d8e3d5] rounded-[4px] [transform:rotate(11deg)] py-3 px-2 grid [align-content:start] gap-1.5 [&_i]:block [&_i]:h-0.5 [&_i]:bg-[#8eab92] [&_i]:rounded-[2px] [&_i:first-child]:w-5 [&_i:first-child]:h-[3px] [&_i:first-child]:bg-[#5b8061] [&_i:first-child]:mb-[1px]">
               <i />
               <i />
               <i />
