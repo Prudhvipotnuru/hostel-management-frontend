@@ -1,4 +1,5 @@
 import { BedDouble, Plus } from 'lucide-react'
+import { useLanguage } from '../i18n/LanguageContext.jsx'
 
 export default function RoomCard({
   room,
@@ -11,6 +12,7 @@ export default function RoomCard({
   saveBedCount,
   updatingBeds,
 }) {
+  const { t } = useLanguage()
   const roomBeds = beds.filter((bed) => bed.roomId === room.id)
   const protectedCount = roomBeds.filter(
     (bed) => bed.residentId || bed.status === 'MAINTENANCE',
@@ -18,28 +20,28 @@ export default function RoomCard({
   const minimum = Math.max(1, protectedCount)
   return (
     <article className="room-group-mobile-first p-3.5 border-b border-b-[#eef1ed] last:border-b-0 m-0 border border-line-soft rounded-[15px] bg-[rgba(255,_255,_255,_0.94)] shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease] max-mobile:rounded-[13px]">
-      <div className="flex justify-between items-center mb-3 [&>div]:flex [&>div]:items-baseline [&>div]:gap-[9px] [&_strong]:font-serif [&_strong]:text-[15px] [&_strong]:font-medium [&_strong]:text-heading [&_span]:text-[#929b92] [&_span]:text-[9px] [.room-group-mobile-first_&]:items-center [.room-group-mobile-first_&]:gap-2 [.room-group-mobile-first_&]:pt-0 [.room-group-mobile-first_&]:px-0 [.room-group-mobile-first_&]:pb-3 [.room-group-mobile-first_&>div]:min-w-0 [.room-group-mobile-first_&_strong]:text-[19px] [.room-group-mobile-first_&_strong]:text-[#1c3b29] [.room-group-mobile-first_&_strong]:font-serif">
+      <div className="flex justify-between items-center mb-3 [&>div]:flex [&>div]:items-baseline [&>div]:gap-[9px] [&_strong]:font-serif [&_strong]:text-[17px] [&_strong]:font-medium [&_strong]:text-heading [&_span]:text-[#929b92] [&_span]:text-[12px] [.room-group-mobile-first_&]:items-center [.room-group-mobile-first_&]:gap-2 [.room-group-mobile-first_&]:pt-0 [.room-group-mobile-first_&]:px-0 [.room-group-mobile-first_&]:pb-3 [.room-group-mobile-first_&>div]:min-w-0 [.room-group-mobile-first_&_strong]:text-[21px] [.room-group-mobile-first_&_strong]:text-[#1c3b29] [.room-group-mobile-first_&_strong]:font-serif">
         <div>
-          <strong>Room {room.roomNumber}</strong>
+          <strong>{t('rooms.room')} {room.roomNumber}</strong>
           <span>
-            {room.floorLabel ? `Floor ${room.floorLabel} · ` : ''}
-            {room.bedCount} beds · {room.occupiedBeds} occupied
+            {room.floorLabel ? `${t('rooms.floor')} ${room.floorLabel} · ` : ''}
+            {t('rooms.bedsDetail', { beds: room.bedCount, occupied: room.occupiedBeds })}
           </span>
         </div>
         <button
           type="button"
-          className="flex-none flex items-center gap-[5px] min-h-10 py-0 px-2.5 border border-[#dfe7dd] rounded-[9px] bg-[#f6faf6] text-[#2a6940] text-[11px] font-[650] hover:bg-mint-soft hover:border-[#caddcc]"
+          className="flex-none flex items-center gap-[5px] min-h-10 py-0 px-2.5 border border-[#dfe7dd] rounded-[9px] bg-[#f6faf6] text-[#2a6940] text-[14px] font-[650] hover:bg-mint-soft hover:border-[#caddcc]"
           onClick={() =>
             editingRoomId === room.id ? setEditingRoomId('') : editBedCount(room)
           }
         >
           <Plus size={15} strokeWidth={1.7} aria-hidden="true" />
-          {editingRoomId === room.id ? 'Cancel' : 'Adjust beds'}
+          {editingRoomId === room.id ? t('common.cancel') : t('rooms.adjustBeds')}
         </button>
       </div>
       {editingRoomId === room.id && (
         <form
-          className="bed-count-form grid gap-[9px] mt-0 mx-0 mb-3 p-3 rounded-[11px] bg-[#f5f9f4] [&_label]:grid [&_label]:gap-[5px] [&_label]:text-[#556256] [&_label]:text-[12px] [&_label]:font-[650] [&_input]:w-full [&_input]:min-h-11 [&_input]:py-2 [&_input]:px-2.5 [&_input]:border [&_input]:border-[#dce5da] [&_input]:rounded-[7px] [&_input]:[font:inherit] [&_input]:text-[15px] [&_p]:m-0 [&_p]:text-[#7c877c] [&_p]:text-[11px] [&_p]:leading-[1.45] border border-[#e6eee5]"
+          className="bed-count-form grid gap-[9px] mt-0 mx-0 mb-3 p-3 rounded-[11px] bg-[#f5f9f4] [&_label]:grid [&_label]:gap-[5px] [&_label]:text-[#556256] [&_label]:text-[15px] [&_label]:font-[650] [&_input]:w-full [&_input]:min-h-11 [&_input]:py-2 [&_input]:px-2.5 [&_input]:border [&_input]:border-[#dce5da] [&_input]:rounded-[7px] [&_input]:[font:inherit] [&_input]:text-[17px] [&_p]:m-0 [&_p]:text-[#7c877c] [&_p]:text-[14px] [&_p]:leading-[1.45] border border-[#e6eee5]"
           onSubmit={(event) => saveBedCount(event, room)}
         >
           <label>
@@ -58,7 +60,7 @@ export default function RoomCard({
             deactivated and restored later.
           </p>
           <button
-            className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[12px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
+            className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[15px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
             disabled={updatingBeds}
           >
             {updatingBeds ? 'Saving…' : 'Save bed count'}
@@ -74,7 +76,7 @@ export default function RoomCard({
               : 'available'
           return (
             <div
-              className={`bed-tile-mobile-first bed- min-h-16.5 border border-[#e8ede7] rounded-[11px] p-2.5 flex items-center gap-2 [&>div]:flex-1 [&>div]:min-w-0 [&_strong]:block [&_strong]:whitespace-nowrap [&_strong]:overflow-hidden [&_strong]:[text-overflow:ellipsis] [&_small]:block [&_small]:whitespace-nowrap [&_small]:overflow-hidden [&_small]:[text-overflow:ellipsis] [&_strong]:text-[9px] [&_strong]:font-[650] [&_small]:text-[8px] [&_small]:text-[#8c968d] [&_small]:mt-[3px] bg-[#fbfcfb] border-[#e9efea]${state}`}
+              className={`bed-tile-mobile-first bed- min-h-16.5 border border-[#e8ede7] rounded-[11px] p-2.5 flex items-center gap-2 [&>div]:flex-1 [&>div]:min-w-0 [&_strong]:block [&_strong]:whitespace-nowrap [&_strong]:overflow-hidden [&_strong]:[text-overflow:ellipsis] [&_small]:block [&_small]:whitespace-nowrap [&_small]:overflow-hidden [&_small]:[text-overflow:ellipsis] [&_strong]:text-[12px] [&_strong]:font-[650] [&_small]:text-[12px] [&_small]:text-[#8c968d] [&_small]:mt-[3px] bg-[#fbfcfb] border-[#e9efea]${state}`}
               key={bed.id}
             >
               <span className="w-[29px] h-[29px] rounded-[10px] bg-mint-soft text-[#3e724c] grid place-items-center [.bed-occupied_&]:bg-[#f7f0e9] [.bed-occupied_&]:text-[#a4835c] [.bed-tile-mobile-first_&]:flex-[0_0_32px]">
@@ -86,17 +88,17 @@ export default function RoomCard({
                   {bed.residentName ||
                     (state === 'maintenance'
                       ? 'Under maintenance'
-                      : 'Ready for a resident')}
+                      : t('rooms.readyForResident'))}
                 </small>
               </div>
               <span
-                className={`text-[9px] py-[5px] px-2 rounded-[999px] [&.available]:bg-[#eaf5eb] [&.available]:text-[#3a7148] [&.occupied]:bg-[#e9f0fa] [&.occupied]:text-[#496489] [&.maintenance]:bg-[#fff4d8] [&.maintenance]:text-[#896819] font-bold ${state}`}
+                className={`text-[12px] py-[5px] px-2 rounded-[999px] [&.available]:bg-[#eaf5eb] [&.available]:text-[#3a7148] [&.occupied]:bg-[#e9f0fa] [&.occupied]:text-[#496489] [&.maintenance]:bg-[#fff4d8] [&.maintenance]:text-[#896819] font-bold ${state}`}
               >
                 {state === 'occupied'
-                  ? 'Occupied'
+                  ? t('status.occupied')
                   : state === 'maintenance'
-                    ? 'Maintenance'
-                    : 'Available'}
+                    ? t('rooms.maintenance')
+                    : t('status.available')}
               </span>
             </div>
           )
