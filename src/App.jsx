@@ -11,7 +11,12 @@ import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import { HostelProvider, useHostels } from './context/HostelContext.jsx'
 
 function LoadingScreen() {
-  return <div className="screen-center"><span className="loading-spinner"/><p>Preparing your workspace…</p></div>
+  return (
+    <div className="screen-center">
+      <span className="loading-spinner" />
+      <p>Preparing your workspace…</p>
+    </div>
+  )
 }
 
 function PrivateLayout() {
@@ -20,7 +25,8 @@ function PrivateLayout() {
   const location = useLocation()
   if (!ready || (owner && loading)) return <LoadingScreen />
   if (!owner) return <Navigate to="/login" replace />
-  if (hostels.length === 0 && location.pathname !== '/hostels/new') return <Navigate to="/hostels/new" replace />
+  if (hostels.length === 0 && location.pathname !== '/hostels/new')
+    return <Navigate to="/hostels/new" replace />
   return <AppLayout />
 }
 
@@ -49,5 +55,11 @@ const router = createBrowserRouter([
 ])
 
 export default function App() {
-  return <AuthProvider><HostelProvider><RouterProvider router={router} /></HostelProvider></AuthProvider>
+  return (
+    <AuthProvider>
+      <HostelProvider>
+        <RouterProvider router={router} />
+      </HostelProvider>
+    </AuthProvider>
+  )
 }

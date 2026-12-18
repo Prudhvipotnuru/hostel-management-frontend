@@ -9,14 +9,25 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let active = true
-    api.refreshSession()
+    api
+      .refreshSession()
       .then(() => api.get('/auth/me'))
-      .then((profile) => { if (active) setOwner(profile) })
-      .catch(() => { setAccessToken(null); if (active) setOwner(null) })
-      .finally(() => { if (active) setReady(true) })
+      .then((profile) => {
+        if (active) setOwner(profile)
+      })
+      .catch(() => {
+        setAccessToken(null)
+        if (active) setOwner(null)
+      })
+      .finally(() => {
+        if (active) setReady(true)
+      })
     const expire = () => setOwner(null)
     window.addEventListener('hms:session-expired', expire)
-    return () => { active = false; window.removeEventListener('hms:session-expired', expire) }
+    return () => {
+      active = false
+      window.removeEventListener('hms:session-expired', expire)
+    }
   }, [])
 
   async function login(identifier, password) {
@@ -27,7 +38,9 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
-    try { await api.post('/auth/logout', {}) } finally {
+    try {
+      await api.post('/auth/logout', {})
+    } finally {
       setAccessToken(null)
       setOwner(null)
     }

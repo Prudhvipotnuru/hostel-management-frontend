@@ -23,7 +23,8 @@ export function HostelProvider({ children }) {
     setLoading(true)
     setHostels([])
     setSelectedHostel(null)
-    api.get('/hostels')
+    api
+      .get('/hostels')
       .then((items) => {
         if (!active) return
         setHostels(items)
@@ -33,26 +34,47 @@ export function HostelProvider({ children }) {
         setError('')
         setLoadedOwnerId(owner.id)
       })
-      .catch((err) => { if (active) { setError(err.message); setLoadedOwnerId(owner.id) } })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
+      .catch((err) => {
+        if (active) {
+          setError(err.message)
+          setLoadedOwnerId(owner.id)
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [owner])
 
   function selectHostel(hostel) {
     setSelectedHostel(hostel)
-    if (owner && hostel) localStorage.setItem(`hms:selected-hostel:${owner.id}`, hostel.id)
+    if (owner && hostel)
+      localStorage.setItem(`hms:selected-hostel:${owner.id}`, hostel.id)
   }
 
   async function createHostel(payload) {
     const created = await api.post('/hostels', payload)
-    setHostels((current) => [...current, created].sort((a, b) => a.name.localeCompare(b.name)))
+    setHostels((current) =>
+      [...current, created].sort((a, b) => a.name.localeCompare(b.name)),
+    )
     selectHostel(created)
     return created
   }
 
   const isLoading = loading || Boolean(owner && loadedOwnerId !== owner.id)
-  const value = useMemo(() => ({ hostels, selectedHostel, selectHostel, createHostel, loading: isLoading, error }),
-    [hostels, selectedHostel, isLoading, error])
+  const value = useMemo(
+    () => ({
+      hostels,
+      selectedHostel,
+      selectHostel,
+      createHostel,
+      loading: isLoading,
+      error,
+    }),
+    [hostels, selectedHostel, isLoading, error],
+  )
   return <HostelContext.Provider value={value}>{children}</HostelContext.Provider>
 }
 
