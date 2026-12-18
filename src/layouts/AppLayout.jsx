@@ -37,10 +37,10 @@ export default function AppLayout() {
     <div className="min-h-screen bg-[#f6f7f5] text-[#202a24] flex min-h-[100vh] bg-[radial-gradient(ellipse_at_85%_2%,_rgba(215,_236,_218,_0.42),_transparent_31%),_#f4f7f3]">
       <aside
         id="owner-navigation"
-        className={`sidebar fixed inset-y-0 left-0 right-auto w-66 bg-[linear-gradient(165deg,_#173d2c_0%,_#123424_64%,_#102d21_100%)] border-r border-r-[#e9ece8] flex flex-col pt-6 px-4 pb-4 z-20 max-[1100px]:w-57.5 max-[760px]:w-[min(310px,_86vw)] max-[760px]:transition-transform max-[760px]:duration-200 border-0 text-[#f2f7f1] shadow-[10px_0_35px_rgba(19,_51,_34,_0.08)] max-[760px]:pt-5.5 max-[760px]:px-4 max-[760px]:pb-[15px] min-[1200px]:w-69 ${menuOpen ? 'max-[760px]:translate-x-0' : 'max-[760px]:-translate-x-full'}`}
+        className={`sidebar fixed inset-y-0 left-0 right-auto w-66 bg-[linear-gradient(165deg,_#173d2c_0%,_#123424_64%,_#102d21_100%)] border-r border-r-[#e9ece8] flex flex-col pt-6 px-4 pb-4 z-20 max-tablet:w-57.5 max-mobile:w-[min(310px,_86vw)] max-mobile:transition-transform max-mobile:duration-200 border-0 text-[#f2f7f1] shadow-[10px_0_35px_rgba(19,_51,_34,_0.08)] max-mobile:pt-5.5 max-mobile:px-4 max-mobile:pb-[15px] wide:w-69 ${menuOpen ? 'max-mobile:translate-x-0' : 'max-mobile:-translate-x-full'}`}
       >
         <div className="h-[43px] flex items-center gap-2.5 py-0 px-[7px] mb-7.5">
-          <div className="h-[39px] w-[39px] rounded-[13px] bg-[linear-gradient(145deg,_#79c489,_#338054)] text-[#fff] grid place-items-center font-serif text-[28px] font-semibold italic leading-[1] shadow-[0_5px_14px_rgba(16,_37,_25,_0.22)]">
+          <div className="h-[39px] w-[39px] rounded-[13px] bg-[linear-gradient(145deg,_#79c489,_#338054)] text-on-accent grid place-items-center font-serif text-[28px] font-semibold italic leading-[1] shadow-[0_5px_14px_rgba(16,_37,_25,_0.22)]">
             s
           </div>
           <div>
@@ -52,7 +52,7 @@ export default function AppLayout() {
             </span>
           </div>
           <button
-            className="hidden max-[760px]:block max-[760px]:ml-auto max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:text-[#778078] max-[760px]:text-[23px] max-[760px]:leading-[1] text-[#b7cbbb]"
+            className="hidden max-mobile:block max-mobile:ml-auto max-mobile:border-0 max-mobile:bg-transparent max-mobile:text-[#778078] max-mobile:text-[23px] max-mobile:leading-[1] text-[#b7cbbb]"
             onClick={() => setMenuOpen(false)}
             aria-label="Close navigation"
           >
@@ -68,7 +68,7 @@ export default function AppLayout() {
             {selectedHostel?.name?.[0]?.toUpperCase() || '+'}
           </span>
           <select
-            className="flex-1 min-w-0 border-0 bg-transparent text-[#f4faf4] text-[12px] font-[650] outline-none [&_option]:text-[#203629] [&_option]:bg-[#fff]"
+            className="flex-1 min-w-0 border-0 bg-transparent text-[#f4faf4] text-[12px] font-[650] outline-none [&_option]:text-[#203629] [&_option]:bg-surface"
             aria-label="Select hostel"
             value={selectedHostel?.id || ''}
             onChange={(event) =>
@@ -102,7 +102,7 @@ export default function AppLayout() {
               end={end}
               onClick={() => setMenuOpen(false)}
               className={({ isActive }) =>
-                `h-11.5 rounded-[10px] flex items-center gap-[11px] py-0 px-[13px] [text-decoration:none] text-[#bfd0c3] text-[12px] font-[550] [transition:background_0.15s,_color_0.15s] hover:bg-[rgba(255,_255,_255,_0.08)] hover:text-[#fff] [&.active]:bg-[linear-gradient(_100deg,_rgba(122,_197,_137,_0.22),_rgba(122,_197,_137,_0.09)_)] [&.active]:text-[#f6fff6] [&.active]:font-[650] [&_svg]:opacity-[0.85] [&.active]:shadow-[inset_3px_0_#81ce90] [&.active_svg]:text-[#9ee2a8] [&.active_svg]:[opacity:1] max-[760px]:[.sidebar_&]:h-12 max-[760px]:[.sidebar_&]:text-[13px] ${isActive ? 'active [.balance-filter-strip_button&]:border-[#3d7d51] [.balance-filter-strip_button&]:bg-[#eaf4eb] [.balance-filter-strip_button&]:text-[#245d38] [.balance-filter-strip_button&]:font-[650] [.balance-filter-strip_button&]:shadow-[0_3px_9px_rgba(51,_112,_67,_0.1)]' : ''}`
+                `h-11.5 rounded-[10px] flex items-center gap-[11px] py-0 px-[13px] [text-decoration:none] text-[#bfd0c3] text-[12px] font-[550] [transition:background_0.15s,_color_0.15s] hover:bg-[rgba(255,_255,_255,_0.08)] hover:text-on-accent [&.active]:bg-[linear-gradient(_100deg,_rgba(122,_197,_137,_0.22),_rgba(122,_197,_137,_0.09)_)] [&.active]:text-[#f6fff6] [&.active]:font-[650] [&_svg]:opacity-[0.85] [&.active]:shadow-[inset_3px_0_#81ce90] [&.active_svg]:text-[#9ee2a8] [&.active_svg]:[opacity:1] max-mobile:[.sidebar_&]:h-12 max-mobile:[.sidebar_&]:text-[13px] ${isActive ? 'active [.balance-filter-strip_button&]:border-[#3d7d51] [.balance-filter-strip_button&]:bg-mint-soft [.balance-filter-strip_button&]:text-[#245d38] [.balance-filter-strip_button&]:font-[650] [.balance-filter-strip_button&]:shadow-[0_3px_9px_rgba(51,_112,_67,_0.1)]' : ''}`
               }
             >
               <Icon name={icon} />
@@ -140,16 +140,16 @@ export default function AppLayout() {
       </aside>
       {menuOpen && (
         <button
-          className="hidden max-[760px]:block max-[760px]:fixed max-[760px]:inset-0 max-[760px]:border-0 max-[760px]:bg-[#17221955] max-[760px]:z-15 bg-[rgba(14,_35,_23,_0.55)] [backdrop-filter:blur(3px)]"
+          className="hidden max-mobile:block max-mobile:fixed max-mobile:inset-0 max-mobile:border-0 max-mobile:bg-[#17221955] max-mobile:z-15 bg-[rgba(14,_35,_23,_0.55)] [backdrop-filter:blur(3px)]"
           onClick={() => setMenuOpen(false)}
           aria-label="Close navigation overlay"
         />
       )}
 
-      <main className="w-[calc(100%_-_264px)] ml-66 min-h-[100vh] flex flex-col max-[1100px]:w-[calc(100%_-_230px)] max-[1100px]:ml-57.5 max-[760px]:w-full max-[760px]:ml-0 min-[1200px]:w-[calc(100%_-_276px)] min-[1200px]:ml-69">
-        <header className="h-17 [border-bottom:1px_solid_rgba(222,_232,_224,_0.9)] bg-[rgba(249,_251,_248,_0.82)] flex items-center justify-between py-0 px-[clamp(20px,_4vw,_54px)] sticky [top:0] z-10 [backdrop-filter:blur(16px)] max-[1100px]:py-0 max-[1100px]:px-[25px] max-[760px]:h-15 max-[760px]:py-0 max-[760px]:px-[15px] max-[760px]:justify-start max-[760px]:gap-[13px] shadow-[0_3px_16px_rgba(34,_54,_41,_0.025)]">
+      <main className="w-[calc(100%_-_264px)] ml-66 min-h-[100vh] flex flex-col max-tablet:w-[calc(100%_-_230px)] max-tablet:ml-57.5 max-mobile:w-full max-mobile:ml-0 wide:w-[calc(100%_-_276px)] wide:ml-69">
+        <header className="h-17 [border-bottom:1px_solid_rgba(222,_232,_224,_0.9)] bg-[rgba(249,_251,_248,_0.82)] flex items-center justify-between py-0 px-[clamp(20px,_4vw,_54px)] sticky [top:0] z-10 [backdrop-filter:blur(16px)] max-tablet:py-0 max-tablet:px-[25px] max-mobile:h-15 max-mobile:py-0 max-mobile:px-[15px] max-mobile:justify-start max-mobile:gap-[13px] shadow-[0_3px_16px_rgba(34,_54,_41,_0.025)]">
           <button
-            className="hidden max-[760px]:block max-[760px]:border-0 max-[760px]:[background:none] max-[760px]:text-[#526153] max-[760px]:text-[17px] max-[760px]:p-1"
+            className="hidden max-mobile:block max-mobile:border-0 max-mobile:[background:none] max-mobile:text-[#526153] max-mobile:text-[17px] max-mobile:p-1"
             onClick={() => setMenuOpen(true)}
             aria-label="Open navigation"
             aria-expanded={menuOpen}
@@ -157,17 +157,17 @@ export default function AppLayout() {
           >
             ☰
           </button>
-          <div className="flex items-center gap-3 text-[12px] [&_span]:text-[#89918a] [&_b]:text-[#cad5cc] [&_b]:font-normal [&_strong]:font-[650] [&_strong]:text-[#27392d] max-[760px]:text-[10px] max-[760px]:flex-1 max-[430px]:gap-1.5 max-[430px]:[&_span]:max-w-25 max-[430px]:[&_span]:overflow-hidden max-[430px]:[&_span]:[text-overflow:ellipsis] max-[430px]:[&_span]:whitespace-nowrap text-[#839087]">
+          <div className="flex items-center gap-3 text-[12px] [&_span]:text-[#89918a] [&_b]:text-[#cad5cc] [&_b]:font-normal [&_strong]:font-[650] [&_strong]:text-[#27392d] max-mobile:text-[10px] max-mobile:flex-1 max-narrow:gap-1.5 max-narrow:[&_span]:max-w-25 max-narrow:[&_span]:overflow-hidden max-narrow:[&_span]:[text-overflow:ellipsis] max-narrow:[&_span]:whitespace-nowrap text-[#839087]">
             <span>{selectedHostel?.name || 'Hostel setup'}</span>
             <b>/</b>
             <strong>{title}</strong>
           </div>
-          <div className="flex items-center gap-[17px] max-[760px]:gap-[11px] max-[430px]:gap-[7px]">
-            <span className="text-[11px] text-[#738278] max-[760px]:hidden">{today}</span>
+          <div className="flex items-center gap-[17px] max-mobile:gap-[11px] max-narrow:gap-[7px]">
+            <span className="text-[11px] text-[#738278] max-mobile:hidden">{today}</span>
           </div>
         </header>
         <Outlet />
-        <footer className="h-[47px] border-t border-t-[#e9ece8] my-0 mx-[39px] flex justify-between items-center text-[#87948a] text-[10px] [&_b]:py-0 [&_b]:px-[5px] [&_b]:text-[#c1c7c0] max-[760px]:my-0 max-[760px]:mx-[17px] max-[760px]:h-[43px] max-[430px]:[&_span:last-child]:hidden">
+        <footer className="h-[47px] border-t border-t-[#e9ece8] my-0 mx-[39px] flex justify-between items-center text-[#87948a] text-[10px] [&_b]:py-0 [&_b]:px-[5px] [&_b]:text-[#c1c7c0] max-mobile:my-0 max-mobile:mx-[17px] max-mobile:h-[43px] max-narrow:[&_span:last-child]:hidden">
           <span>
             Staywise <span className="py-0 px-[5px] text-[#c1c7c0]">·</span> Hostel
             operations, made clearer.

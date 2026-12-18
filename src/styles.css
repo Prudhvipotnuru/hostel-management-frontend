@@ -1,24 +1,65 @@
 @import 'tailwindcss';
 
 @theme {
+  /* Typography */
   --font-sans: Inter, 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
-}
 
-:root {
-  --ink: #17271f;
-  --muted: #718078;
-  --line: #e4ebe5;
-  --green: #236442;
-  --green-dark: #174a30;
-  --mint: #e6f2e9;
-  --surface: #fff;
-  --shadow: 0 8px 26px rgba(29, 55, 39, 0.055);
+  /* Surfaces and lines */
+  --color-surface: #ffffff;
+  --color-on-accent: #ffffff;
+  --color-canvas: #f4f7f3;
+  --color-line: #dfe8e0;
+  --color-line-soft: #e4ebe5;
+
+  /* Text */
+  --color-ink: #293b2e;
+  --color-ink-base: #17271f;
+  --color-ink-soft: #2c382e;
+  --color-heading: #354238;
+  --color-heading-strong: #203d2c;
+  --color-label: #4b5d50;
+  --color-text-subtle: #77857a;
+  --color-text-quiet: #788379;
+  --color-text-dim: #7e8c81;
+  --color-text-faint: #8d978e;
+  --color-text-ghost: #a2aaa2;
+
+  /* Brand green */
+  --color-accent: #75a985;
+  --color-focus-ring: #9cbda2;
+  --color-accent-strong: #286a45;
+  --color-green-mid: #34734a;
+  --color-deep-green: #183725;
+  --color-mint-soft: #eaf4eb;
+
+  /* Eyebrow labels */
+  --color-eyebrow: #64836c;
+  --color-eyebrow-muted: #668470;
+
+  /* Danger / overdue */
+  --color-danger: #ab513b;
+  --color-danger-strong: #a34531;
+  --color-danger-amount: #a84e38;
+  --color-danger-soft: #fff0e9;
+  --color-danger-soft-alt: #fff6f2;
+  --color-danger-line: #efd8d2;
+  --color-danger-line-alt: #f0d5cc;
+
+  /* Shadows */
+  --shadow-soft: 0 8px 26px rgba(29, 55, 39, 0.055);
+
+  /* Named breakpoints (match the original pixel values exactly) */
+  --breakpoint-narrow: 430px;
+  --breakpoint-compact: 700px;
+  --breakpoint-mobile: 760px;
+  --breakpoint-tablet: 1100px;
+  --breakpoint-wide: 1200px;
 }
 
 @layer base {
   html {
-    @apply font-sans bg-[#f4f7f3] text-[#17271f];
+    @apply font-sans bg-canvas text-ink-base;
   }
 
   body {
@@ -31,7 +72,7 @@
 
   button:focus-visible,
   a:focus-visible {
-    @apply outline-3 outline-[#9cbda2] outline-offset-2;
+    @apply outline-3 outline-focus-ring outline-offset-2;
   }
 }
 
@@ -62,5 +103,20 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@layer components {
+  /* Login form field styling, previously a 2.9k-character inline className */
+  .auth-fields {
+    @apply mt-[27px] grid gap-[17px] [&_h2]:font-serif [&_h2]:text-[20px] [&_h2]:font-medium [&_h2]:m-0 [&_h2]:text-heading [&_label]:grid [&_label]:gap-1.5 [&_label]:text-label [&_label]:text-[12px] [&_label]:font-[650] [&_input]:w-full [&_input]:min-h-12 [&_input]:border [&_input]:border-line [&_input]:rounded-[9px] [&_input]:py-2 [&_input]:px-2.5 [&_input]:bg-surface [&_input]:text-ink [&_input]:[font:inherit] [&_input]:text-[14px] [&_input]:outline-none [&_select]:w-full [&_select]:min-h-11 [&_select]:border [&_select]:border-line [&_select]:rounded-[9px] [&_select]:py-2 [&_select]:px-2.5 [&_select]:bg-surface [&_select]:text-ink [&_select]:[font:inherit] [&_select]:text-[13px] [&_select]:outline-none [&_textarea]:w-full [&_textarea]:min-h-21 [&_textarea]:border [&_textarea]:border-line [&_textarea]:rounded-[9px] [&_textarea]:py-2 [&_textarea]:px-2.5 [&_textarea]:bg-surface [&_textarea]:text-ink [&_textarea]:[font:inherit] [&_textarea]:text-[13px] [&_textarea]:outline-none [&_textarea]:[resize:vertical] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)] [&_select:focus]:border-accent [&_select:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)] [&_textarea:focus]:border-accent [&_textarea:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)] [.confirm-modal_&_input]:min-h-11 [.confirm-modal_&_input]:border [.confirm-modal_&_input]:border-line [.confirm-modal_&_input]:rounded-[9px] [.confirm-modal_&_input]:py-2 [.confirm-modal_&_input]:px-2.5 [.confirm-modal_&_input]:bg-surface [.confirm-modal_&_input]:text-ink [.confirm-modal_&_input]:[font:inherit] [.confirm-modal_&_input]:text-[13px] [.confirm-modal_&_select]:min-h-11 [.confirm-modal_&_select]:border [.confirm-modal_&_select]:border-line [.confirm-modal_&_select]:rounded-[9px] [.confirm-modal_&_select]:py-2 [.confirm-modal_&_select]:px-2.5 [.confirm-modal_&_select]:bg-surface [.confirm-modal_&_select]:text-ink [.confirm-modal_&_select]:[font:inherit] [.confirm-modal_&_select]:text-[13px] [.mobile-first-page_&]:gap-3.5 [.mobile-first-page_&_label]:text-[12px] [.mobile-first-page_&_label]:gap-[7px] [.mobile-first-page_&_input]:min-h-11.5 [.mobile-first-page_&_input]:text-[15px] [.mobile-first-page_&_input]:py-2.5 [.mobile-first-page_&_input]:px-3 [.mobile-first-page_&_select]:min-h-11.5 [.mobile-first-page_&_select]:text-[15px] [.mobile-first-page_&_select]:py-2.5 [.mobile-first-page_&_select]:px-3 [&_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_select]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_textarea]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [.confirm-modal_&_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [.confirm-modal_&_select]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_select:focus]:[outline:0] [&_textarea:focus]:[outline:0];
+  }
+}
+
+@layer components {
+  /* Shared inline-form styling, previously duplicated as a 2.9k-character
+     className in seven places across the pages. */
+  .inline-form {
+    @apply grid gap-[17px] [&_h2]:font-serif [&_h2]:text-[20px] [&_h2]:font-medium [&_h2]:m-0 [&_h2]:text-heading [&_label]:grid [&_label]:gap-1.5 [&_label]:text-label [&_label]:text-[11px] [&_label]:font-[650] [&_input]:w-full [&_input]:min-h-11 [&_input]:border [&_input]:border-line [&_input]:rounded-[9px] [&_input]:py-2 [&_input]:px-2.5 [&_input]:bg-surface [&_input]:text-ink [&_input]:[font:inherit] [&_input]:text-[13px] [&_input]:outline-none [&_select]:w-full [&_select]:min-h-11 [&_select]:border [&_select]:border-line [&_select]:rounded-[9px] [&_select]:py-2 [&_select]:px-2.5 [&_select]:bg-surface [&_select]:text-ink [&_select]:[font:inherit] [&_select]:text-[13px] [&_select]:outline-none [&_textarea]:w-full [&_textarea]:min-h-21 [&_textarea]:border [&_textarea]:border-line [&_textarea]:rounded-[9px] [&_textarea]:py-2 [&_textarea]:px-2.5 [&_textarea]:bg-surface [&_textarea]:text-ink [&_textarea]:[font:inherit] [&_textarea]:text-[13px] [&_textarea]:outline-none [&_textarea]:[resize:vertical] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)] [&_select:focus]:border-accent [&_select:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)] [&_textarea:focus]:border-accent [&_textarea:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)] [.confirm-modal_&_input]:min-h-11 [.confirm-modal_&_input]:border [.confirm-modal_&_input]:border-line [.confirm-modal_&_input]:rounded-[9px] [.confirm-modal_&_input]:py-2 [.confirm-modal_&_input]:px-2.5 [.confirm-modal_&_input]:bg-surface [.confirm-modal_&_input]:text-ink [.confirm-modal_&_input]:[font:inherit] [.confirm-modal_&_input]:text-[13px] [.confirm-modal_&_select]:min-h-11 [.confirm-modal_&_select]:border [.confirm-modal_&_select]:border-line [.confirm-modal_&_select]:rounded-[9px] [.confirm-modal_&_select]:py-2 [.confirm-modal_&_select]:px-2.5 [.confirm-modal_&_select]:bg-surface [.confirm-modal_&_select]:text-ink [.confirm-modal_&_select]:[font:inherit] [.confirm-modal_&_select]:text-[13px] [.mobile-first-page_&]:gap-3.5 [.mobile-first-page_&_label]:text-[12px] [.mobile-first-page_&_label]:gap-[7px] [.mobile-first-page_&_input]:min-h-11.5 [.mobile-first-page_&_input]:text-[15px] [.mobile-first-page_&_input]:py-2.5 [.mobile-first-page_&_input]:px-3 [.mobile-first-page_&_select]:min-h-11.5 [.mobile-first-page_&_select]:text-[15px] [.mobile-first-page_&_select]:py-2.5 [.mobile-first-page_&_select]:px-3 [&_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_select]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_textarea]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [.confirm-modal_&_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [.confirm-modal_&_select]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_select:focus]:[outline:0] [&_textarea:focus]:[outline:0];
   }
 }
