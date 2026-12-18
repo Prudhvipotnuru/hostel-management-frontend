@@ -37,7 +37,7 @@ export default function ResidentPicker({
     <div className="grid gap-2 min-w-0">
       <span className="text-[#58645a] text-[12px] font-[650]">{label}</span>
       {selected && !open && (
-        <div className="flex items-center gap-[9px] min-h-15 py-[9px] px-2.5 border border-[#dfe6de] rounded-[8px] bg-[#fff] [&>div:nth-child(1)]:flex-1 [&>div:nth-child(1)]:min-w-0 [&_strong]:block [&_strong]:wrap-anywhere [&_small]:block [&_small]:wrap-anywhere [&_strong]:text-[13px] [&_strong]:text-[#2c382e] [&_small]:text-[11px] [&_small]:text-[#828c83] [&_small]:mt-[3px]">
+        <div className="flex items-center gap-[9px] min-h-15 py-[9px] px-2.5 border border-[#dfe6de] rounded-[8px] bg-surface [&>div:nth-child(1)]:flex-1 [&>div:nth-child(1)]:min-w-0 [&_strong]:block [&_strong]:wrap-anywhere [&_small]:block [&_small]:wrap-anywhere [&_strong]:text-[13px] [&_strong]:text-ink-soft [&_small]:text-[11px] [&_small]:text-[#828c83] [&_small]:mt-[3px]">
           <div>
             <strong>{selected.fullName}</strong>
             <small>
@@ -66,7 +66,7 @@ export default function ResidentPicker({
       )}
       {(!selected || open) && (
         <>
-          <label className="flex items-center gap-[9px] min-h-12 py-0 px-3 border border-[#dfe6de] rounded-[10px] bg-[#fff] text-[#79847a] [&_input]:w-full [&_input]:min-w-0 [&_input]:min-h-10.5 [&_input]:border-0 [&_input]:[outline:0] [&_input]:bg-transparent [&_input]:text-[#26352a] [&_input]:[font:inherit] [&_input]:text-[14px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-[#718074] [&_button]:text-[21px] border-[#dfe8e0]">
+          <label className="flex items-center gap-[9px] min-h-12 py-0 px-3 border border-[#dfe6de] rounded-[10px] bg-surface text-[#79847a] [&_input]:w-full [&_input]:min-w-0 [&_input]:min-h-10.5 [&_input]:border-0 [&_input]:[outline:0] [&_input]:bg-transparent [&_input]:text-[#26352a] [&_input]:[font:inherit] [&_input]:text-[14px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-[#718074] [&_button]:text-[21px] border-line">
             <Icon name="search" size={18} />
             <input
               autoFocus={open}
@@ -87,12 +87,12 @@ export default function ResidentPicker({
             )}
           </label>
           <div
-            className="max-h-67.5 [overflow-y:auto] border border-[#e4e9e3] rounded-[8px] bg-[#fff]"
+            className="max-h-67.5 [overflow-y:auto] border border-[#e4e9e3] rounded-[8px] bg-surface"
             role="listbox"
             aria-label="Residents"
           >
             {filtered.length === 0 ? (
-              <p className="m-0 p-[15px] text-[#788379] text-[12px] text-center">
+              <p className="m-0 p-[15px] text-text-quiet text-[12px] text-center">
                 No residents match that search.
               </p>
             ) : (
@@ -101,7 +101,7 @@ export default function ResidentPicker({
                 return (
                   <button
                     type="button"
-                    className="flex items-center gap-[9px] w-full min-h-15.5 py-2 px-2.5 border-0 border-b border-b-[#eff2ef] bg-[#fff] text-left last:border-b-0 aria-selected:bg-[#f1f6f0] active:bg-[#f1f6f0] hover:bg-[#f4f9f4]"
+                    className="flex items-center gap-[9px] w-full min-h-15.5 py-2 px-2.5 border-0 border-b border-b-[#eff2ef] bg-surface text-left last:border-b-0 aria-selected:bg-[#f1f6f0] active:bg-[#f1f6f0] hover:bg-[#f4f9f4]"
                     role="option"
                     aria-selected={resident.id === value}
                     key={resident.id}
@@ -139,7 +139,7 @@ export default function ResidentPicker({
               })
             )}
             {filtered.length > 30 && (
-              <p className="m-0 p-[15px] text-[#788379] text-[12px] text-center">
+              <p className="m-0 p-[15px] text-text-quiet text-[12px] text-center">
                 Showing 30 matches. Type more to narrow the list.
               </p>
             )}
