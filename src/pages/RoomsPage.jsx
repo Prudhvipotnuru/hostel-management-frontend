@@ -4,9 +4,14 @@ import RoomCard from '../components/RoomCard.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
+import Pager from '../components/Pager.jsx'
+
+const PAGE_SIZE = 12
 
 export default function RoomsPage() {
   const { t } = useLanguage()
+  const [page, setPage] = useState(0)
+  const [roomPage, setRoomPage] = useState(null)
   const { selectedHostel } = useHostels()
   const [rooms, setRooms] = useState([])
   const [beds, setBeds] = useState([])
@@ -21,13 +26,14 @@ export default function RoomsPage() {
   const [success, setSuccess] = useState('')
 
   const load = useCallback(async () => {
-    const [roomList, bedList] = await Promise.all([
-      api.get('/rooms', { hostelId: selectedHostel.id }),
+    const [roomPage, bedList] = await Promise.all([
+      api.get(`/rooms?page=${page}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
       api.get('/beds', { hostelId: selectedHostel.id }),
     ])
-    setRooms(roomList)
+    setRooms(roomPage.content || [])
+    setRoomPage(roomPage)
     setBeds(bedList)
-  }, [selectedHostel])
+  }, [selectedHostel, page])
 
   useEffect(() => {
     let active = true
@@ -241,6 +247,13 @@ export default function RoomsPage() {
           })}
         </div>
       )}
+        <Pager
+          page={roomPage?.page ?? 0}
+          totalPages={roomPage?.totalPages ?? 0}
+          totalElements={roomPage?.totalElements ?? 0}
+          size={PAGE_SIZE}
+          onChange={setPage}
+        />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import ResidentPicker from '../components/ResidentPicker.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
+import Pager from '../components/Pager.jsx'
 
 const today = () => {
   const date = new Date()
@@ -19,8 +20,14 @@ const filters = [
   { id: 'CLEAR', labelKey: 'rent.filterSettled' },
 ]
 
+const PAGE_SIZE = 10
+
 export default function RentPage() {
   const { t } = useLanguage()
+  const [paymentsPage, setPaymentsPage] = useState(0)
+  const [balancesPage, setBalancesPage] = useState(0)
+  const [paymentPage, setPaymentPage] = useState(null)
+  const [balancePage, setBalancePage] = useState(null)
   const { selectedHostel } = useHostels()
   const [records, setRecords] = useState([])
   const [payments, setPayments] = useState([])
@@ -45,15 +52,17 @@ export default function RentPage() {
   const load = useCallback(async () => {
     const [rentRecords, paymentList, residentList, balanceList] = await Promise.all([
       api.get('/rent-records?outstandingOnly=true', { hostelId: selectedHostel.id }),
-      api.get('/payments', { hostelId: selectedHostel.id }),
-      api.get('/residents', { hostelId: selectedHostel.id }),
-      api.get('/rent-balances', { hostelId: selectedHostel.id }),
+      api.get(`/payments?page=${paymentsPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
+      api.get('/residents?size=200', { hostelId: selectedHostel.id }),
+      api.get(`/rent-balances?page=${balancesPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
     ])
     setRecords(rentRecords)
-    setPayments(paymentList)
-    setResidents(residentList)
-    setBalances(balanceList)
-  }, [selectedHostel])
+    setPayments(paymentList.content || [])
+    setPaymentPage(paymentList)
+    setResidents(residentList.content || [])
+    setBalances(balanceList.content || [])
+    setBalancePage(balanceList)
+  }, [selectedHostel, paymentsPage, balancesPage])
 
   useEffect(() => {
     let active = true
@@ -246,7 +255,14 @@ export default function RentPage() {
               </button>
             </div>
           </form>
-        </section>
+          <Pager
+          page={balancePage?.page ?? 0}
+          totalPages={balancePage?.totalPages ?? 0}
+          totalElements={balancePage?.totalElements ?? 0}
+          size={PAGE_SIZE}
+          onChange={setBalancesPage}
+        />
+      </section>
       )}
       <div className="flex grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[9px] mb-3.5 max-mobile:grid-cols-[1fr] overflow-x-auto mt-0 mx-[-14px] mb-3.5 pt-0 px-3.5 pb-[5px] [scroll-snap-type:x_mandatory] compact:mt-0 compact:mx-0 compact:mb-[15px] compact:p-0 compact:[overflow:visible]">
         <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[14px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[14px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[21px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
@@ -386,6 +402,13 @@ export default function RentPage() {
             ))}
           </div>
         )}
+        <Pager
+          page={paymentPage?.page ?? 0}
+          totalPages={paymentPage?.totalPages ?? 0}
+          totalElements={paymentPage?.totalElements ?? 0}
+          size={PAGE_SIZE}
+          onChange={setPaymentsPage}
+        />
       </section>
     </div>
   )

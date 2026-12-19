@@ -36,7 +36,8 @@ export default function DepositsPage() {
   })
 
   const loadResidents = useCallback(async () => {
-    const list = await api.get('/residents', { hostelId: selectedHostel.id })
+    const page = await api.get('/residents?size=200', { hostelId: selectedHostel.id })
+    const list = page.content || []
     setResidents(list)
     setResidentId((current) =>
       list.some((resident) => resident.id === current) ? current : '',

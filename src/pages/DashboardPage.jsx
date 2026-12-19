@@ -46,7 +46,7 @@ export default function DashboardPage() {
       .then(([dashboard, recentPayments]) => {
         if (!active) return
         setSummary(dashboard)
-        setPayments(recentPayments.slice(0, 4))
+        setPayments((recentPayments?.content || []).slice(0, 4))
         setError('')
       })
       .catch((err) => {

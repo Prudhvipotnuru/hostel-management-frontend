@@ -3,11 +3,16 @@ import { Icon } from '../components/Icon.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
+import Pager from '../components/Pager.jsx'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
+const PAGE_SIZE = 20
+
 export default function ResidentsPage() {
   const { t } = useLanguage()
+  const [page, setPage] = useState(0)
+  const [residentPage, setResidentPage] = useState(null)
   const { selectedHostel } = useHostels()
   const [residents, setResidents] = useState([])
   const [beds, setBeds] = useState([])
@@ -45,15 +50,16 @@ export default function ResidentsPage() {
   })
 
   const load = useCallback(async () => {
-    const [residentList, bedList, rentList] = await Promise.all([
-      api.get('/residents', { hostelId: selectedHostel.id }),
+    const [residentPage, bedList, rentList] = await Promise.all([
+      api.get(`/residents?page=${page}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
       api.get('/beds', { hostelId: selectedHostel.id }),
       api.get('/rent-records?outstandingOnly=true', { hostelId: selectedHostel.id }),
     ])
-    setResidents(residentList)
+    setResidents(residentPage.content || [])
+    setResidentPage(residentPage)
     setBeds(bedList)
     setRentRecords(rentList)
-  }, [selectedHostel])
+  }, [selectedHostel, page])
 
   useEffect(() => {
     let active = true
@@ -508,6 +514,13 @@ export default function ResidentsPage() {
                 ))}
               </tbody>
             </table>
+          <Pager
+            page={residentPage?.page ?? 0}
+            totalPages={residentPage?.totalPages ?? 0}
+            totalElements={residentPage?.totalElements ?? 0}
+            size={PAGE_SIZE}
+            onChange={setPage}
+          />
           </div>
         )}
       </section>

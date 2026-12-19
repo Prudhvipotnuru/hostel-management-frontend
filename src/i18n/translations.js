@@ -36,6 +36,10 @@ export const translations = {
     'common.save': 'Save',
     'common.signOut': 'Sign out',
     'common.loading': 'Loading…',
+    'pager.prev': 'Previous',
+    'pager.next': 'Next',
+    'pager.pageOf': 'Page {page} of {total}',
+    'pager.showing': '{from}–{to} of {total}',
 
     'login.eyebrow': 'OWNER WORKSPACE',
     'login.title': 'Welcome back',
@@ -318,6 +322,10 @@ export const translations = {
     'common.save': 'సేవ్ చేయండి',
     'common.signOut': 'సైన్ అవుట్',
     'common.loading': 'లోడ్ అవుతోంది…',
+    'pager.prev': 'వెనుకకు',
+    'pager.next': 'తర్వాత',
+    'pager.pageOf': 'పేజీ {page} / {total}',
+    'pager.showing': '{total} లో {from}–{to}',
 
     'login.eyebrow': 'యజమాని వర్క్‌స్పేస్',
     'login.title': 'తిరిగి స్వాగతం',
