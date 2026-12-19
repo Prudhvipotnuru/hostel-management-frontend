@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { Icon } from '../components/Icon.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
@@ -453,7 +454,12 @@ export default function ResidentsPage() {
                             .join('')}
                         </span>
                         <span>
-                          <strong>{resident.fullName}</strong>
+                          <Link
+                            to={`/residents/${resident.id}`}
+                            className="font-[650] text-[#1e5b36] [text-decoration:none] hover:underline"
+                          >
+                            {resident.fullName}
+                          </Link>
                           <small>{resident.phoneNumber}</small>
                         </span>
                       </div>
