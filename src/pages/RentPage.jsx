@@ -335,10 +335,10 @@ export default function RentPage() {
               {t('rent.datedCharges')}
             </p>
             <h2>{t('rent.rentDues')}</h2>
-            <p>Payments are applied to oldest rent records first for this view.</p>
+            <p>{t('rent.duesExplanation')}</p>
           </div>
           <span className="text-[14px] text-[#738174] whitespace-nowrap pt-5.5">
-            {records.length} open
+            {t('rent.openCount', { count: records.length })}
           </span>
         </div>
         {loading ? (

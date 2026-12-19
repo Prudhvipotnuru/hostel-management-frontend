@@ -116,7 +116,7 @@ export default function RoomsPage() {
           onClick={() => setShowForm((current) => !current)}
         >
           <Icon name="plus" size={17} />
-          {showForm ? 'Close' : 'Add room'}
+          {showForm ? t('common.close') : t('act.addRoom')}
         </button>
       </div>
       {error && (

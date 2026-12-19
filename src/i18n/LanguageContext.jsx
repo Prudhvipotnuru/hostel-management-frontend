@@ -43,10 +43,19 @@ export function LanguageProvider({ children }) {
       return out
     }
 
+    // Translate a backend enum (e.g. OVERDUE) falling back to the raw code
+    const translateCode = (code, prefix = 'status') => {
+      if (!code) return ''
+      const key = `${prefix}.${String(code).toLowerCase()}`
+      const value = dict[key] ?? translations.en[key]
+      return value ?? String(code)
+    }
+
     return {
       lang,
       locale,
       t,
+      translateCode,
       languages: SUPPORTED_LANGUAGES,
       setLang: (next) => {
         if (translations[next]) setLangState(next)

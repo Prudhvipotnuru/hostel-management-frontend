@@ -2,7 +2,7 @@ import { formatDate, formatMoney as money } from '../utils/formatters.js'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 
 export function BalanceCard({ balance }) {
-  const { t } = useLanguage()
+  const { t, translateCode } = useLanguage()
   const due = Number(balance.amountDue)
   const credit = Number(balance.rentCredit)
   const state = due > 0 ? 'due' : credit > 0 ? 'credit' : 'clear'
@@ -35,7 +35,7 @@ export function BalanceCard({ balance }) {
           className={`flex-none rounded-[9px] py-[7px] px-[9px] text-[14px] font-bold whitespace-nowrap [&.due]:bg-danger-soft [&.due]:text-[#a34430] [&.credit]:bg-[#e9f5eb] [&.credit]:text-[#286b3b] [&.clear]:bg-[#f0f2ef] [&.clear]:text-[#6d786f] ${state}`}
         >
           {state === 'due'
-            ? `${money(due)} due`
+            ? t('rent.amountDue', { amount: money(due) })
             : state === 'credit'
               ? `${money(credit)} credit`
               : t('rent.filterSettled')}
@@ -54,7 +54,7 @@ export function BalanceCard({ balance }) {
 }
 
 export function RentDueCard({ record }) {
-  const { t } = useLanguage()
+  const { t, translateCode } = useLanguage()
   return (
     <article className="min-w-0 border border-[#e8ece7] rounded-[12px] bg-surface p-[13px] [&_strong]:text-[16px] [&_strong]:text-ink-soft [&_small]:block [&_small]:text-[#828c83] [&_small]:text-[14px] [&_small]:leading-[1.45] [&_small]:mt-[3px] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
       <div className="flex items-center justify-between gap-3 [&>div]:min-w-0">
@@ -67,18 +67,18 @@ export function RentDueCard({ record }) {
         <span
           className={`inline-flex rounded-[999px] py-1.5 px-[9px] text-[12px] bg-[#edf5ee] text-[#41704c] whitespace-nowrap [&.checked_out]:bg-danger-soft [&.checked_out]:text-danger [&.overdue]:bg-danger-soft [&.overdue]:text-danger [&.deduction]:bg-danger-soft [&.deduction]:text-danger [&.due]:bg-[#fff6df] [&.due]:text-[#8f6b1f] [&.upcoming]:bg-[#edf2fb] [&.upcoming]:text-[#4d668f] [&.refund]:bg-danger-soft [&.refund]:text-danger [&.paid]:bg-[#eef5ec] [&.paid]:text-[#527453] [&.collection]:bg-[#edf5ee] [&.collection]:text-[#41704c] font-bold tracking-[0.1px] ${record.status.toLowerCase()}`}
         >
-          {record.status}
+          {translateCode(record.status)}
         </span>
       </div>
       <div className="flex items-start justify-start gap-3 flex-wrap border-t border-t-[#eff2ee] mt-2.5 pt-2.5 [&_span]:grid [&_span]:gap-1 [&_span]:text-[#818a82] [&_span]:text-[13px] [&_strong]:text-[14px]">
         <span>
-          Due date <strong>{formatDate(record.dueDate)}</strong>
+          {t('rent.dueDate')} <strong>{formatDate(record.dueDate)}</strong>
         </span>
         <span>
           {t('rent.rentDues')} <strong>{money(record.amount)}</strong>
         </span>
         <span>
-          Paid oldest first <strong>{money(record.amountPaid)}</strong>
+          {t('rent.paidOldestFirst')} <strong>{money(record.amountPaid)}</strong>
         </span>
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-t-[#eff2ee] mt-2.5 pt-[9px] text-text-quiet text-[14px] [&_strong]:text-danger-amount! [&_strong]:text-[16px]">
@@ -90,7 +90,7 @@ export function RentDueCard({ record }) {
 }
 
 export function PaymentCard({ payment }) {
-  const { t } = useLanguage()
+  const { t, translateCode } = useLanguage()
   return (
     <article className="flex items-center justify-between gap-3 min-w-0 border border-[#e8ece7] rounded-[12px] bg-surface p-[13px] [&_strong]:text-[16px] [&_strong]:text-ink-soft [&_small]:block [&_small]:text-[#828c83] [&_small]:text-[14px] [&_small]:leading-[1.45] [&_small]:mt-[3px] [&>div]:min-w-0 [&>strong]:flex-none [&>strong]:text-[16px] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
       <div className="min-w-0">
