@@ -144,63 +144,6 @@ export default function DashboardPage() {
       </div>
       <div className="grid grid-cols-[minmax(0,_1.55fr)_minmax(260px,_0.95fr)] gap-4 max-tablet:grid-cols-[minmax(0,_1.3fr)_minmax(240px,_0.9fr)] max-mobile:grid-cols-[1fr] max-mobile:gap-[11px]">
         <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 max-mobile:pt-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] pt-4.5 overflow-hidden max-mobile:rounded-[13px]">
-          <SectionHeading title={t('dash.recentPayments')} to="/rent" action={t('dash.viewRentRecords')} />
-          {loading ? (
-            <div className="py-[35px] px-4.5 text-center text-text-faint text-[15px]">
-              {t('empty.loadingPayments')}
-            </div>
-          ) : payments.length === 0 ? (
-            <div className="py-[35px] px-4.5 text-center text-text-faint text-[15px]">
-              {t('empty.paymentsAppear')}
-            </div>
-          ) : (
-            <div className="overflow-auto m-0 pt-0 px-[9px] pb-2.5">
-              <table className="[border-collapse:collapse] w-full text-left [white-space:normal] [&_th]:h-7.5 [&_th]:bg-[#f7faf7] [&_th]:text-[#819087] [&_th]:text-[14px] [&_th]:font-[750] [&_th]:tracking-[1px] [&_th]:py-[13px] [&_th]:px-3.5 [&_th:first-child]:pl-[17px] [&_td:first-child]:pl-[17px] [&_th:last-child]:pr-[13px] [&_td:last-child]:pr-[13px] [&_td]:h-[59px] [&_td]:border-t [&_td]:border-t-[#f0f2ef] [&_td]:py-[15px] [&_td]:px-3.5 [&_td]:text-[16px] [&_td]:border-[#edf1ed] [&_td]:text-[#435147] [&_td]:[vertical-align:middle] [&_tbody_tr]:[transition:background_0.14s_ease] [&_tbody_tr:hover]:bg-[#f8fbf8] [&_td_strong]:text-[#243d2c] max-mobile:whitespace-nowrap">
-                <thead>
-                  <tr>
-                    <th>{t('table.resident')}</th>
-                    <th>{t('table.method')}</th>
-                    <th>{t('table.amount')}</th>
-                    <th>{t('table.date')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payments.map((payment) => (
-                    <tr key={payment.id}>
-                      <td>
-                        <div className="flex items-center gap-2 [&_strong]:block [&_small]:block [&_strong]:text-[14px] [&_strong]:font-[650] [&_strong]:text-[#3b463e] [&_small]:text-[14px] [&_small]:text-[#969e96] [&_small]:mt-1">
-                          <span className="mint w-[29px] h-[29px] rounded-[50%] grid place-items-center text-[14px] font-bold text-[#536054] flex-none [&.lavender]:bg-[#eeebf5] [&.lavender]:text-[#716486] [&.peach]:bg-[#f7ece5] [&.peach]:text-[#9d7058] [&.mint]:bg-[#e9f2e9] [&.mint]:text-[#56755a]">
-                            {payment.residentName
-                              ?.split(' ')
-                              .map((x) => x[0])
-                              .slice(0, 2)
-                              .join('')}
-                          </span>
-                          <span>
-                            <strong>{payment.residentName}</strong>
-                            <small>{payment.referenceNumber || 'Rent payment'}</small>
-                          </span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="border border-[#e9ede8] rounded-[4px] text-[#737c74] py-1 px-1.5 text-[14px]">
-                          {payment.method}
-                        </span>
-                      </td>
-                      <td className="font-[650] text-[#39453b]">
-                        {money(payment.amount)}
-                      </td>
-                      <td className="text-[#929a93] text-[14px]!">
-                        {formatDate(payment.paymentDate)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 max-mobile:pt-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] pt-4.5 overflow-hidden max-mobile:rounded-[13px]">
           <SectionHeading title={t('dash.bedOccupancy')} to="/rooms" action={t('nav.rooms')} />
           <div className="flex items-center justify-center gap-[21px] pt-3 px-0 pb-4.5 max-tablet:gap-3 max-mobile:justify-start max-mobile:pl-[15%] max-mobile:gap-7 max-narrow:pl-[7%] max-narrow:gap-[19px]">
             <div
@@ -265,6 +208,63 @@ export default function DashboardPage() {
               <Icon name="arrow" size={15} />
             </Link>
           </div>
+        </section>
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 max-mobile:pt-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] pt-4.5 overflow-hidden max-mobile:rounded-[13px]">
+          <SectionHeading title={t('dash.recentPayments')} to="/rent" action={t('dash.viewRentRecords')} />
+          {loading ? (
+            <div className="py-[35px] px-4.5 text-center text-text-faint text-[15px]">
+              {t('empty.loadingPayments')}
+            </div>
+          ) : payments.length === 0 ? (
+            <div className="py-[35px] px-4.5 text-center text-text-faint text-[15px]">
+              {t('empty.paymentsAppear')}
+            </div>
+          ) : (
+            <div className="overflow-auto m-0 pt-0 px-[9px] pb-2.5">
+              <table className="[border-collapse:collapse] w-full text-left [white-space:normal] [&_th]:h-7.5 [&_th]:bg-[#f7faf7] [&_th]:text-[#819087] [&_th]:text-[14px] [&_th]:font-[750] [&_th]:tracking-[1px] [&_th]:py-[13px] [&_th]:px-3.5 [&_th:first-child]:pl-[17px] [&_td:first-child]:pl-[17px] [&_th:last-child]:pr-[13px] [&_td:last-child]:pr-[13px] [&_td]:h-[59px] [&_td]:border-t [&_td]:border-t-[#f0f2ef] [&_td]:py-[15px] [&_td]:px-3.5 [&_td]:text-[16px] [&_td]:border-[#edf1ed] [&_td]:text-[#435147] [&_td]:[vertical-align:middle] [&_tbody_tr]:[transition:background_0.14s_ease] [&_tbody_tr:hover]:bg-[#f8fbf8] [&_td_strong]:text-[#243d2c] max-mobile:whitespace-nowrap">
+                <thead>
+                  <tr>
+                    <th>{t('table.resident')}</th>
+                    <th>{t('table.method')}</th>
+                    <th>{t('table.amount')}</th>
+                    <th>{t('table.date')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {payments.map((payment) => (
+                    <tr key={payment.id}>
+                      <td>
+                        <div className="flex items-center gap-2 [&_strong]:block [&_small]:block [&_strong]:text-[14px] [&_strong]:font-[650] [&_strong]:text-[#3b463e] [&_small]:text-[14px] [&_small]:text-[#969e96] [&_small]:mt-1">
+                          <span className="mint w-[29px] h-[29px] rounded-[50%] grid place-items-center text-[14px] font-bold text-[#536054] flex-none [&.lavender]:bg-[#eeebf5] [&.lavender]:text-[#716486] [&.peach]:bg-[#f7ece5] [&.peach]:text-[#9d7058] [&.mint]:bg-[#e9f2e9] [&.mint]:text-[#56755a]">
+                            {payment.residentName
+                              ?.split(' ')
+                              .map((x) => x[0])
+                              .slice(0, 2)
+                              .join('')}
+                          </span>
+                          <span>
+                            <strong>{payment.residentName}</strong>
+                            <small>{payment.referenceNumber || 'Rent payment'}</small>
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <span className="border border-[#e9ede8] rounded-[4px] text-[#737c74] py-1 px-1.5 text-[14px]">
+                          {payment.method}
+                        </span>
+                      </td>
+                      <td className="font-[650] text-[#39453b]">
+                        {money(payment.amount)}
+                      </td>
+                      <td className="text-[#929a93] text-[14px]!">
+                        {formatDate(payment.paymentDate)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
         <section className="bg-[linear-gradient(120deg,_#1a4b32,_#2c7049)] rounded-[16px] min-h-48 py-5.5 px-[23px] flex justify-between relative overflow-hidden text-on-accent [&_h2]:font-serif [&_h2]:font-medium [&_h2]:text-[23px] [&_h2]:tracking-[-0.2px] [&_h2]:mt-3 [&_h2]:mx-0 [&_h2]:mb-1.5 [&_p]:text-[14px] [&_p]:text-[#ccdbcd] [&_p]:m-0 [&_p]:max-w-52.5 [&_p]:leading-[1.5] max-mobile:min-h-43.5 max-narrow:py-[19px] max-narrow:px-[17px] shadow-[0_14px_30px_rgba(27,_91,_53,_0.17)]">
           <div className="z-1">
