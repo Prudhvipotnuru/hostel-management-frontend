@@ -270,7 +270,7 @@ export default function RentPage() {
       </section>
       )}
       <div className="flex grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[9px] mb-3.5 max-mobile:grid-cols-[1fr] overflow-x-auto mt-0 mx-[-14px] mb-3.5 pt-0 px-3.5 pb-[5px] [scroll-snap-type:x_mandatory] compact:mt-0 compact:mx-0 compact:mb-[15px] compact:p-0 compact:[overflow:visible]">
-        <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[14px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[14px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[21px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+        <div className="text-center bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[14px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[14px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[21px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
           <span>{t('rent.residentsWithDue')}</span>
           <strong>{loading ? '…' : residentsDue}</strong>
           <small>{t('rent.afterPayments')}</small>

@@ -130,7 +130,7 @@ export const translations = {
     'rent.availableAcross': 'Available across residents',
     'rent.paymentStatus': 'PAYMENT STATUS',
     'rent.whoHasDue': 'Who has rent due?',
-    'rent.balanceSummary': '{count} residents currently have a positive balance.',
+    'rent.balanceSummary': '{count} residents currently have a due.',
     'rent.filterDue': 'Has due',
     'rent.filterEveryone': 'Everyone',
     'rent.filterCredit': 'Has credit',
