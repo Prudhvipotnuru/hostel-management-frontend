@@ -14,7 +14,7 @@ import { LanguageProvider, useT } from './i18n/LanguageContext.jsx'
 function LoadingScreen() {
   const t = useT()
   return (
-    <div className="min-h-[100vh] flex flex-col items-center justify-center text-[#748075] text-[17px]">
+    <div className="min-h-[100vh] flex flex-col items-center justify-center text-[#748075] text-[19px]">
       <span className="w-[25px] h-[25px] border-2 border-[#dce6da] [border-top-color:#4d7754] rounded-[50%] [animation:spin_0.8s_linear_infinite]" />
       <p>{t('login.preparing')}</p>
     </div>
