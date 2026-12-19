@@ -9,7 +9,7 @@ export function BalanceCard({ balance }) {
   return (
     <article className="min-w-0 border border-[#e8ece7] rounded-[12px] bg-surface p-[13px] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="flex-[0_0_34px] w-8.5 h-8.5 grid place-items-center rounded-[50%] bg-[#e9f0e7] text-[#49644b] text-[14px] font-bold">
+        <div className="flex-[0_0_34px] w-8.5 h-8.5 grid place-items-center rounded-[50%] bg-[#e9f0e7] text-[#49644b] text-[16px] font-bold">
           {balance.residentName
             .split(' ')
             .map((part) => part[0])
@@ -17,7 +17,7 @@ export function BalanceCard({ balance }) {
             .join('')
             .toUpperCase()}
         </div>
-        <div className="balance-resident flex-1 min-w-0 [&_strong]:block [&_strong]:wrap-anywhere [&_small]:block [&_small]:wrap-anywhere [&_strong]:text-[16px] [&_strong]:text-ink-soft [&_small]:text-[#828c83] [&_small]:text-[14px] [&_small]:leading-[1.45] [&_small]:mt-[3px]">
+        <div className="balance-resident flex-1 min-w-0 [&_strong]:block [&_strong]:wrap-anywhere [&_small]:block [&_small]:wrap-anywhere [&_strong]:text-[18px] [&_strong]:text-ink-soft [&_small]:text-[#828c83] [&_small]:text-[16px] [&_small]:leading-[1.45] [&_small]:mt-[3px]">
           <strong>{balance.residentName}</strong>
           <small>
             {balance.phoneNumber} ·{' '}
@@ -32,7 +32,7 @@ export function BalanceCard({ balance }) {
           )}
         </div>
         <span
-          className={`flex-none rounded-[9px] py-[7px] px-[9px] text-[14px] font-bold whitespace-nowrap [&.due]:bg-danger-soft [&.due]:text-[#a34430] [&.credit]:bg-[#e9f5eb] [&.credit]:text-[#286b3b] [&.clear]:bg-[#f0f2ef] [&.clear]:text-[#6d786f] ${state}`}
+          className={`flex-none rounded-[9px] py-[7px] px-[9px] text-[16px] font-bold whitespace-nowrap [&.due]:bg-danger-soft [&.due]:text-[#a34430] [&.credit]:bg-[#e9f5eb] [&.credit]:text-[#286b3b] [&.clear]:bg-[#f0f2ef] [&.clear]:text-[#6d786f] ${state}`}
         >
           {state === 'due'
             ? t('rent.amountDue', { amount: money(due) })
@@ -41,7 +41,7 @@ export function BalanceCard({ balance }) {
               : t('rent.filterSettled')}
         </span>
       </div>
-      <div className="flex justify-between gap-2 border-t border-t-[#f0f2ef] mt-3 pt-2.5 text-[#79847a] text-[14px] [&_span]:grid [&_span]:gap-[3px] [&_strong]:text-[15px] [&_strong]:text-[#405044]">
+      <div className="flex justify-between gap-2 border-t border-t-[#f0f2ef] mt-3 pt-2.5 text-[#79847a] text-[16px] [&_span]:grid [&_span]:gap-[3px] [&_strong]:text-[17px] [&_strong]:text-[#405044]">
         <span>
           {t('rent.rentDues')} <strong>{money(balance.totalRent)}</strong>
         </span>
@@ -56,7 +56,7 @@ export function BalanceCard({ balance }) {
 export function RentDueCard({ record }) {
   const { t, translateCode } = useLanguage()
   return (
-    <article className="min-w-0 border border-[#e8ece7] rounded-[12px] bg-surface p-[13px] [&_strong]:text-[16px] [&_strong]:text-ink-soft [&_small]:block [&_small]:text-[#828c83] [&_small]:text-[14px] [&_small]:leading-[1.45] [&_small]:mt-[3px] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
+    <article className="min-w-0 border border-[#e8ece7] rounded-[12px] bg-surface p-[13px] [&_strong]:text-[18px] [&_strong]:text-ink-soft [&_small]:block [&_small]:text-[#828c83] [&_small]:text-[16px] [&_small]:leading-[1.45] [&_small]:mt-[3px] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
       <div className="flex items-center justify-between gap-3 [&>div]:min-w-0">
         <div>
           <strong>{record.residentName}</strong>
@@ -65,12 +65,12 @@ export function RentDueCard({ record }) {
           </small>
         </div>
         <span
-          className={`inline-flex rounded-[999px] py-1.5 px-[9px] text-[12px] bg-[#edf5ee] text-[#41704c] whitespace-nowrap [&.checked_out]:bg-danger-soft [&.checked_out]:text-danger [&.overdue]:bg-danger-soft [&.overdue]:text-danger [&.deduction]:bg-danger-soft [&.deduction]:text-danger [&.due]:bg-[#fff6df] [&.due]:text-[#8f6b1f] [&.upcoming]:bg-[#edf2fb] [&.upcoming]:text-[#4d668f] [&.refund]:bg-danger-soft [&.refund]:text-danger [&.paid]:bg-[#eef5ec] [&.paid]:text-[#527453] [&.collection]:bg-[#edf5ee] [&.collection]:text-[#41704c] font-bold tracking-[0.1px] ${record.status.toLowerCase()}`}
+          className={`inline-flex rounded-[999px] py-1.5 px-[9px] text-[14px] bg-[#edf5ee] text-[#41704c] whitespace-nowrap [&.checked_out]:bg-danger-soft [&.checked_out]:text-danger [&.overdue]:bg-danger-soft [&.overdue]:text-danger [&.deduction]:bg-danger-soft [&.deduction]:text-danger [&.due]:bg-[#fff6df] [&.due]:text-[#8f6b1f] [&.upcoming]:bg-[#edf2fb] [&.upcoming]:text-[#4d668f] [&.refund]:bg-danger-soft [&.refund]:text-danger [&.paid]:bg-[#eef5ec] [&.paid]:text-[#527453] [&.collection]:bg-[#edf5ee] [&.collection]:text-[#41704c] font-bold tracking-[0.1px] ${record.status.toLowerCase()}`}
         >
           {translateCode(record.status)}
         </span>
       </div>
-      <div className="flex items-start justify-start gap-3 flex-wrap border-t border-t-[#eff2ee] mt-2.5 pt-2.5 [&_span]:grid [&_span]:gap-1 [&_span]:text-[#818a82] [&_span]:text-[13px] [&_strong]:text-[14px]">
+      <div className="flex items-start justify-start gap-3 flex-wrap border-t border-t-[#eff2ee] mt-2.5 pt-2.5 [&_span]:grid [&_span]:gap-1 [&_span]:text-[#818a82] [&_span]:text-[15px] [&_strong]:text-[16px]">
         <span>
           {t('rent.dueDate')} <strong>{formatDate(record.dueDate)}</strong>
         </span>
@@ -81,7 +81,7 @@ export function RentDueCard({ record }) {
           {t('rent.paidOldestFirst')} <strong>{money(record.amountPaid)}</strong>
         </span>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-t-[#eff2ee] mt-2.5 pt-[9px] text-text-quiet text-[14px] [&_strong]:text-danger-amount! [&_strong]:text-[16px]">
+      <div className="flex items-center justify-between gap-3 border-t border-t-[#eff2ee] mt-2.5 pt-[9px] text-text-quiet text-[16px] [&_strong]:text-danger-amount! [&_strong]:text-[18px]">
         <span>{t('rent.remaining')}</span>
         <strong>{money(record.outstanding)}</strong>
       </div>
@@ -92,7 +92,7 @@ export function RentDueCard({ record }) {
 export function PaymentCard({ payment }) {
   const { t, translateCode } = useLanguage()
   return (
-    <article className="flex items-center justify-between gap-3 min-w-0 border border-[#e8ece7] rounded-[12px] bg-surface p-[13px] [&_strong]:text-[16px] [&_strong]:text-ink-soft [&_small]:block [&_small]:text-[#828c83] [&_small]:text-[14px] [&_small]:leading-[1.45] [&_small]:mt-[3px] [&>div]:min-w-0 [&>strong]:flex-none [&>strong]:text-[16px] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
+    <article className="flex items-center justify-between gap-3 min-w-0 border border-[#e8ece7] rounded-[12px] bg-surface p-[13px] [&_strong]:text-[18px] [&_strong]:text-ink-soft [&_small]:block [&_small]:text-[#828c83] [&_small]:text-[16px] [&_small]:leading-[1.45] [&_small]:mt-[3px] [&>div]:min-w-0 [&>strong]:flex-none [&>strong]:text-[18px] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
       <div className="min-w-0">
         <strong>{payment.residentName}</strong>
         <small>

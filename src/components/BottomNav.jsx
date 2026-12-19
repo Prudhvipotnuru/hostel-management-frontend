@@ -40,7 +40,7 @@ export default function BottomNav() {
               />
               <Icon size={21} strokeWidth={isActive ? 2.4 : 1.9} />
               <span
-                className={`w-full truncate text-center text-[11px] leading-[1.15] ${
+                className={`w-full truncate text-center text-[13px] leading-[1.15] ${
                   isActive ? 'font-[750]' : 'font-[600]'
                 }`}
               >
