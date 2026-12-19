@@ -1,0 +1,305 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { ArrowLeft } from 'lucide-react'
+import { api } from '../services/apiClient.js'
+import { useHostels } from '../context/HostelContext.jsx'
+import { useLanguage } from '../i18n/LanguageContext.jsx'
+import { formatDate, formatMoney as money } from '../utils/formatters.js'
+
+const CARD =
+  'rounded-[15px] border border-line-soft bg-[rgba(255,_255,_255,0.94)] p-4 shadow-[0_3px_12px_rgba(31,_60,_41,0.04)]'
+const LABEL = 'block text-[14px] font-[600] text-[#7a857b]'
+const VALUE = 'block text-[18px] font-[650] text-[#22362a] mt-0.5'
+const INPUT =
+  'w-full min-h-12 rounded-[9px] border border-line px-3 text-[17px] text-ink outline-none focus:border-accent focus:shadow-[0_0_0_3px_rgba(89,_151,_105,0.13)]'
+const BTN =
+  'min-h-12 rounded-[10px] px-4 text-[16px] font-[650] border border-accent-strong text-white bg-[linear-gradient(135deg,_#347d50,_#236442)] disabled:opacity-50'
+const BTN_GHOST =
+  'min-h-12 rounded-[10px] px-4 text-[16px] font-[650] border border-line bg-surface text-ink'
+
+function Field({ label, children }) {
+  return (
+    <div>
+      <span className={LABEL}>{label}</span>
+      <span className={VALUE}>{children}</span>
+    </div>
+  )
+}
+
+export default function ResidentDetailPage() {
+  const { residentId } = useParams()
+  const { selectedHostel } = useHostels()
+  const { t } = useLanguage()
+
+  const [detail, setDetail] = useState(null)
+  const [payments, setPayments] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const [editProfile, setEditProfile] = useState(false)
+  const [profile, setProfile] = useState({ fullName: '', phoneNumber: '', email: '' })
+  const [editTerms, setEditTerms] = useState(false)
+  const [terms, setTerms] = useState({ billingMethod: 'JOINING_DATE', cycleDay: 1, monthlyRent: '', dailyRate: '' })
+  const [saving, setSaving] = useState(false)
+
+  const load = useCallback(async () => {
+    const [resident, paymentPage] = await Promise.all([
+      api.get(`/residents/${residentId}`, { hostelId: selectedHostel.id }),
+      api.get(`/payments?residentId=${residentId}&size=10`, { hostelId: selectedHostel.id }),
+    ])
+    setDetail(resident)
+    setPayments(paymentPage.content || [])
+    setProfile({
+      fullName: resident.fullName || '',
+      phoneNumber: resident.phoneNumber || '',
+      email: resident.email || '',
+    })
+    setTerms({
+      billingMethod: resident.billingMethod || 'JOINING_DATE',
+      cycleDay: resident.cycleDay || 1,
+      monthlyRent: resident.monthlyRent ?? '',
+      dailyRate: resident.dailyRate ?? '',
+    })
+  }, [residentId, selectedHostel])
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    load()
+      .catch((err) => active && setError(err.message))
+      .finally(() => active && setLoading(false))
+    return () => {
+      active = false
+    }
+  }, [load])
+
+  async function saveProfile(event) {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+    try {
+      await api.patch(`/residents/${residentId}`, profile, { hostelId: selectedHostel.id })
+      await load()
+      setEditProfile(false)
+      setNotice(t('res.saved'))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function saveTerms(event) {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+    try {
+      await api.patch(
+        `/residents/${residentId}/rent-terms`,
+        {
+          billingMethod: terms.billingMethod,
+          cycleDay: Number(terms.cycleDay) || 1,
+          monthlyRent: Number(terms.monthlyRent) || 0,
+          dailyRate: Number(terms.dailyRate) || 0,
+        },
+        { hostelId: selectedHostel.id },
+      )
+      await load()
+      setEditTerms(false)
+      setNotice(t('res.termsSaved'))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const stayText = detail
+    ? detail.stayMonths >= 1
+      ? t('res.months', { count: detail.stayMonths })
+      : t('res.days', { count: detail.stayDays ?? 0 })
+    : ''
+
+  return (
+    <div className="px-[clamp(20px,_4vw,_54px)] py-6 max-mobile:px-[15px]">
+      <Link
+        to="/residents"
+        className="inline-flex items-center gap-2 text-[16px] font-[650] text-[#4b6b52] [text-decoration:none] hover:underline"
+      >
+        <ArrowLeft size={18} /> {t('res.back')}
+      </Link>
+
+      {loading && <p className="mt-6 text-[17px] text-text-subtle">{t('empty.loadingResidents')}</p>}
+      {error && (
+        <div className="mt-5 rounded-[10px] border border-danger-line bg-danger-soft-alt px-4 py-3 text-[16px] text-danger-strong">
+          {error}
+        </div>
+      )}
+
+      {detail && (
+        <>
+          <header className="mt-4 mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow text-[14px] tracking-[1.55px] font-[750] text-eyebrow m-0 mb-2">
+                {t('res.profile')}
+              </p>
+              <h1 className="font-serif text-[34px] font-medium leading-[1.15] text-deep-green m-0">
+                {detail.fullName}
+              </h1>
+              <p className="mt-1.5 text-[16px] text-text-subtle m-0">
+                {detail.roomNumber ? `${t('rooms.room')} ${detail.roomNumber} · ${detail.bedLabel}` : t('res.unassigned')}
+              </p>
+            </div>
+            <span
+              className={`rounded-full px-3 py-1.5 text-[15px] font-[700] ${
+                detail.status === 'ACTIVE'
+                  ? 'bg-mint-soft text-[#2f7a4b]'
+                  : 'bg-[#f0f2ef] text-[#6d786f]'
+              }`}
+            >
+              {detail.status === 'ACTIVE' ? t('status.active') : t('status.checkedOut')}
+            </span>
+          </header>
+
+          {notice && (
+            <div className="mb-4 rounded-[10px] border border-[#cfe6d4] bg-mint-soft px-4 py-3 text-[16px] text-[#2f7a4b]">
+              {notice}
+            </div>
+          )}
+
+          <div className="grid gap-3.5 compact:grid-cols-2">
+            {/* Contact */}
+            <section className={CARD}>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="font-serif text-[22px] font-medium text-deep-green m-0">{t('res.contact')}</h2>
+                <button type="button" className={BTN_GHOST} onClick={() => setEditProfile((v) => !v)}>
+                  {editProfile ? t('common.cancel') : t('res.editProfile')}
+                </button>
+              </div>
+              {editProfile ? (
+                <form className="grid gap-3" onSubmit={saveProfile}>
+                  <label className="grid gap-1">
+                    <span className={LABEL}>{t('form.fullName')}</span>
+                    <input className={INPUT} value={profile.fullName}
+                      onChange={(e) => setProfile({ ...profile, fullName: e.target.value })} required />
+                  </label>
+                  <label className="grid gap-1">
+                    <span className={LABEL}>{t('form.phone')}</span>
+                    <input className={INPUT} value={profile.phoneNumber}
+                      onChange={(e) => setProfile({ ...profile, phoneNumber: e.target.value })} required />
+                  </label>
+                  <label className="grid gap-1">
+                    <span className={LABEL}>{t('form.email')}</span>
+                    <input className={INPUT} type="email" value={profile.email}
+                      onChange={(e) => setProfile({ ...profile, email: e.target.value })} />
+                  </label>
+                  <button className={BTN} disabled={saving}>
+                    {saving ? t('common.loading') : t('res.saveProfile')}
+                  </button>
+                </form>
+              ) : (
+                <div className="grid gap-3">
+                  <Field label={t('form.phone')}>{detail.phoneNumber}</Field>
+                  <Field label={t('form.email')}>{detail.email || '—'}</Field>
+                </div>
+              )}
+            </section>
+
+            {/* Stay */}
+            <section className={CARD}>
+              <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">{t('res.stay')}</h2>
+              <div className="grid gap-3">
+                <Field label={t('res.joined')}>{formatDate(detail.joinedOn)}</Field>
+                <Field label={t('res.stayDuration')}>{stayText}</Field>
+                <Field label={t('res.roomBed')}>
+                  {detail.roomNumber ? `${detail.roomNumber} · ${detail.bedLabel}` : t('res.unassigned')}
+                </Field>
+              </div>
+            </section>
+
+            {/* Money */}
+            <section className={CARD}>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="font-serif text-[22px] font-medium text-deep-green m-0">{t('res.money')}</h2>
+                <button type="button" className={BTN_GHOST} onClick={() => setEditTerms((v) => !v)}>
+                  {editTerms ? t('common.cancel') : t('res.editTerms')}
+                </button>
+              </div>
+              {editTerms ? (
+                <form className="grid gap-3" onSubmit={saveTerms}>
+                  <label className="grid gap-1">
+                    <span className={LABEL}>{t('form.billing')}</span>
+                    <select className={INPUT} value={terms.billingMethod}
+                      onChange={(e) => setTerms({ ...terms, billingMethod: e.target.value })}>
+                      <option value="JOINING_DATE">{t('billing.JOINING_DATE')}</option>
+                      <option value="FIRST_OF_MONTH">{t('billing.FIRST_OF_MONTH')}</option>
+                      <option value="CUSTOM_DAY">{t('billing.CUSTOM_DAY')}</option>
+                    </select>
+                  </label>
+                  {terms.billingMethod === 'CUSTOM_DAY' && (
+                    <label className="grid gap-1">
+                      <span className={LABEL}>{t('form.cycleDay')}</span>
+                      <input className={INPUT} type="number" min="1" max="31" value={terms.cycleDay}
+                        onChange={(e) => setTerms({ ...terms, cycleDay: e.target.value })} />
+                    </label>
+                  )}
+                  <label className="grid gap-1">
+                    <span className={LABEL}>{t('form.monthlyRent')}</span>
+                    <input className={INPUT} type="number" min="0" step="0.01" value={terms.monthlyRent}
+                      onChange={(e) => setTerms({ ...terms, monthlyRent: e.target.value })} />
+                  </label>
+                  <label className="grid gap-1">
+                    <span className={LABEL}>{t('form.dailyRate')}</span>
+                    <input className={INPUT} type="number" min="0" step="0.01" value={terms.dailyRate}
+                      onChange={(e) => setTerms({ ...terms, dailyRate: e.target.value })} />
+                  </label>
+                  <button className={BTN} disabled={saving}>
+                    {saving ? t('common.loading') : t('res.saveTerms')}
+                  </button>
+                </form>
+              ) : (
+                <div className="grid gap-3 compact:grid-cols-2">
+                  <Field label={t('res.nextDue')}>
+                    {detail.nextDueDate ? formatDate(detail.nextDueDate) : t('res.noDue')}
+                  </Field>
+                  <Field label={t('res.amountDue')}>{money(detail.amountDue)}</Field>
+                  <Field label={t('form.monthlyRent')}>{money(detail.monthlyRent)}</Field>
+                  <Field label={t('res.rentCreditLabel')}>{money(detail.rentCredit)}</Field>
+                  <Field label={t('res.totalRent')}>{money(detail.totalRent)}</Field>
+                  <Field label={t('res.totalPaid')}>{money(detail.totalPaid)}</Field>
+                </div>
+              )}
+            </section>
+
+            {/* History */}
+            <section className={CARD}>
+              <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">{t('res.history')}</h2>
+              <div className="grid gap-3 compact:grid-cols-2">
+                <Field label={t('res.deposit')}>{money(detail.depositBalance)}</Field>
+                <Field label={t('res.payments')}>{detail.paymentCount ?? 0}</Field>
+              </div>
+              <div className="mt-4 border-t border-line-soft pt-3">
+                {payments.length === 0 ? (
+                  <p className="m-0 text-[16px] text-text-subtle">{t('res.noPayments')}</p>
+                ) : (
+                  <ul className="m-0 grid list-none gap-2 p-0">
+                    {payments.map((payment) => (
+                      <li key={payment.id}
+                        className="flex items-center justify-between gap-3 rounded-[10px] border border-line-soft px-3 py-2">
+                        <span className="text-[16px] text-[#4a5a4d]">
+                          {formatDate(payment.paymentDate)} · {t(`method.${payment.method}`)}
+                        </span>
+                        <strong className="text-[17px] text-[#22362a]">{money(payment.amount)}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'reac
 import AppLayout from './layouts/AppLayout.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import ResidentsPage from './pages/ResidentsPage.jsx'
+import ResidentDetailPage from './pages/ResidentDetailPage.jsx'
 import RoomsPage from './pages/RoomsPage.jsx'
 import RentPage from './pages/RentPage.jsx'
 import DepositsPage from './pages/DepositsPage.jsx'
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       { path: 'hostels/new', element: <CreateHostelPage /> },
       { path: 'residents', element: <ResidentsPage /> },
+      { path: 'residents/:residentId', element: <ResidentDetailPage /> },
       { path: 'rooms', element: <RoomsPage /> },
       { path: 'rent', element: <RentPage /> },
       { path: 'deposits', element: <DepositsPage /> },

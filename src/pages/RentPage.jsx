@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon.jsx'
 import ResidentPicker from '../components/ResidentPicker.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
+import { Link } from 'react-router'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import Pager from '../components/Pager.jsx'
 import { usePageSize } from '../hooks/usePageSize.js'
@@ -381,7 +382,13 @@ export default function RentPage() {
         ) : (
           <div className="grid gap-[9px] py-0 px-3 compact:py-0 compact:px-[15px]">
             {visibleBalances.map((balance) => (
-              <BalanceCard key={balance.residentId} balance={balance} />
+              <Link
+                key={balance.residentId}
+                to={`/residents/${balance.residentId}`}
+                className="block [text-decoration:none] text-inherit rounded-[12px] focus-visible:outline-3 focus-visible:outline-accent"
+              >
+                <BalanceCard balance={balance} />
+              </Link>
             ))}
           </div>
         )}

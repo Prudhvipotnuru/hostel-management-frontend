@@ -22,7 +22,9 @@ export default function AppLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const { t, lang, setLang, languages } = useLanguage()
-  const activeItem = navigation.find((item) => item.to === location.pathname)
+  const activeItem = navigation.find(
+    (item) => item.to === location.pathname || (item.to !== '/' && location.pathname.startsWith(item.to + '/')),
+  )
   const title = activeItem
     ? t(activeItem.key)
     : location.pathname === '/hostels/new'
