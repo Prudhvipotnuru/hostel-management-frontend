@@ -7,6 +7,7 @@ import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import Pager from '../components/Pager.jsx'
+import { usePageSize } from '../hooks/usePageSize.js'
 
 const today = () => {
   const date = new Date()
@@ -20,10 +21,9 @@ const filters = [
   { id: 'CLEAR', labelKey: 'rent.filterSettled' },
 ]
 
-const PAGE_SIZE = 10
-
 export default function RentPage() {
   const { t } = useLanguage()
+  const PAGE_SIZE = usePageSize(10, 5)
   const [paymentsPage, setPaymentsPage] = useState(0)
   const [balancesPage, setBalancesPage] = useState(0)
   const [paymentPage, setPaymentPage] = useState(null)
@@ -62,7 +62,12 @@ export default function RentPage() {
     setResidents(residentList.content || [])
     setBalances(balanceList.content || [])
     setBalancePage(balanceList)
-  }, [selectedHostel, paymentsPage, balancesPage])
+  }, [selectedHostel, paymentsPage, balancesPage, PAGE_SIZE])
+
+  useEffect(() => {
+    setPaymentsPage(0)
+    setBalancesPage(0)
+  }, [PAGE_SIZE])
 
   useEffect(() => {
     let active = true

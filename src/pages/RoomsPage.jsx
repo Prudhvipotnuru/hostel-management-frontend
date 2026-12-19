@@ -5,12 +5,12 @@ import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import Pager from '../components/Pager.jsx'
-
-const PAGE_SIZE = 12
+import { usePageSize } from '../hooks/usePageSize.js'
 
 export default function RoomsPage() {
   const { t } = useLanguage()
   const [page, setPage] = useState(0)
+  const PAGE_SIZE = usePageSize(12, 6)
   const [roomPage, setRoomPage] = useState(null)
   const { selectedHostel } = useHostels()
   const [rooms, setRooms] = useState([])
@@ -33,7 +33,11 @@ export default function RoomsPage() {
     setRooms(roomPage.content || [])
     setRoomPage(roomPage)
     setBeds(bedList)
-  }, [selectedHostel, page])
+  }, [selectedHostel, page, PAGE_SIZE])
+
+  useEffect(() => {
+    setPage(0)
+  }, [PAGE_SIZE])
 
   useEffect(() => {
     let active = true

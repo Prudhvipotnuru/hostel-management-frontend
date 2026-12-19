@@ -4,14 +4,14 @@ import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import Pager from '../components/Pager.jsx'
+import { usePageSize } from '../hooks/usePageSize.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
-
-const PAGE_SIZE = 20
 
 export default function ResidentsPage() {
   const { t } = useLanguage()
   const [page, setPage] = useState(0)
+  const PAGE_SIZE = usePageSize(20, 8)
   const [residentPage, setResidentPage] = useState(null)
   const { selectedHostel } = useHostels()
   const [residents, setResidents] = useState([])
@@ -59,7 +59,11 @@ export default function ResidentsPage() {
     setResidentPage(residentPage)
     setBeds(bedList)
     setRentRecords(rentList)
-  }, [selectedHostel, page])
+  }, [selectedHostel, page, PAGE_SIZE])
+
+  useEffect(() => {
+    setPage(0)
+  }, [PAGE_SIZE])
 
   useEffect(() => {
     let active = true
