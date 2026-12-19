@@ -4,9 +4,14 @@ import RoomCard from '../components/RoomCard.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
+import Pager from '../components/Pager.jsx'
+import { usePageSize } from '../hooks/usePageSize.js'
 
 export default function RoomsPage() {
   const { t } = useLanguage()
+  const [page, setPage] = useState(0)
+  const PAGE_SIZE = usePageSize(12, 6)
+  const [roomPage, setRoomPage] = useState(null)
   const { selectedHostel } = useHostels()
   const [rooms, setRooms] = useState([])
   const [beds, setBeds] = useState([])
@@ -21,13 +26,18 @@ export default function RoomsPage() {
   const [success, setSuccess] = useState('')
 
   const load = useCallback(async () => {
-    const [roomList, bedList] = await Promise.all([
-      api.get('/rooms', { hostelId: selectedHostel.id }),
+    const [roomPage, bedList] = await Promise.all([
+      api.get(`/rooms?page=${page}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
       api.get('/beds', { hostelId: selectedHostel.id }),
     ])
-    setRooms(roomList)
+    setRooms(roomPage.content || [])
+    setRoomPage(roomPage)
     setBeds(bedList)
-  }, [selectedHostel])
+  }, [selectedHostel, page, PAGE_SIZE])
+
+  useEffect(() => {
+    setPage(0)
+  }, [PAGE_SIZE])
 
   useEffect(() => {
     let active = true
@@ -140,7 +150,7 @@ export default function RoomsPage() {
         </div>
       )}
       {showForm && (
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
           <form
             className="inline-form"
             onSubmit={createRoom}
@@ -202,13 +212,13 @@ export default function RoomsPage() {
         <span>{t('rooms.availableCount', { count: availableBeds })}</span>
       </div>
       {loading ? (
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
           <div className="py-[35px] px-4.5 text-center text-text-faint text-[13px]">
             {t('empty.loadingRooms')}
           </div>
         </section>
       ) : rooms.length === 0 ? (
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-[#294433] [&_p]:max-w-[395px] [&_p]:text-[#889188] [&_p]:text-[13px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden text-[#748278] max-mobile:rounded-[13px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-[#294433] [&_p]:max-w-[395px] [&_p]:text-[#889188] [&_p]:text-[13px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden text-[#748278] max-mobile:rounded-[13px]">
           <span className="w-[45px] h-[45px] border border-[#e7ece6] rounded-[14px] bg-mint-soft text-green-mid grid place-items-center">
             <Icon name="bed" size={23} />
           </span>
@@ -241,6 +251,13 @@ export default function RoomsPage() {
           })}
         </div>
       )}
+        <Pager
+          page={roomPage?.page ?? 0}
+          totalPages={roomPage?.totalPages ?? 0}
+          totalElements={roomPage?.totalElements ?? 0}
+          size={PAGE_SIZE}
+          onChange={setPage}
+        />
     </div>
   )
 }

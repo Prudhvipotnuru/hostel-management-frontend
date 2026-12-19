@@ -6,6 +6,8 @@ import ResidentPicker from '../components/ResidentPicker.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
+import Pager from '../components/Pager.jsx'
+import { usePageSize } from '../hooks/usePageSize.js'
 
 const today = () => {
   const date = new Date()
@@ -21,6 +23,11 @@ const filters = [
 
 export default function RentPage() {
   const { t } = useLanguage()
+  const PAGE_SIZE = usePageSize(10, 5)
+  const [paymentsPage, setPaymentsPage] = useState(0)
+  const [balancesPage, setBalancesPage] = useState(0)
+  const [paymentPage, setPaymentPage] = useState(null)
+  const [balancePage, setBalancePage] = useState(null)
   const { selectedHostel } = useHostels()
   const [records, setRecords] = useState([])
   const [payments, setPayments] = useState([])
@@ -45,15 +52,22 @@ export default function RentPage() {
   const load = useCallback(async () => {
     const [rentRecords, paymentList, residentList, balanceList] = await Promise.all([
       api.get('/rent-records?outstandingOnly=true', { hostelId: selectedHostel.id }),
-      api.get('/payments', { hostelId: selectedHostel.id }),
-      api.get('/residents', { hostelId: selectedHostel.id }),
-      api.get('/rent-balances', { hostelId: selectedHostel.id }),
+      api.get(`/payments?page=${paymentsPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
+      api.get('/residents?size=200', { hostelId: selectedHostel.id }),
+      api.get(`/rent-balances?page=${balancesPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
     ])
     setRecords(rentRecords)
-    setPayments(paymentList)
-    setResidents(residentList)
-    setBalances(balanceList)
-  }, [selectedHostel])
+    setPayments(paymentList.content || [])
+    setPaymentPage(paymentList)
+    setResidents(residentList.content || [])
+    setBalances(balanceList.content || [])
+    setBalancePage(balanceList)
+  }, [selectedHostel, paymentsPage, balancesPage, PAGE_SIZE])
+
+  useEffect(() => {
+    setPaymentsPage(0)
+    setBalancesPage(0)
+  }, [PAGE_SIZE])
 
   useEffect(() => {
     let active = true
@@ -171,7 +185,7 @@ export default function RentPage() {
         </div>
       )}
       {showForm && (
-        <section className="payment-entry-panel bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
+        <section className="payment-entry-panel bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
           <form
             className="inline-form"
             onSubmit={submitPayment}
@@ -246,26 +260,33 @@ export default function RentPage() {
               </button>
             </div>
           </form>
-        </section>
+          <Pager
+          page={balancePage?.page ?? 0}
+          totalPages={balancePage?.totalPages ?? 0}
+          totalElements={balancePage?.totalElements ?? 0}
+          size={PAGE_SIZE}
+          onChange={setBalancesPage}
+        />
+      </section>
       )}
       <div className="flex grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[9px] mb-3.5 max-mobile:grid-cols-[1fr] overflow-x-auto mt-0 mx-[-14px] mb-3.5 pt-0 px-3.5 pb-[5px] [scroll-snap-type:x_mandatory] compact:mt-0 compact:mx-0 compact:mb-[15px] compact:p-0 compact:[overflow:visible]">
-        <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[14px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[14px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[21px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+        <div className="text-center bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[14px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[14px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[21px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
           <span>{t('rent.residentsWithDue')}</span>
           <strong>{loading ? '…' : residentsDue}</strong>
           <small>{t('rent.afterPayments')}</small>
         </div>
-        <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[14px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[14px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[21px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+        <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[14px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[14px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[21px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
           <span>{t('rent.collectedThisMonth')}</span>
           <strong>{loading ? '…' : money(monthCollected)}</strong>
           <small>{t('rent.allPaymentMethods')}</small>
         </div>
-        <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[14px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[14px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[21px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+        <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[14px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[14px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[21px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
           <span>{t('rent.rentCredit')}</span>
           <strong>{loading ? '…' : money(totalCredit)}</strong>
           <small>{t('rent.availableAcross')}</small>
         </div>
       </div>
-      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
         <div className="balance-section-heading flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[24px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[15px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-[#7a857b] [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
           <div>
             <p className="eyebrow text-[12px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
@@ -328,7 +349,7 @@ export default function RentPage() {
           </div>
         )}
       </section>
-      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
         <div className="balance-section-heading compact flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[24px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[15px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-[#7a857b] [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
           <div>
             <p className="eyebrow text-[12px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
@@ -361,7 +382,7 @@ export default function RentPage() {
           </div>
         )}
       </section>
-      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-3.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-3.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
         <div className="balance-section-heading compact flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[24px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[15px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-[#7a857b] [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
           <div>
             <p className="eyebrow text-[12px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
@@ -386,6 +407,13 @@ export default function RentPage() {
             ))}
           </div>
         )}
+        <Pager
+          page={paymentPage?.page ?? 0}
+          totalPages={paymentPage?.totalPages ?? 0}
+          totalElements={paymentPage?.totalElements ?? 0}
+          size={PAGE_SIZE}
+          onChange={setPaymentsPage}
+        />
       </section>
     </div>
   )

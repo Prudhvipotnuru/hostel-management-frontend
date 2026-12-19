@@ -46,7 +46,7 @@ export default function DashboardPage() {
       .then(([dashboard, recentPayments]) => {
         if (!active) return
         setSummary(dashboard)
-        setPayments(recentPayments.slice(0, 4))
+        setPayments((recentPayments?.content || []).slice(0, 4))
         setError('')
       })
       .catch((err) => {
@@ -122,7 +122,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-3.5 mb-4.5 max-tablet:grid-cols-[repeat(2,_minmax(0,_1fr))] max-mobile:gap-[9px]">
         {stats.map((item) => (
           <article
-            className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] py-[19px] px-5 min-h-32.5 max-mobile:p-3 max-mobile:min-h-26 max-narrow:p-2.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] [transition:transform_0.18s_ease,_box-shadow_0.18s_ease] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] max-mobile:rounded-[13px]"
+            className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] py-[19px] px-5 min-h-32.5 max-mobile:p-3 max-mobile:min-h-26 max-narrow:p-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] [transition:transform_0.18s_ease,_box-shadow_0.18s_ease] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] max-mobile:rounded-[13px]"
             key={item.label}
           >
             <div className="flex items-center justify-between text-[#68786d] text-[14px] max-narrow:text-[12px] font-semibold">
@@ -143,7 +143,7 @@ export default function DashboardPage() {
         ))}
       </div>
       <div className="grid grid-cols-[minmax(0,_1.55fr)_minmax(260px,_0.95fr)] gap-4 max-tablet:grid-cols-[minmax(0,_1.3fr)_minmax(240px,_0.9fr)] max-mobile:grid-cols-[1fr] max-mobile:gap-[11px]">
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 max-mobile:pt-3.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] pt-4.5 overflow-hidden max-mobile:rounded-[13px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 max-mobile:pt-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] pt-4.5 overflow-hidden max-mobile:rounded-[13px]">
           <SectionHeading title={t('dash.recentPayments')} to="/rent" action={t('dash.viewRentRecords')} />
           {loading ? (
             <div className="py-[35px] px-4.5 text-center text-text-faint text-[13px]">
@@ -200,7 +200,7 @@ export default function DashboardPage() {
             </div>
           )}
         </section>
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 max-mobile:pt-3.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] pt-4.5 overflow-hidden max-mobile:rounded-[13px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 max-mobile:pt-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] pt-4.5 overflow-hidden max-mobile:rounded-[13px]">
           <SectionHeading title={t('dash.bedOccupancy')} to="/rooms" action={t('nav.rooms')} />
           <div className="flex items-center justify-center gap-[21px] pt-3 px-0 pb-4.5 max-tablet:gap-3 max-mobile:justify-start max-mobile:pl-[15%] max-mobile:gap-7 max-narrow:pl-[7%] max-narrow:gap-[19px]">
             <div
@@ -237,7 +237,7 @@ export default function DashboardPage() {
             <Link to="/rooms">{t('dash.manageBeds')}</Link>
           </div>
         </section>
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 [grid-column:1/2] pb-[1px] max-mobile:[grid-column:auto] shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] pt-4.5 overflow-hidden max-mobile:rounded-[13px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-[17px] px-[17px] pb-0 [grid-column:1/2] pb-[1px] max-mobile:[grid-column:auto] shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] pt-4.5 overflow-hidden max-mobile:rounded-[13px]">
           <SectionHeading title={t('dash.gettingStarted')} to="/residents" action={t('nav.residents')} />
           <div className="grid [&_a]:flex [&_a]:items-center [&_a]:gap-2.5 [&_a]:py-3 [&_a]:px-0 [&_a]:border-t [&_a]:border-t-[#eff1ee] [&_a]:text-[#5f6e61] [&_a]:[text-decoration:none] [&_a>span]:text-[#94a092] [&_a>span]:text-[12px] [&_a>div]:flex-1 [&_strong]:block [&_small]:block [&_strong]:text-[12px] [&_strong]:text-[#465448] [&_small]:text-[12px] [&_small]:text-[#929b93] [&_small]:mt-[3px] [&_svg]:text-[#728174]">
             <Link to="/rooms">
