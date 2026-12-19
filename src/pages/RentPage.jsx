@@ -1,4 +1,4 @@
-import { BalanceCard, RentDueCard, PaymentCard } from '../components/RentCards.jsx'
+import { BalanceCard, PaymentCard } from '../components/RentCards.jsx'
 import { formatMoney as money } from '../utils/formatters.js'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Icon } from '../components/Icon.jsx'
@@ -24,12 +24,12 @@ const filters = [
 export default function RentPage() {
   const { t } = useLanguage()
   const PAGE_SIZE = usePageSize(10, 5)
+  const [activeTab, setActiveTab] = useState('dues')
   const [paymentsPage, setPaymentsPage] = useState(0)
   const [balancesPage, setBalancesPage] = useState(0)
   const [paymentPage, setPaymentPage] = useState(null)
   const [balancePage, setBalancePage] = useState(null)
   const { selectedHostel } = useHostels()
-  const [records, setRecords] = useState([])
   const [payments, setPayments] = useState([])
   const [balances, setBalances] = useState([])
   const [residents, setResidents] = useState([])
@@ -50,13 +50,11 @@ export default function RentPage() {
   })
 
   const load = useCallback(async () => {
-    const [rentRecords, paymentList, residentList, balanceList] = await Promise.all([
-      api.get('/rent-records?outstandingOnly=true', { hostelId: selectedHostel.id }),
+    const [paymentList, residentList, balanceList] = await Promise.all([
       api.get(`/payments?page=${paymentsPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
       api.get('/residents?size=200', { hostelId: selectedHostel.id }),
       api.get(`/rent-balances?page=${balancesPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
     ])
-    setRecords(rentRecords)
     setPayments(paymentList.content || [])
     setPaymentPage(paymentList)
     setResidents(residentList.content || [])
@@ -139,6 +137,7 @@ export default function RentPage() {
     .filter((payment) => String(payment.paymentDate).slice(0, 7) === today().slice(0, 7))
     .reduce((total, payment) => total + Number(payment.amount), 0)
   const residentsDue = balances.filter((balance) => Number(balance.amountDue) > 0).length
+  const paymentTotal = paymentPage?.totalElements ?? 0
   const totalCredit = balances.reduce(
     (total, balance) => total + Number(balance.rentCredit),
     0,
@@ -286,7 +285,45 @@ export default function RentPage() {
           <small>{t('rent.availableAcross')}</small>
         </div>
       </div>
-      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+      <div
+        role="tablist"
+        aria-label={t('rent.title')}
+        className="mb-3.5 grid grid-cols-2 gap-1.5 rounded-[13px] border border-line-soft bg-[rgba(255,_255,_255,_0.9)] p-1.5 shadow-[0_3px_12px_rgba(31,_60,_41,_0.04)]"
+      >
+        {[
+          { id: 'dues', key: 'rent.tabDues', badge: residentsDue },
+          { id: 'payments', key: 'rent.tabPayments', badge: paymentTotal },
+        ].map(({ id, key, badge }) => {
+          const isActive = activeTab === id
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(id)}
+              className={`flex min-h-12 items-center justify-center gap-2 rounded-[10px] text-[17px] [transition:background_0.16s,_color_0.16s] ${
+                isActive
+                  ? 'bg-[linear-gradient(160deg,_rgba(122,_197,_137,0.26),_rgba(122,_197,_137,0.12))] font-[750] text-[#1e5b36] shadow-[inset_0_0_0_1px_rgba(63,_139,_88,0.35)]'
+                  : 'font-[600] text-[#6d7b6e] hover:bg-[rgba(35,_100,_66,0.06)]'
+              }`}
+            >
+              {t(key)}
+              {badge > 0 && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[13px] font-[750] ${
+                    isActive ? 'bg-[#2f7a4b] text-white' : 'bg-[#e7efe7] text-[#4b6b52]'
+                  }`}
+                >
+                  {badge}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      {activeTab === 'dues' && (
+<section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
         <div className="balance-section-heading flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[26px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[17px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-[#7a857b] [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
           <div>
             <p className="eyebrow text-[14px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
@@ -349,40 +386,11 @@ export default function RentPage() {
           </div>
         )}
       </section>
-      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
-        <div className="balance-section-heading compact flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[26px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[17px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-[#7a857b] [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
-          <div>
-            <p className="eyebrow text-[14px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
-              {t('rent.datedCharges')}
-            </p>
-            <h2>{t('rent.rentDues')}</h2>
-            <p>{t('rent.duesExplanation')}</p>
-          </div>
-          <span className="text-[16px] text-[#738174] whitespace-nowrap pt-5.5">
-            {t('rent.openCount', { count: records.length })}
-          </span>
-        </div>
-        {loading ? (
-          <div className="py-[35px] px-4.5 text-center text-text-faint text-[15px]">
-            {t('empty.loadingRentRecords')}
-          </div>
-        ) : records.length === 0 ? (
-          <div className="pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-[#294433] [&_p]:max-w-[395px] [&_p]:text-[#889188] [&_p]:text-[15px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 text-[#748278]">
-            <span className="w-[45px] h-[45px] border border-[#e7ece6] rounded-[14px] bg-mint-soft text-green-mid grid place-items-center">
-              <Icon name="receipt" size={23} />
-            </span>
-            <h2>{t('empty.noRentDue')}</h2>
-            <p>Outstanding records will appear here after rent is due.</p>
-          </div>
-        ) : (
-          <div className="grid gap-[9px] py-0 px-3 compact:py-0 compact:px-[15px]">
-            {records.map((record) => (
-              <RentDueCard key={record.id} record={record} />
-            ))}
-          </div>
-        )}
-      </section>
-      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-3.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+      )}
+
+      
+      {activeTab === 'payments' && (
+<section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-3.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
         <div className="balance-section-heading compact flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[26px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[17px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-[#7a857b] [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
           <div>
             <p className="eyebrow text-[14px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
@@ -415,6 +423,8 @@ export default function RentPage() {
           onChange={setPaymentsPage}
         />
       </section>
+      )}
+
     </div>
   )
 }
