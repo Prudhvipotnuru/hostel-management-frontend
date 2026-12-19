@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
@@ -28,6 +28,8 @@ function Field({ label, children }) {
 
 export default function ResidentDetailPage() {
   const { residentId } = useParams()
+  const [searchParams] = useSearchParams()
+  const cameFrom = searchParams.get('from')
   const { selectedHostel } = useHostels()
   const { t } = useLanguage()
 
@@ -124,10 +126,15 @@ export default function ResidentDetailPage() {
   return (
     <div className="px-[clamp(20px,_4vw,_54px)] py-6 max-mobile:px-[15px]">
       <Link
-        to="/residents"
+        to={cameFrom === 'rent' ? '/rent' : cameFrom === 'rooms' ? '/rooms' : '/residents'}
         className="inline-flex items-center gap-2 text-[16px] font-[650] text-[#4b6b52] [text-decoration:none] hover:underline"
       >
-        <ArrowLeft size={18} /> {t('res.back')}
+        <ArrowLeft size={18} />{' '}
+        {cameFrom === 'rent'
+          ? t('res.backRent')
+          : cameFrom === 'rooms'
+            ? t('res.backRooms')
+            : t('res.back')}
       </Link>
 
       {loading && <p className="mt-6 text-[17px] text-text-subtle">{t('empty.loadingResidents')}</p>}

@@ -384,7 +384,7 @@ export default function RentPage() {
             {visibleBalances.map((balance) => (
               <Link
                 key={balance.residentId}
-                to={`/residents/${balance.residentId}`}
+                to={`/residents/${balance.residentId}?from=rent`}
                 className="block [text-decoration:none] text-inherit rounded-[12px] focus-visible:outline-3 focus-visible:outline-accent"
               >
                 <BalanceCard balance={balance} />

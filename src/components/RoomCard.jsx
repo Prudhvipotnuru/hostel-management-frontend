@@ -1,4 +1,5 @@
 import { BedDouble, Plus } from 'lucide-react'
+import { Link } from 'react-router'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 
 export default function RoomCard({
@@ -85,10 +86,18 @@ export default function RoomCard({
               <div>
                 <strong>{bed.bedLabel}</strong>
                 <small>
-                  {bed.residentName ||
-                    (state === 'maintenance'
-                      ? 'Under maintenance'
-                      : t('rooms.readyForResident'))}
+                  {bed.residentName ? (
+                    <Link
+                      to={`/residents/${bed.residentId}?from=rooms`}
+                      className="text-[#1e5b36] font-[650] [text-decoration:none] hover:underline"
+                    >
+                      {bed.residentName}
+                    </Link>
+                  ) : state === 'maintenance' ? (
+                    t('rooms.maintenance')
+                  ) : (
+                    t('rooms.readyForResident')
+                  )}
                 </small>
               </div>
               <span
