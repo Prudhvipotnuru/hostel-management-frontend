@@ -3,8 +3,10 @@ import { Icon } from '../components/Icon.jsx'
 import RoomCard from '../components/RoomCard.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
+import { useLanguage } from '../i18n/LanguageContext.jsx'
 
 export default function RoomsPage() {
+  const { t } = useLanguage()
   const { selectedHostel } = useHostels()
   const [rooms, setRooms] = useState([])
   const [beds, setBeds] = useState([])
@@ -56,7 +58,7 @@ export default function RoomsPage() {
       )
       setForm({ roomNumber: '', floorLabel: '', bedCount: 1 })
       setShowForm(false)
-      setSuccess('Room and beds created.')
+      setSuccess(t('empty.roomCreated'))
       await load()
     } catch (err) {
       setError(err.message)
@@ -99,38 +101,38 @@ export default function RoomsPage() {
 
   return (
     <div className="page-content feature-page mobile-first-page w-[min(1320px,_100%)] my-0 mx-auto pt-9.5 px-[clamp(20px,_4vw,_54px)] pb-12 flex-1 max-tablet:pl-[25px] max-tablet:pr-[25px] max-mobile:pt-[23px] max-mobile:px-[15px] max-mobile:pb-8.5 compact:pt-7.5 compact:px-7 compact:pb-10.5 wide:pl-14 wide:pr-14">
-      <div className="page-heading-row flex justify-between items-end mb-6.5 [&_h1]:font-serif [&_h1]:text-[length:clamp(30px,_3vw,_38px)] [&_h1]:tracking-[-1.1px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:m-0 [&_h1]:text-deep-green [.feature-page_&]:mb-[23px] max-mobile:items-start max-mobile:gap-3 max-mobile:[&_h1]:text-[30px] max-narrow:block [.mobile-first-page_&]:grid [.mobile-first-page_&]:gap-3.5 [.mobile-first-page_&]:items-stretch [.mobile-first-page_&]:mb-4.5 [.mobile-first-page_&_h1]:text-[27px] [.mobile-first-page_&_h1]:mt-0 [.mobile-first-page_&_h1]:mx-0 [.mobile-first-page_&_h1]:mb-1.5 compact:[.mobile-first-page_&]:flex compact:[.mobile-first-page_&]:items-end compact:[.mobile-first-page_&]:justify-between compact:[.mobile-first-page_&]:gap-5 gap-4.5 max-mobile:[.feature-page_&]:mb-4.5">
+      <div className="page-heading-row flex justify-between items-end mb-6.5 [&_h1]:font-serif [&_h1]:text-[length:clamp(30px,_3vw,_38px)] [&_h1]:tracking-[-1.1px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:m-0 [&_h1]:text-deep-green [.feature-page_&]:mb-[23px] max-mobile:items-start max-mobile:gap-3 max-mobile:[&_h1]:text-[32px] max-narrow:block [.mobile-first-page_&]:grid [.mobile-first-page_&]:gap-3.5 [.mobile-first-page_&]:items-stretch [.mobile-first-page_&]:mb-4.5 [.mobile-first-page_&_h1]:text-[29px] [.mobile-first-page_&_h1]:mt-0 [.mobile-first-page_&_h1]:mx-0 [.mobile-first-page_&_h1]:mb-1.5 compact:[.mobile-first-page_&]:flex compact:[.mobile-first-page_&]:items-end compact:[.mobile-first-page_&]:justify-between compact:[.mobile-first-page_&]:gap-5 gap-4.5 max-mobile:[.feature-page_&]:mb-4.5">
         <div>
-          <p className="eyebrow text-[9px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
-            HOSTEL SETUP
+          <p className="eyebrow text-[12px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
+            {t('rooms.eyebrow')}
           </p>
-          <h1>Rooms & beds</h1>
-          <p className="text-text-subtle text-[13px] mt-2 mx-0 mb-0 max-mobile:max-w-82.5 max-mobile:leading-[1.5] [.confirm-modal>&]:leading-[1.6] [.confirm-modal>&]:mt-0 [.confirm-modal>&]:mx-0 [.confirm-modal>&]:mb-[17px] [.mobile-first-page_&]:text-[13px] [.mobile-first-page_&]:leading-[1.5] [.mobile-first-page_&]:m-0 leading-[1.55] max-w-162.5">
-            See bed availability and adjust a room’s bed count as your hostel changes.
+          <h1>{t('rooms.title')}</h1>
+          <p className="text-text-subtle text-[16px] mt-2 mx-0 mb-0 max-mobile:max-w-82.5 max-mobile:leading-[1.5] [.confirm-modal>&]:leading-[1.6] [.confirm-modal>&]:mt-0 [.confirm-modal>&]:mx-0 [.confirm-modal>&]:mb-[17px] [.mobile-first-page_&]:text-[16px] [.mobile-first-page_&]:leading-[1.5] [.mobile-first-page_&]:m-0 leading-[1.55] max-w-162.5">
+            {t('rooms.subtitle')}
           </p>
         </div>
         <button
-          className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[12px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
+          className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[15px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
           onClick={() => setShowForm((current) => !current)}
         >
           <Icon name="plus" size={17} />
-          {showForm ? 'Close' : 'Add room'}
+          {showForm ? t('common.close') : t('act.addRoom')}
         </button>
       </div>
       {error && (
         <div
-          className="flex items-center justify-between gap-3 border border-danger-line bg-danger-soft-alt text-danger-strong rounded-[10px] py-2.5 px-3 text-[12px] mb-[13px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-inherit [&_button]:text-[10px] [&_button]:[text-decoration:underline] border-danger-line-alt [.page-content>&]:mb-4 [.page-content>&]:py-[13px] [.page-content>&]:px-[15px]"
+          className="flex items-center justify-between gap-3 border border-danger-line bg-danger-soft-alt text-danger-strong rounded-[10px] py-2.5 px-3 text-[15px] mb-[13px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-inherit [&_button]:text-[13px] [&_button]:[text-decoration:underline] border-danger-line-alt [.page-content>&]:mb-4 [.page-content>&]:py-[13px] [.page-content>&]:px-[15px]"
           role="alert"
         >
           {error}
           <button onClick={() => load().catch((err) => setError(err.message))}>
-            Retry
+            {t('common.retry')}
           </button>
         </div>
       )}
       {success && (
         <div
-          className="flex items-center justify-between gap-3 border border-danger-line bg-[#f2faf3] text-[#357246] rounded-[10px] py-2.5 px-3 text-[12px] mb-[13px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-inherit [&_button]:text-[10px] [&_button]:[text-decoration:underline] border-[#d5ead8] [.page-content>&]:mb-4 [.page-content>&]:py-[13px] [.page-content>&]:px-[15px]"
+          className="flex items-center justify-between gap-3 border border-danger-line bg-[#f2faf3] text-[#357246] rounded-[10px] py-2.5 px-3 text-[15px] mb-[13px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-inherit [&_button]:text-[13px] [&_button]:[text-decoration:underline] border-[#d5ead8] [.page-content>&]:mb-4 [.page-content>&]:py-[13px] [.page-content>&]:px-[15px]"
           role="status"
         >
           {success}
@@ -138,22 +140,22 @@ export default function RoomsPage() {
         </div>
       )}
       {showForm && (
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[22px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
           <form
             className="inline-form"
             onSubmit={createRoom}
           >
-            <h2>Add a room</h2>
+            <h2>{t('rooms.addRoom')}</h2>
             <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[13px] max-mobile:grid-cols-[1fr] [.mobile-first-page_&]:grid-cols-[1fr] [.mobile-first-page_&]:gap-3 compact:[.mobile-first-page_&]:grid-cols-[repeat(2,_minmax(0,_1fr))]">
               <label>
-                Room number/name
+                {t('form.roomNumber')}
                 <input
                   required
                   value={form.roomNumber}
                   onChange={(event) =>
                     setForm({ ...form, roomNumber: event.target.value })
                   }
-                  placeholder="e.g. 101"
+                  placeholder={t('form.roomNumberPlaceholder')}
                 />
               </label>
               <label>
@@ -164,12 +166,12 @@ export default function RoomsPage() {
                   onChange={(event) =>
                     setForm({ ...form, floorLabel: event.target.value })
                   }
-                  placeholder="e.g. 1"
+                  placeholder={t('form.floorPlaceholder')}
                 />
               </label>
             </div>
             <label>
-              Number of beds
+              {t('form.bedCount')}
               <input
                 required
                 type="number"
@@ -179,41 +181,41 @@ export default function RoomsPage() {
                 onChange={(event) => setForm({ ...form, bedCount: event.target.value })}
               />
             </label>
-            <p className="text-[11px] text-text-dim leading-[1.6] mt-[-7px] mx-0 mb-0">
+            <p className="text-[14px] text-text-dim leading-[1.6] mt-[-7px] mx-0 mb-0">
               Each bed is tracked separately and can be assigned to a resident.
             </p>
             <div className="form-actions flex justify-end pt-[3px]">
               <button
-                className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[12px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
+                className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[15px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
                 disabled={saving}
               >
-                {saving ? 'Saving…' : 'Create room and beds'}
+                {saving ? t('common.loading') : t('act.createRoom')}
               </button>
             </div>
           </form>
         </section>
       )}
-      <div className="flex gap-2 overflow-x-auto mt-0 mx-[-14px] mb-3.5 pt-0 px-3.5 pb-[5px] [&_span]:flex-none [&_span]:py-[9px] [&_span]:px-[11px] [&_span]:border [&_span]:border-[#e4e9e3] [&_span]:rounded-[10px] [&_span]:bg-surface [&_span]:text-[#627064] [&_span]:text-[12px] [&_span]:font-semibold [&_span]:whitespace-nowrap compact:mt-0 compact:mx-0 compact:mb-3.5 compact:p-0 [&_span]:border-[#e3ebe4] [&_span]:shadow-[0_2px_8px_rgba(31,_60,_41,_0.025)]">
-        <span>{rooms.length} rooms</span>
-        <span>{beds.length} beds</span>
-        <span>{occupiedBeds} occupied</span>
-        <span>{availableBeds} available</span>
+      <div className="flex gap-2 overflow-x-auto mt-0 mx-[-14px] mb-3.5 pt-0 px-3.5 pb-[5px] [&_span]:flex-none [&_span]:py-[9px] [&_span]:px-[11px] [&_span]:border [&_span]:border-[#e4e9e3] [&_span]:rounded-[10px] [&_span]:bg-surface [&_span]:text-[#627064] [&_span]:text-[15px] [&_span]:font-semibold [&_span]:whitespace-nowrap compact:mt-0 compact:mx-0 compact:mb-3.5 compact:p-0 [&_span]:border-[#e3ebe4] [&_span]:shadow-[0_2px_8px_rgba(31,_60,_41,_0.025)]">
+        <span>{t('rooms.roomsCount', { count: rooms.length })}</span>
+        <span>{t('rooms.bedsCount', { count: beds.length })}</span>
+        <span>{t('rooms.occupiedCount', { count: occupiedBeds })}</span>
+        <span>{t('rooms.availableCount', { count: availableBeds })}</span>
       </div>
       {loading ? (
         <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
-          <div className="py-[35px] px-4.5 text-center text-text-faint text-[10px]">
-            Loading rooms and beds…
+          <div className="py-[35px] px-4.5 text-center text-text-faint text-[13px]">
+            {t('empty.loadingRooms')}
           </div>
         </section>
       ) : rooms.length === 0 ? (
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[22px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-[#294433] [&_p]:max-w-[395px] [&_p]:text-[#889188] [&_p]:text-[10px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden text-[#748278] max-mobile:rounded-[13px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-[#294433] [&_p]:max-w-[395px] [&_p]:text-[#889188] [&_p]:text-[13px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden text-[#748278] max-mobile:rounded-[13px]">
           <span className="w-[45px] h-[45px] border border-[#e7ece6] rounded-[14px] bg-mint-soft text-green-mid grid place-items-center">
             <Icon name="bed" size={23} />
           </span>
-          <h2>Your room and bed list starts here</h2>
+          <h2>{t('rooms.title')}</h2>
           <p>Create a room and set how many individual beds it contains.</p>
           <button
-            className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[12px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
+            className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[15px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
             onClick={() => setShowForm(true)}
           >
             <Icon name="plus" size={17} /> Add first room

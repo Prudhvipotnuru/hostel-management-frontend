@@ -1,5 +1,11 @@
+// Derive the API host from whatever host the page was loaded from, so the same
+// build works on the owner's laptop (localhost) and on a phone on the same
+// Wi-Fi (192.168.x.x / 10.x.x.x) without editing configuration.
+// VITE_API_BASE_URL still wins when set, for unusual deployments.
+const API_PORT = import.meta.env.VITE_API_PORT || '8080'
+const derivedBaseUrl = `${window.location.protocol}//${window.location.hostname}:${API_PORT}/api/v1`
 const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1'
+  import.meta.env.VITE_API_BASE_URL || derivedBaseUrl
 ).replace(/\/$/, '')
 
 let accessToken = null
