@@ -260,7 +260,7 @@ export default function ResidentsPage() {
         </div>
       )}
       {showForm && (
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
           <form
             className="inline-form"
             onSubmit={checkIn}
@@ -388,7 +388,7 @@ export default function ResidentsPage() {
           </form>
         </section>
       )}
-      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
         <div className="h-15.5 py-0 px-[19px] border-b border-b-[#eef0ed] flex items-center justify-between max-mobile:py-0 max-mobile:px-3 max-narrow:py-0 max-narrow:px-[9px] border-[#edf1ed]">
           <div className="h-8 min-w-65 border border-[#e6eae5] rounded-[5px] text-[#9ba29b] flex gap-2 items-center py-0 px-[9px] text-[13px] max-mobile:min-w-0 max-mobile:w-[54%] max-mobile:text-[12px] [&_input]:w-full [&_input]:border-0 [&_input]:[outline:0] [&_input]:[font:inherit] [&_input]:text-[#425044] [&_input]:text-[13px] [&_input]:bg-transparent [&_input::placeholder]:text-[#9ba29b]">
             <Icon name="search" size={17} />

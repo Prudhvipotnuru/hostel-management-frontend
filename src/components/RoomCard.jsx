@@ -19,7 +19,7 @@ export default function RoomCard({
   ).length
   const minimum = Math.max(1, protectedCount)
   return (
-    <article className="room-group-mobile-first p-3.5 border-b border-b-[#eef1ed] last:border-b-0 m-0 border border-line-soft rounded-[15px] bg-[rgba(255,_255,_255,_0.94)] shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease] max-mobile:rounded-[13px]">
+    <article className="room-group-mobile-first p-3.5 border-b border-b-[#eef1ed] last:border-b-0 m-0 border border-line-soft rounded-[15px] bg-[rgba(255,_255,_255,_0.94)] shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease] max-mobile:rounded-[13px]">
       <div className="flex justify-between items-center mb-3 [&>div]:flex [&>div]:items-baseline [&>div]:gap-[9px] [&_strong]:font-serif [&_strong]:text-[17px] [&_strong]:font-medium [&_strong]:text-heading [&_span]:text-[#929b92] [&_span]:text-[12px] [.room-group-mobile-first_&]:items-center [.room-group-mobile-first_&]:gap-2 [.room-group-mobile-first_&]:pt-0 [.room-group-mobile-first_&]:px-0 [.room-group-mobile-first_&]:pb-3 [.room-group-mobile-first_&>div]:min-w-0 [.room-group-mobile-first_&_strong]:text-[21px] [.room-group-mobile-first_&_strong]:text-[#1c3b29] [.room-group-mobile-first_&_strong]:font-serif">
         <div>
           <strong>{t('rooms.room')} {room.roomNumber}</strong>

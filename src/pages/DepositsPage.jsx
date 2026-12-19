@@ -150,7 +150,7 @@ export default function DepositsPage() {
         </div>
       )}
       {showForm && residentId && (
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
           <form
             className="inline-form"
             onSubmit={submit}
@@ -219,7 +219,7 @@ export default function DepositsPage() {
           </form>
         </section>
       )}
-      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+      <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
         <div className="balance-section-heading compact flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[24px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[15px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-[#7a857b] [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
           <div>
             <p className="eyebrow text-[12px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
