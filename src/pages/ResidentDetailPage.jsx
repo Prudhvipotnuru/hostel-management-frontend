@@ -44,6 +44,12 @@ export default function ResidentDetailPage() {
   const [editTerms, setEditTerms] = useState(false)
   const [terms, setTerms] = useState({ billingMethod: 'JOINING_DATE', cycleDay: 1, monthlyRent: '', dailyRate: '' })
   const [saving, setSaving] = useState(false)
+  const [moveOpen, setMoveOpen] = useState(false)
+  const [freeBeds, setFreeBeds] = useState([])
+  const [pickedBed, setPickedBed] = useState('')
+  const [moving, setMoving] = useState(false)
+  const [moveError, setMoveError] = useState('')
+  const [movedTo, setMovedTo] = useState('')
 
   const load = useCallback(async () => {
     const [resident, paymentPage] = await Promise.all([
@@ -75,6 +81,39 @@ export default function ResidentDetailPage() {
       active = false
     }
   }, [load])
+
+  async function openMove() {
+    setMoveError('')
+    setPickedBed('')
+    try {
+      const rows = await api.get('/beds', { hostelId: selectedHostel.id })
+      setFreeBeds((rows || []).filter((bed) => bed.status === 'AVAILABLE' && !bed.residentId))
+      setMoveOpen(true)
+    } catch (error) {
+      setMoveError(error.message || String(error))
+    }
+  }
+
+  async function confirmMove() {
+    if (!pickedBed) return
+    setMoving(true)
+    setMoveError('')
+    const bed = freeBeds.find((row) => row.id === pickedBed)
+    try {
+      await api.post(
+        `/residents/${residentId}/room-changes`,
+        { bedId: pickedBed },
+        { hostelId: selectedHostel.id },
+      )
+      setMoveOpen(false)
+      setMovedTo(bed ? `${bed.roomNumber} · ${bed.bedLabel}` : '')
+      await load()
+    } catch (error) {
+      setMoveError(error.message || String(error))
+    } finally {
+      setMoving(false)
+    }
+  }
 
   async function saveProfile(event) {
     event.preventDefault()
@@ -222,6 +261,16 @@ export default function ResidentDetailPage() {
                 <Field label={t('res.roomBed')}>
                   {detail.roomNumber ? `${detail.roomNumber} · ${detail.bedLabel}` : t('res.unassigned')}
                 </Field>
+                {detail.roomNumber && (
+                  <button type="button" className={`${BTN_GHOST} w-full`} onClick={openMove}>
+                    {t('res.changeRoom')}
+                  </button>
+                )}
+                {movedTo && (
+                  <p className="text-[16px] font-[650] text-[#3a7148] m-0">
+                    {t('res.movedTo').replace('{place}', movedTo)}
+                  </p>
+                )}
               </div>
             </section>
 
@@ -306,6 +355,66 @@ export default function ResidentDetailPage() {
             </section>
           </div>
         </>
+      )}
+
+      {moveOpen && (
+        <div className="fixed inset-0 bg-[#18221b66] grid place-items-center p-4 z-50" role="presentation">
+          <section
+            className="w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-[#e4eae2] bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="move-title"
+          >
+            <h2 id="move-title" className="font-serif text-[26px] font-medium text-deep-green m-0">
+              {t('res.changeRoomTitle')}
+            </h2>
+            <p className="text-[16px] text-[#6d7a70] mt-1 mb-4">{t('res.pickBed')}</p>
+
+            {freeBeds.length === 0 ? (
+              <p className="text-[17px] text-[#6d7a70]">{t('res.noFreeBeds')}</p>
+            ) : (
+              <div className="grid gap-2 max-h-[46vh] overflow-auto">
+                {freeBeds.map((bed) => (
+                  <button
+                    key={bed.id}
+                    type="button"
+                    onClick={() => setPickedBed(bed.id)}
+                    className={`min-h-12 rounded-[10px] border px-4 text-left text-[17px] font-[650] ${
+                      pickedBed === bed.id
+                        ? 'border-accent-strong bg-[#eaf5eb] text-[#1e5b36]'
+                        : 'border-line bg-surface text-ink'
+                    }`}
+                  >
+                    {bed.roomNumber} · {bed.bedLabel}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {moveError && (
+              <p className="text-[16px] font-[650] text-[#a1442f] mt-3 mb-0">{moveError}</p>
+            )}
+
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                className={`${BTN_GHOST} flex-1`}
+                onClick={() => setMoveOpen(false)}
+                disabled={moving}
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                type="button"
+                className={`${BTN} flex-1`}
+                onClick={confirmMove}
+                disabled={!pickedBed || moving}
+              >
+                {t('res.confirmMove')}
+              </button>
+            </div>
+          </section>
+        </div>
       )}
     </div>
   )
