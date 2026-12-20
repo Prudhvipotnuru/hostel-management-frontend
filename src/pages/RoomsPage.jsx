@@ -218,8 +218,8 @@ export default function RoomsPage() {
           </div>
         </section>
       ) : rooms.length === 0 ? (
-        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-[#294433] [&_p]:max-w-[395px] [&_p]:text-[#889188] [&_p]:text-[15px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden text-[#748278] max-mobile:rounded-[13px]">
-          <span className="w-[45px] h-[45px] border border-[#e7ece6] rounded-[14px] bg-mint-soft text-green-mid grid place-items-center">
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-forest-ink [&_p]:max-w-[395px] [&_p]:text-text-muted [&_p]:text-[15px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden text-text-muted max-mobile:rounded-[13px]">
+          <span className="w-[45px] h-[45px] border border-line-faint rounded-[14px] bg-mint-soft text-green-mid grid place-items-center">
             <Icon name="bed" size={23} />
           </span>
           <h2>{t('rooms.title')}</h2>

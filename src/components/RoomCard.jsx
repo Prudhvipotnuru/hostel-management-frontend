@@ -89,7 +89,7 @@ export default function RoomCard({
                   {bed.residentName ? (
                     <Link
                       to={`/residents/${bed.residentId}?from=rooms`}
-                      className="text-[#1e5b36] font-[650] [text-decoration:none] hover:underline"
+                      className="text-forest font-[650] [text-decoration:none] hover:underline"
                     >
                       {bed.residentName}
                     </Link>

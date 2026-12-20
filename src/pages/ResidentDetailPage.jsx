@@ -8,7 +8,7 @@ import { formatDate, formatMoney as money } from '../utils/formatters.js'
 
 const CARD =
   'rounded-[15px] border border-line-soft bg-[rgba(255,_255,_255,0.94)] p-4 shadow-[0_3px_12px_rgba(31,_60,_41,0.04)]'
-const LABEL = 'block text-[14px] font-[600] text-[#7a857b]'
+const LABEL = 'block text-[14px] font-[600] text-text-muted'
 const VALUE = 'block text-[18px] font-[650] text-[#22362a] mt-0.5'
 const INPUT =
   'w-full min-h-12 rounded-[9px] border border-line px-3 text-[17px] text-ink outline-none focus:border-accent focus:shadow-[0_0_0_3px_rgba(89,_151,_105,0.13)]'
@@ -200,7 +200,7 @@ export default function ResidentDetailPage() {
             <span
               className={`rounded-full px-3 py-1.5 text-[15px] font-[700] ${
                 detail.status === 'ACTIVE'
-                  ? 'bg-mint-soft text-[#2f7a4b]'
+                  ? 'bg-mint-soft text-leaf'
                   : 'bg-[#f0f2ef] text-[#6d786f]'
               }`}
             >
@@ -209,7 +209,7 @@ export default function ResidentDetailPage() {
           </header>
 
           {notice && (
-            <div className="mb-4 rounded-[10px] border border-[#cfe6d4] bg-mint-soft px-4 py-3 text-[16px] text-[#2f7a4b]">
+            <div className="mb-4 rounded-[10px] border border-[#cfe6d4] bg-mint-soft px-4 py-3 text-[16px] text-leaf">
               {notice}
             </div>
           )}
@@ -358,9 +358,9 @@ export default function ResidentDetailPage() {
       )}
 
       {moveOpen && (
-        <div className="fixed inset-0 bg-[#18221b66] grid place-items-center p-4 z-50" role="presentation">
+        <div className="fixed inset-0 bg-scrim grid place-items-center p-4 z-50" role="presentation">
           <section
-            className="w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-[#e4eae2] bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)]"
+            className="w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-line-faint bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="move-title"
@@ -381,7 +381,7 @@ export default function ResidentDetailPage() {
                     onClick={() => setPickedBed(bed.id)}
                     className={`min-h-12 rounded-[10px] border px-4 text-left text-[17px] font-[650] ${
                       pickedBed === bed.id
-                        ? 'border-accent-strong bg-[#eaf5eb] text-[#1e5b36]'
+                        ? 'border-accent-strong bg-[#eaf5eb] text-forest'
                         : 'border-line bg-surface text-ink'
                     }`}
                   >

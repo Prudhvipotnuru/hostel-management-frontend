@@ -270,17 +270,17 @@ export default function RentPage() {
       </section>
       )}
       <div className="flex grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[9px] mb-3.5 max-mobile:grid-cols-[1fr] overflow-x-auto mt-0 mx-[-14px] mb-3.5 pt-0 px-3.5 pb-[5px] [scroll-snap-type:x_mandatory] compact:mt-0 compact:mx-0 compact:mb-[15px] compact:p-0 compact:[overflow:visible]">
-        <div className="text-center bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[16px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[16px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[23px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+        <div className="text-center bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-text-muted [&_span]:text-[16px] [&_small]:block [&_small]:text-text-muted [&_small]:text-[16px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[23px] [&_strong]:font-medium [&_strong]:text-forest [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
           <span>{t('rent.residentsWithDue')}</span>
           <strong>{loading ? '…' : residentsDue}</strong>
           <small>{t('rent.afterPayments')}</small>
         </div>
-        <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[16px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[16px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[23px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+        <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-text-muted [&_span]:text-[16px] [&_small]:block [&_small]:text-text-muted [&_small]:text-[16px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[23px] [&_strong]:font-medium [&_strong]:text-forest [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
           <span>{t('rent.collectedThisMonth')}</span>
           <strong>{loading ? '…' : money(monthCollected)}</strong>
           <small>{t('rent.allPaymentMethods')}</small>
         </div>
-        <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-[#748279] [&_span]:text-[16px] [&_small]:block [&_small]:text-[#8b968d] [&_small]:text-[16px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[23px] [&_strong]:font-medium [&_strong]:text-[#1e4a31] [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
+        <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-text-muted [&_span]:text-[16px] [&_small]:block [&_small]:text-text-muted [&_small]:text-[16px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[23px] [&_strong]:font-medium [&_strong]:text-forest [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
           <span>{t('rent.rentCredit')}</span>
           <strong>{loading ? '…' : money(totalCredit)}</strong>
           <small>{t('rent.availableAcross')}</small>
@@ -305,7 +305,7 @@ export default function RentPage() {
               onClick={() => setActiveTab(id)}
               className={`flex min-h-12 items-center justify-center gap-2 rounded-[10px] text-[17px] [transition:background_0.16s,_color_0.16s] ${
                 isActive
-                  ? 'bg-[linear-gradient(160deg,_rgba(122,_197,_137,0.26),_rgba(122,_197,_137,0.12))] font-[750] text-[#1e5b36] shadow-[inset_0_0_0_1px_rgba(63,_139,_88,0.35)]'
+                  ? 'bg-[linear-gradient(160deg,_rgba(122,_197,_137,0.26),_rgba(122,_197,_137,0.12))] font-[750] text-forest shadow-[inset_0_0_0_1px_rgba(63,_139,_88,0.35)]'
                   : 'font-[600] text-[#6d7b6e] hover:bg-[rgba(35,_100,_66,0.06)]'
               }`}
             >
@@ -313,7 +313,7 @@ export default function RentPage() {
               {badge > 0 && (
                 <span
                   className={`rounded-full px-2 py-0.5 text-[13px] font-[750] ${
-                    isActive ? 'bg-[#2f7a4b] text-white' : 'bg-[#e7efe7] text-[#4b6b52]'
+                    isActive ? 'bg-leaf text-white' : 'bg-[#e7efe7] text-[#4b6b52]'
                   }`}
                 >
                   {badge}
@@ -325,7 +325,7 @@ export default function RentPage() {
       </div>
       {activeTab === 'dues' && (
 <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
-        <div className="balance-section-heading flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[26px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[17px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-[#7a857b] [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
+        <div className="balance-section-heading flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[26px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[17px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-text-muted [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
           <div>
             <p className="eyebrow text-[14px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
               {t('rent.paymentStatus')}
@@ -335,7 +335,7 @@ export default function RentPage() {
           </div>
         </div>
         <div className="pt-0 px-[15px] pb-3.5 grid gap-[11px] compact:grid-cols-[minmax(220px,_1fr)_auto] compact:items-center">
-          <label className="flex items-center gap-[9px] min-h-11.5 py-0 px-3 border border-[#dfe6de] rounded-[10px] bg-surface text-[#79847a] [&_input]:w-full [&_input]:min-w-0 [&_input]:min-h-10.5 [&_input]:border-0 [&_input]:[outline:0] [&_input]:bg-transparent [&_input]:text-[#26352a] [&_input]:[font:inherit] [&_input]:text-[18px] border-line">
+          <label className="flex items-center gap-[9px] min-h-11.5 py-0 px-3 border border-line-faint rounded-[10px] bg-surface text-text-muted [&_input]:w-full [&_input]:min-w-0 [&_input]:min-h-10.5 [&_input]:border-0 [&_input]:[outline:0] [&_input]:bg-transparent [&_input]:text-[#26352a] [&_input]:[font:inherit] [&_input]:text-[18px] border-line">
             <Icon name="search" size={18} />
             <input
               type="search"
@@ -356,7 +356,7 @@ export default function RentPage() {
                 type="button"
                 className={
                   balanceFilter === filter.id
-                    ? 'active [.balance-filter-strip_button&]:border-[#3d7d51] [.balance-filter-strip_button&]:bg-mint-soft [.balance-filter-strip_button&]:text-[#245d38] [.balance-filter-strip_button&]:font-[650] [.balance-filter-strip_button&]:shadow-[0_3px_9px_rgba(51,_112,_67,_0.1)]'
+                    ? 'active [.balance-filter-strip_button&]:border-[#3d7d51] [.balance-filter-strip_button&]:bg-mint-soft [.balance-filter-strip_button&]:text-forest [.balance-filter-strip_button&]:font-[650] [.balance-filter-strip_button&]:shadow-[0_3px_9px_rgba(51,_112,_67,_0.1)]'
                     : ''
                 }
                 onClick={() => setBalanceFilter(filter.id)}
@@ -398,7 +398,7 @@ export default function RentPage() {
       
       {activeTab === 'payments' && (
 <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-3.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
-        <div className="balance-section-heading compact flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[26px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[17px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-[#7a857b] [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
+        <div className="balance-section-heading compact flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[26px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[17px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-text-muted [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
           <div>
             <p className="eyebrow text-[14px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
               {t('rent.paymentHistory')}

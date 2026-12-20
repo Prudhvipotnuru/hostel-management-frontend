@@ -39,7 +39,7 @@ export default function LoginPage() {
               aria-pressed={lang === option.code}
               className={`h-9 rounded-[8px] border px-3 text-[19px] font-[650] ${
                 lang === option.code
-                  ? 'border-accent-strong bg-mint-soft text-[#245d38]'
+                  ? 'border-accent-strong bg-mint-soft text-forest'
                   : 'border-line bg-surface text-text-subtle'
               }`}
             >
