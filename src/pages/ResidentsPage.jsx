@@ -57,6 +57,7 @@ export default function ResidentsPage() {
   const [allocationDate, setAllocationDate] = useState(today())
   const [bedId, setBedId] = useState('')
   const [assignRoomId, setAssignRoomId] = useState('')
+  const [roomRates, setRoomRates] = useState({})
   const [form, setForm] = useState({
     fullName: '',
     phoneNumber: '',
@@ -71,11 +72,15 @@ export default function ResidentsPage() {
   })
 
   const load = useCallback(async () => {
-    const [residentPage, bedList, rentList] = await Promise.all([
+    const [residentPage, bedList, rentList, roomPage] = await Promise.all([
       api.get(`/residents?page=${page}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
       api.get('/beds', { hostelId: selectedHostel.id }),
       api.get('/rent-records?outstandingOnly=true', { hostelId: selectedHostel.id }),
+      api.get('/rooms?size=200', { hostelId: selectedHostel.id }),
     ])
+    setRoomRates(
+      Object.fromEntries((roomPage.content || []).map((room) => [room.id, room])),
+    )
     setResidents(residentPage.content || [])
     setResidentPage(residentPage)
     setBeds(bedList)
@@ -256,7 +261,8 @@ export default function ResidentsPage() {
   function pickRoom(event, apply) {
     const roomId = event.target.value
     const room = rooms.find((row) => row.roomId === roomId)
-    apply(roomId, room?.free[0]?.id || '')
+    const rates = roomRates[roomId]
+    apply(roomId, room?.free[0]?.id || '', rates)
   }
 
   return (
@@ -368,7 +374,13 @@ export default function ResidentsPage() {
                 </span>
                 <select
                   value={form.roomId}
-                  onChange={(e) => pickRoom(e, (roomId, firstBed) => setForm({ ...form, roomId, bedId: firstBed }))}
+                  onChange={(e) => pickRoom(e, (roomId, firstBed, rates) => setForm({
+                    ...form,
+                    roomId,
+                    bedId: firstBed,
+                    monthlyRent: rates?.monthlyRent ?? form.monthlyRent,
+                    dailyRate: rates?.dailyRate ?? form.dailyRate,
+                  }))}
                 >
                   <option value="">{t('form.noBedYet')}</option>
                   {rooms.map((room) => (

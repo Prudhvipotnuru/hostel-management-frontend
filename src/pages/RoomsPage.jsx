@@ -16,7 +16,7 @@ export default function RoomsPage() {
   const [rooms, setRooms] = useState([])
   const [beds, setBeds] = useState([])
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ roomNumber: '', floorLabel: '', bedCount: 1 })
+  const [form, setForm] = useState({ roomNumber: '', floorLabel: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
   const [editingRoomId, setEditingRoomId] = useState('')
   const [bedCountDraft, setBedCountDraft] = useState('')
   const [loading, setLoading] = useState(true)
@@ -63,10 +63,16 @@ export default function RoomsPage() {
     try {
       await api.post(
         '/rooms',
-        { ...form, bedCount: Number(form.bedCount) },
+        {
+          roomNumber: form.roomNumber,
+          floorLabel: form.floorLabel,
+          bedCount: Number(form.bedCount),
+          monthlyRent: form.monthlyRent === '' ? null : Number(form.monthlyRent),
+          dailyRate: form.dailyRate === '' ? null : Number(form.dailyRate),
+        },
         { hostelId: selectedHostel.id },
       )
-      setForm({ roomNumber: '', floorLabel: '', bedCount: 1 })
+      setForm({ roomNumber: '', floorLabel: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
       setShowForm(false)
       setSuccess(t('empty.roomCreated'))
       await load()
@@ -193,6 +199,35 @@ export default function RoomsPage() {
             </label>
             <p className="text-[16px] text-text-dim leading-[1.6] mt-[-7px] mx-0 mb-0">
               Each bed is tracked separately and can be assigned to a resident.
+            </p>
+            <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[13px] max-mobile:grid-cols-[1fr] [.mobile-first-page_&]:grid-cols-[1fr] [.mobile-first-page_&]:gap-3 compact:[.mobile-first-page_&]:grid-cols-[repeat(2,_minmax(0,_1fr))]">
+              <label>
+                {t('form.monthlyRent')}{' '}
+                <span className="text-text-ghost font-normal ml-[3px]">{t('form.optional')}</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.monthlyRent}
+                  onChange={(event) => setForm({ ...form, monthlyRent: event.target.value })}
+                  placeholder={t('form.roomRentHint')}
+                />
+              </label>
+              <label>
+                {t('form.dailyRate')}{' '}
+                <span className="text-text-ghost font-normal ml-[3px]">{t('form.optional')}</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.dailyRate}
+                  onChange={(event) => setForm({ ...form, dailyRate: event.target.value })}
+                  placeholder={t('form.roomRentHint')}
+                />
+              </label>
+            </div>
+            <p className="text-[16px] text-text-dim leading-[1.6] mt-[-7px] mx-0 mb-0">
+              {t('form.roomRentHelp')}
             </p>
             <div className="form-actions flex justify-end pt-[3px]">
               <button
