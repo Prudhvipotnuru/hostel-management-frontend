@@ -1,4 +1,5 @@
-import { BedDouble, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { BedDouble, ChevronRight, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 
@@ -14,21 +15,42 @@ export default function RoomCard({
   updatingBeds,
 }) {
   const { t } = useLanguage()
+  const [open, setOpen] = useState(false)
   const roomBeds = beds.filter((bed) => bed.roomId === room.id)
+  const freeBeds = roomBeds.filter((bed) => !bed.residentId && bed.status === 'AVAILABLE').length
+  // adjusting the bed count needs the form visible, so the row opens itself
+  const expanded = open || editingRoomId === room.id
   const protectedCount = roomBeds.filter(
     (bed) => bed.residentId || bed.status === 'MAINTENANCE',
   ).length
   const minimum = Math.max(1, protectedCount)
   return (
     <article className="room-group-mobile-first p-3.5 border-b border-b-[#eef1ed] last:border-b-0 m-0 border border-line-soft rounded-[15px] bg-[rgba(255,_255,_255,_0.94)] shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease] max-mobile:rounded-[13px]">
-      <div className="flex justify-between items-center mb-3 [&>div]:flex [&>div]:items-baseline [&>div]:gap-[9px] [&_strong]:font-serif [&_strong]:text-[19px] [&_strong]:font-medium [&_strong]:text-heading [&_span]:text-[#929b92] [&_span]:text-[14px] [.room-group-mobile-first_&]:items-center [.room-group-mobile-first_&]:gap-2 [.room-group-mobile-first_&]:pt-0 [.room-group-mobile-first_&]:px-0 [.room-group-mobile-first_&]:pb-3 [.room-group-mobile-first_&>div]:min-w-0 [.room-group-mobile-first_&_strong]:text-[23px] [.room-group-mobile-first_&_strong]:text-[#1c3b29] [.room-group-mobile-first_&_strong]:font-serif">
-        <div>
-          <strong>{t('rooms.room')} {room.roomNumber}</strong>
-          <span>
-            {room.floorLabel ? `${t('rooms.floor')} ${room.floorLabel} · ` : ''}
-            {t('rooms.bedsDetail', { beds: room.bedCount, occupied: room.occupiedBeds })}
+      <div className="flex justify-between items-center mb-3 gap-2">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setOpen((value) => !value)}
+          className="flex flex-1 items-center gap-2 min-w-0 min-h-12 rounded-[10px] border-0 bg-transparent p-0 text-left"
+        >
+          <ChevronRight
+            size={20}
+            strokeWidth={2}
+            aria-hidden="true"
+            className={`flex-none text-[#7f8c80] [transition:transform_0.16s_ease] ${expanded ? 'rotate-90' : ''}`}
+          />
+          <span className="min-w-0">
+            <strong className="block font-serif text-[20px] font-medium text-heading">
+              {t('rooms.room')} {room.roomNumber}
+            </strong>
+            <span className="block text-[15px] text-[#7a857b]">
+              {room.floorLabel ? `${t('rooms.floor')} ${room.floorLabel} · ` : ''}
+              {t('rooms.bedsDetail', { beds: room.bedCount, occupied: room.occupiedBeds })}
+              {' · '}
+              {freeBeds === 0 ? t('form.roomFull') : t('form.roomFree').replace('{count}', freeBeds)}
+            </span>
           </span>
-        </div>
+        </button>
         <button
           type="button"
           className="flex-none flex items-center gap-[5px] min-h-10 py-0 px-2.5 border border-[#dfe7dd] rounded-[9px] bg-[#f6faf6] text-[#2a6940] text-[16px] font-[650] hover:bg-mint-soft hover:border-[#caddcc]"
@@ -68,6 +90,7 @@ export default function RoomCard({
           </button>
         </form>
       )}
+      {expanded && (
       <div className="grid grid-cols-[1fr] gap-[7px] max-mobile:grid-cols-[1fr] p-0">
         {roomBeds.map((bed) => {
           const state = bed.residentId
@@ -113,6 +136,7 @@ export default function RoomCard({
           )
         })}
       </div>
+      )}
     </article>
   )
 }
