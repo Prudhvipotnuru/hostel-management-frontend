@@ -390,7 +390,7 @@ export default function ResidentsPage() {
         </section>
       )}
       <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
-        <div className="h-15.5 py-0 px-[19px] border-b border-b-[#eef0ed] flex items-center justify-between max-mobile:py-0 max-mobile:px-3 max-narrow:py-0 max-narrow:px-[9px] border-[#edf1ed]">
+        <div className="h-15.5 py-0 px-[19px] border-b border-b-[#eef0ed] flex items-center justify-between max-mobile:py-0 max-mobile:px-3 max-narrow:py-0 max-narrow:px-[9px] border-line-faint">
           <div className="h-8 min-w-65 border border-[#e6eae5] rounded-[5px] text-[#9ba29b] flex gap-2 items-center py-0 px-[9px] text-[15px] max-mobile:min-w-0 max-mobile:w-[54%] max-mobile:text-[14px] [&_input]:w-full [&_input]:border-0 [&_input]:[outline:0] [&_input]:[font:inherit] [&_input]:text-[#425044] [&_input]:text-[15px] [&_input]:bg-transparent [&_input::placeholder]:text-[#9ba29b]">
             <Icon name="search" size={17} />
             <input
@@ -409,8 +409,8 @@ export default function ResidentsPage() {
             {t('empty.loadingResidents')}
           </div>
         ) : visible.length === 0 ? (
-          <div className="pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-[#294433] [&_p]:max-w-[395px] [&_p]:text-[#889188] [&_p]:text-[15px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 text-[#748278]">
-            <span className="w-[45px] h-[45px] border border-[#e7ece6] rounded-[14px] bg-mint-soft text-green-mid grid place-items-center">
+          <div className="pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-forest-ink [&_p]:max-w-[395px] [&_p]:text-text-muted [&_p]:text-[15px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 text-text-muted">
+            <span className="w-[45px] h-[45px] border border-line-faint rounded-[14px] bg-mint-soft text-green-mid grid place-items-center">
               <Icon name="people" size={23} />
             </span>
             <h2>{residents.length ? t('empty.noMatchingResidents') : t('empty.noResidents')}</h2>
@@ -430,7 +430,7 @@ export default function ResidentsPage() {
           </div>
         ) : (
           <div className="overflow-auto m-0 pt-0 px-[9px] pb-2.5">
-            <table className="[border-collapse:collapse] w-full text-left [white-space:normal] [&_th]:h-7.5 [&_th]:bg-[#f7faf7] [&_th]:text-[#819087] [&_th]:text-[14px] [&_th]:font-[750] [&_th]:tracking-[1px] [&_th]:py-[13px] [&_th]:px-3.5 [&_th:first-child]:pl-[17px] [&_td:first-child]:pl-[17px] [&_th:last-child]:pr-[13px] [&_td:last-child]:pr-[13px] [&_td]:h-[59px] [&_td]:border-t [&_td]:border-t-[#f0f2ef] [&_td]:py-[15px] [&_td]:px-3.5 [&_td]:text-[16px] [&_td]:border-[#edf1ed] [&_td]:text-[#435147] [&_td]:[vertical-align:middle] [&_tbody_tr]:[transition:background_0.14s_ease] [&_tbody_tr:hover]:bg-[#f8fbf8] [&_td_strong]:text-[#243d2c] max-mobile:whitespace-nowrap">
+            <table className="[border-collapse:collapse] w-full text-left [white-space:normal] [&_th]:h-7.5 [&_th]:bg-[#f7faf7] [&_th]:text-[#819087] [&_th]:text-[14px] [&_th]:font-[750] [&_th]:tracking-[1px] [&_th]:py-[13px] [&_th]:px-3.5 [&_th:first-child]:pl-[17px] [&_td:first-child]:pl-[17px] [&_th:last-child]:pr-[13px] [&_td:last-child]:pr-[13px] [&_td]:h-[59px] [&_td]:border-t [&_td]:border-t-[#f0f2ef] [&_td]:py-[15px] [&_td]:px-3.5 [&_td]:text-[16px] [&_td]:border-line-faint [&_td]:text-[#435147] [&_td]:[vertical-align:middle] [&_tbody_tr]:[transition:background_0.14s_ease] [&_tbody_tr:hover]:bg-[#f8fbf8] [&_td_strong]:text-[#243d2c] max-mobile:whitespace-nowrap">
               <thead>
                 <tr>
                   <th>{t('table.resident')}</th>
@@ -456,7 +456,7 @@ export default function ResidentsPage() {
                         <span>
                           <Link
                             to={`/residents/${resident.id}`}
-                            className="font-[650] text-[#1e5b36] [text-decoration:none] hover:underline"
+                            className="font-[650] text-forest [text-decoration:none] hover:underline"
                           >
                             {resident.fullName}
                           </Link>
@@ -483,7 +483,7 @@ export default function ResidentsPage() {
                     </td>
                     <td>
                       <span
-                        className={`inline-flex rounded-[999px] py-1.5 px-[9px] text-[14px] bg-[#edf5ee] text-[#41704c] whitespace-nowrap [&.checked_out]:bg-danger-soft [&.checked_out]:text-danger [&.overdue]:bg-danger-soft [&.overdue]:text-danger [&.deduction]:bg-danger-soft [&.deduction]:text-danger [&.due]:bg-[#fff6df] [&.due]:text-[#8f6b1f] [&.upcoming]:bg-[#edf2fb] [&.upcoming]:text-[#4d668f] [&.refund]:bg-danger-soft [&.refund]:text-danger [&.paid]:bg-[#eef5ec] [&.paid]:text-[#527453] [&.collection]:bg-[#edf5ee] [&.collection]:text-[#41704c] font-bold tracking-[0.1px] ${resident.status.toLowerCase()}`}
+                        className={`inline-flex rounded-[999px] py-1.5 px-[9px] text-[14px] bg-mint-tint text-moss whitespace-nowrap [&.checked_out]:bg-danger-soft [&.checked_out]:text-danger [&.overdue]:bg-danger-soft [&.overdue]:text-danger [&.deduction]:bg-danger-soft [&.deduction]:text-danger [&.due]:bg-[#fff6df] [&.due]:text-[#8f6b1f] [&.upcoming]:bg-[#edf2fb] [&.upcoming]:text-[#4d668f] [&.refund]:bg-danger-soft [&.refund]:text-danger [&.paid]:bg-[#eef5ec] [&.paid]:text-[#527453] [&.collection]:bg-mint-tint [&.collection]:text-moss font-bold tracking-[0.1px] ${resident.status.toLowerCase()}`}
                       >
                         {resident.status === 'ACTIVE' ? t('status.active') : t('status.checkedOut')}
                       </span>
@@ -536,11 +536,11 @@ export default function ResidentsPage() {
       </section>
       {checkoutResident && (
         <div
-          className="fixed inset-0 bg-[#18221b66] grid place-items-center p-4.5 z-50"
+          className="fixed inset-0 bg-scrim grid place-items-center p-4.5 z-50"
           role="presentation"
         >
           <section
-            className="confirm-modal w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-[#e4eae2] bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)] [&_h2]:font-serif [&_h2]:text-[30px] [&_h2]:font-medium [&_h2]:text-[#1d3c2a] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-2 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[16px] [&>label]:text-label [&>label]:mt-[15px] [&>label_input]:min-h-11 [&>label_input]:border [&>label_input]:border-line [&>label_input]:rounded-[9px] [&>label_input]:py-2 [&>label_input]:px-2.5 [&>label_input]:bg-surface [&>label_input]:text-ink [&>label_input]:[font:inherit] [&>label_input]:text-[18px] max-mobile:p-5 [&>label]:font-[650] [&>label_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)]"
+            className="confirm-modal w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-line-faint bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)] [&_h2]:font-serif [&_h2]:text-[30px] [&_h2]:font-medium [&_h2]:text-forest-ink [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-2 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[16px] [&>label]:text-label [&>label]:mt-[15px] [&>label_input]:min-h-11 [&>label_input]:border [&>label_input]:border-line [&>label_input]:rounded-[9px] [&>label_input]:py-2 [&>label_input]:px-2.5 [&>label_input]:bg-surface [&>label_input]:text-ink [&>label_input]:[font:inherit] [&>label_input]:text-[18px] max-mobile:p-5 [&>label]:font-[650] [&>label_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="checkout-title"
@@ -574,7 +574,7 @@ export default function ResidentsPage() {
             </div>
             <div className="flex justify-end gap-2 mt-4.5">
               <button
-                className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-line bg-surface text-[#3c5744] hover:bg-[#f4f8f4] hover:border-[#cbd9cd]"
+                className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-line bg-surface text-moss hover:bg-surface-tint hover:border-line-strong"
                 onClick={() => setCheckoutResident(null)}
               >
                 Cancel
@@ -592,11 +592,11 @@ export default function ResidentsPage() {
       )}
       {rentEditResident && (
         <div
-          className="fixed inset-0 bg-[#18221b66] grid place-items-center p-4.5 z-50"
+          className="fixed inset-0 bg-scrim grid place-items-center p-4.5 z-50"
           role="presentation"
         >
           <section
-            className="confirm-modal w-[min(520px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-[#e4eae2] bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)] [&_h2]:font-serif [&_h2]:text-[30px] [&_h2]:font-medium [&_h2]:text-[#1d3c2a] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-2 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[16px] [&>label]:text-label [&>label]:mt-[15px] [&>label_input]:min-h-11 [&>label_input]:border [&>label_input]:border-line [&>label_input]:rounded-[9px] [&>label_input]:py-2 [&>label_input]:px-2.5 [&>label_input]:bg-surface [&>label_input]:text-ink [&>label_input]:[font:inherit] [&>label_input]:text-[18px] max-mobile:p-5 [&>label]:font-[650] [&>label_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)]"
+            className="confirm-modal w-[min(520px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-line-faint bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)] [&_h2]:font-serif [&_h2]:text-[30px] [&_h2]:font-medium [&_h2]:text-forest-ink [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-2 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[16px] [&>label]:text-label [&>label]:mt-[15px] [&>label_input]:min-h-11 [&>label_input]:border [&>label_input]:border-line [&>label_input]:rounded-[9px] [&>label_input]:py-2 [&>label_input]:px-2.5 [&>label_input]:bg-surface [&>label_input]:text-ink [&>label_input]:[font:inherit] [&>label_input]:text-[18px] max-mobile:p-5 [&>label]:font-[650] [&>label_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="rent-change-title"
@@ -673,7 +673,7 @@ export default function ResidentsPage() {
                 <div className="flex justify-end gap-2 mt-4.5">
                   <button
                     type="button"
-                    className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-line bg-surface text-[#3c5744] hover:bg-[#f4f8f4] hover:border-[#cbd9cd]"
+                    className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-line bg-surface text-moss hover:bg-surface-tint hover:border-line-strong"
                     onClick={() => setRentEditResident(null)}
                   >
                     Cancel
@@ -704,7 +704,7 @@ export default function ResidentsPage() {
                 </p>
                 <div className="flex justify-end gap-2 mt-4.5">
                   <button
-                    className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-line bg-surface text-[#3c5744] hover:bg-[#f4f8f4] hover:border-[#cbd9cd]"
+                    className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-line bg-surface text-moss hover:bg-surface-tint hover:border-line-strong"
                     onClick={() => setRentPreview(null)}
                   >
                     Edit terms
@@ -724,11 +724,11 @@ export default function ResidentsPage() {
       )}
       {bedResident && (
         <div
-          className="fixed inset-0 bg-[#18221b66] grid place-items-center p-4.5 z-50"
+          className="fixed inset-0 bg-scrim grid place-items-center p-4.5 z-50"
           role="presentation"
         >
           <section
-            className="confirm-modal w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-[#e4eae2] bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)] [&_h2]:font-serif [&_h2]:text-[30px] [&_h2]:font-medium [&_h2]:text-[#1d3c2a] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-2 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[16px] [&>label]:text-label [&>label]:mt-[15px] [&>label_input]:min-h-11 [&>label_input]:border [&>label_input]:border-line [&>label_input]:rounded-[9px] [&>label_input]:py-2 [&>label_input]:px-2.5 [&>label_input]:bg-surface [&>label_input]:text-ink [&>label_input]:[font:inherit] [&>label_input]:text-[18px] max-mobile:p-5 [&>label]:font-[650] [&>label_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)]"
+            className="confirm-modal w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-line-faint bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)] [&_h2]:font-serif [&_h2]:text-[30px] [&_h2]:font-medium [&_h2]:text-forest-ink [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-2 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[16px] [&>label]:text-label [&>label]:mt-[15px] [&>label_input]:min-h-11 [&>label_input]:border [&>label_input]:border-line [&>label_input]:rounded-[9px] [&>label_input]:py-2 [&>label_input]:px-2.5 [&>label_input]:bg-surface [&>label_input]:text-ink [&>label_input]:[font:inherit] [&>label_input]:text-[18px] max-mobile:p-5 [&>label]:font-[650] [&>label_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="assign-bed-title"
@@ -764,7 +764,7 @@ export default function ResidentsPage() {
               <div className="flex justify-end gap-2 mt-4.5">
                 <button
                   type="button"
-                  className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-line bg-surface text-[#3c5744] hover:bg-[#f4f8f4] hover:border-[#cbd9cd]"
+                  className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-line bg-surface text-moss hover:bg-surface-tint hover:border-line-strong"
                   onClick={() => setBedResident(null)}
                 >
                   Cancel

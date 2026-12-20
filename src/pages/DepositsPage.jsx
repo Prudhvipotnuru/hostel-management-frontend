@@ -220,7 +220,7 @@ export default function DepositsPage() {
         </section>
       )}
       <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 mt-0 mx-0 mb-3.5 pb-2.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
-        <div className="balance-section-heading compact flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[26px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[17px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-[#7a857b] [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
+        <div className="balance-section-heading compact flex items-start justify-between gap-3 pt-4.5 px-[15px] pb-3 [&.compact]:pb-3 [&_h2]:text-[26px] [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-[5px] [&_h2]:font-serif [&_h2]:font-medium [&_p:not(.eyebrow)]:text-[17px] [&_p:not(.eyebrow)]:leading-[1.45] [&_p:not(.eyebrow)]:text-text-muted [&_p:not(.eyebrow)]:m-0 [&_h2]:text-heading-strong">
           <div>
             <p className="eyebrow text-[14px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
               {t('dep.ledger')}
@@ -238,8 +238,8 @@ export default function DepositsPage() {
             {t('empty.loadingDeposits')}
           </div>
         ) : !residents.length ? (
-          <div className="pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-[#294433] [&_p]:max-w-[395px] [&_p]:text-[#889188] [&_p]:text-[15px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 text-[#748278]">
-            <span className="w-[45px] h-[45px] border border-[#e7ece6] rounded-[14px] bg-mint-soft text-green-mid grid place-items-center">
+          <div className="pt-19 px-6 pb-17.5 flex flex-col items-center text-center [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-medium [&_h2]:mt-[17px] [&_h2]:mx-0 [&_h2]:mb-[7px] [&_h2]:text-forest-ink [&_p]:max-w-[395px] [&_p]:text-text-muted [&_p]:text-[15px] [&_p]:leading-[1.7] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4.5 max-mobile:py-16.5 max-mobile:px-5 text-text-muted">
+            <span className="w-[45px] h-[45px] border border-line-faint rounded-[14px] bg-mint-soft text-green-mid grid place-items-center">
               <Icon name="safe" size={23} />
             </span>
             <h2>{t('empty.noResidents')}</h2>
@@ -257,7 +257,7 @@ export default function DepositsPage() {
           <div className="grid gap-[9px] py-0 px-3 compact:py-0 compact:px-[15px]">
             {deposit.transactions.map((transaction) => (
               <article
-                className="deposit-transaction-card min-w-0 border border-[#e8ece7] rounded-[12px] bg-surface p-[13px] [&_strong]:text-[18px] [&_strong]:text-ink-soft [&_small]:block [&_small]:text-[#828c83] [&_small]:text-[16px] [&_small]:leading-[1.45] [&_small]:mt-[3px] flex items-center justify-between gap-3 [&>div]:min-w-0 [&>strong]:flex-none [&>strong]:text-[18px] border-[#e6ece6] shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]"
+                className="deposit-transaction-card min-w-0 border border-line-faint rounded-[12px] bg-surface p-[13px] [&_strong]:text-[18px] [&_strong]:text-ink-soft [&_small]:block [&_small]:text-text-muted [&_small]:text-[16px] [&_small]:leading-[1.45] [&_small]:mt-[3px] flex items-center justify-between gap-3 [&>div]:min-w-0 [&>strong]:flex-none [&>strong]:text-[18px] border-line-faint shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]"
                 key={transaction.id}
               >
                 <div>
@@ -271,7 +271,7 @@ export default function DepositsPage() {
                   className={
                     transaction.transactionType === 'COLLECTION'
                       ? '[.deposit-transaction-card_&]:text-[#376945]'
-                      : '[.deposit-transaction-card_&]:text-[#a84e38]'
+                      : '[.deposit-transaction-card_&]:text-danger-amount'
                   }
                 >
                   {transaction.transactionType === 'COLLECTION' ? '+' : '−'}

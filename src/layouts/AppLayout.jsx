@@ -64,7 +64,7 @@ export default function AppLayout() {
           </button>
         </div>
 
-        <div className="text-[17px] font-[750] tracking-[1.5px] text-[#8eaa97] py-0 px-2.5 mb-2 max-mobile:hidden.5">
+        <div className="text-[17px] font-[750] tracking-[1.5px] text-text-muted-green py-0 px-2.5 mb-2 max-mobile:hidden.5">
           {t('nav.workspace')}
         </div>
         <div className="hostel-switcher-wrap h-[61px] border border-[#e9ece8] bg-[rgba(255,_255,_255,_0.075)] rounded-[12px] flex items-center p-2 gap-2 mb-6.5 border-[rgba(231,_247,_235,_0.15)] shadow-[inset_0_1px_rgba(255,_255,_255,_0.05)]">
@@ -95,7 +95,7 @@ export default function AppLayout() {
           </Link>
         </div>
 
-        <div className="text-[17px] font-[750] tracking-[1.5px] text-[#8eaa97] py-0 px-2.5 mb-2 max-mobile:hidden">
+        <div className="text-[17px] font-[750] tracking-[1.5px] text-text-muted-green py-0 px-2.5 mb-2 max-mobile:hidden">
           {t('nav.manage')}
         </div>
         <nav className="grid gap-[5px] max-mobile:hidden" aria-label={t('nav.main')}>
@@ -106,7 +106,7 @@ export default function AppLayout() {
               end={end}
               onClick={() => setMenuOpen(false)}
               className={({ isActive }) =>
-                `h-11.5 rounded-[10px] flex items-center gap-[11px] py-0 px-[13px] [text-decoration:none] text-[#bfd0c3] text-[19px] font-[550] [transition:background_0.15s,_color_0.15s] hover:bg-[rgba(255,_255,_255,_0.08)] hover:text-on-accent [&.active]:bg-[linear-gradient(_100deg,_rgba(122,_197,_137,_0.22),_rgba(122,_197,_137,_0.09)_)] [&.active]:text-[#f6fff6] [&.active]:font-[650] [&_svg]:opacity-[0.85] [&.active]:shadow-[inset_3px_0_#81ce90] [&.active_svg]:text-[#9ee2a8] [&.active_svg]:[opacity:1] max-mobile:[.sidebar_&]:h-12 max-mobile:[.sidebar_&]:text-[19px] ${isActive ? 'active [.balance-filter-strip_button&]:border-[#3d7d51] [.balance-filter-strip_button&]:bg-mint-soft [.balance-filter-strip_button&]:text-[#245d38] [.balance-filter-strip_button&]:font-[650] [.balance-filter-strip_button&]:shadow-[0_3px_9px_rgba(51,_112,_67,_0.1)]' : ''}`
+                `h-11.5 rounded-[10px] flex items-center gap-[11px] py-0 px-[13px] [text-decoration:none] text-[#bfd0c3] text-[19px] font-[550] [transition:background_0.15s,_color_0.15s] hover:bg-[rgba(255,_255,_255,_0.08)] hover:text-on-accent [&.active]:bg-[linear-gradient(_100deg,_rgba(122,_197,_137,_0.22),_rgba(122,_197,_137,_0.09)_)] [&.active]:text-[#f6fff6] [&.active]:font-[650] [&_svg]:opacity-[0.85] [&.active]:shadow-[inset_3px_0_#81ce90] [&.active_svg]:text-[#9ee2a8] [&.active_svg]:[opacity:1] max-mobile:[.sidebar_&]:h-12 max-mobile:[.sidebar_&]:text-[19px] ${isActive ? 'active [.balance-filter-strip_button&]:border-[#3d7d51] [.balance-filter-strip_button&]:bg-mint-soft [.balance-filter-strip_button&]:text-forest [.balance-filter-strip_button&]:font-[650] [.balance-filter-strip_button&]:shadow-[0_3px_9px_rgba(51,_112,_67,_0.1)]' : ''}`
               }
             >
               <Icon name={icon} />
@@ -117,7 +117,7 @@ export default function AppLayout() {
 
         <div className="mt-auto">
           <div className="mb-3.5 rounded-[11px] border border-[rgba(230,_245,_233,_0.12)] bg-[rgba(255,_255,_255,_0.065)] p-2.5">
-            <div className="mb-2 text-[19px] font-[750] tracking-[1.4px] text-[#8eaa97]">
+            <div className="mb-2 text-[19px] font-[750] tracking-[1.4px] text-text-muted-green">
               {t('lang.label')}
             </div>
             <div className="grid grid-cols-2 gap-1.5">

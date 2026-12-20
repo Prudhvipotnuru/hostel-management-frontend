@@ -25,7 +25,7 @@ export default function BottomNav() {
           className={({ isActive }) =>
             `relative flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-[13px] px-0.5 py-1.5 [text-decoration:none] [transition:background_0.16s,_color_0.16s] ${
               isActive
-                ? 'bg-[linear-gradient(160deg,_rgba(122,_197,_137,0.24),_rgba(122,_197,_137,0.1))] text-[#1e5b36]'
+                ? 'bg-[linear-gradient(160deg,_rgba(122,_197,_137,0.24),_rgba(122,_197,_137,0.1))] text-forest'
                 : 'text-[#71806f] hover:bg-[rgba(35,_100,_66,0.06)]'
             }`
           }

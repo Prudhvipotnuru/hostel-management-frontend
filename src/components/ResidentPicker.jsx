@@ -34,7 +34,7 @@ export default function ResidentPicker({
     <div className="grid gap-2 min-w-0">
       <span className="text-[#58645a] text-[17px] font-[650]">{labelText}</span>
       {selected && !open && (
-        <div className="flex items-center gap-[9px] min-h-15 py-[9px] px-2.5 border border-[#dfe6de] rounded-[8px] bg-surface [&>div:nth-child(1)]:flex-1 [&>div:nth-child(1)]:min-w-0 [&_strong]:block [&_strong]:wrap-anywhere [&_small]:block [&_small]:wrap-anywhere [&_strong]:text-[18px] [&_strong]:text-ink-soft [&_small]:text-[16px] [&_small]:text-[#828c83] [&_small]:mt-[3px]">
+        <div className="flex items-center gap-[9px] min-h-15 py-[9px] px-2.5 border border-line-faint rounded-[8px] bg-surface [&>div:nth-child(1)]:flex-1 [&>div:nth-child(1)]:min-w-0 [&_strong]:block [&_strong]:wrap-anywhere [&_small]:block [&_small]:wrap-anywhere [&_strong]:text-[18px] [&_strong]:text-ink-soft [&_small]:text-[16px] [&_small]:text-text-muted [&_small]:mt-[3px]">
           <div>
             <strong>{selected.fullName}</strong>
             <small>
@@ -63,7 +63,7 @@ export default function ResidentPicker({
       )}
       {(!selected || open) && (
         <>
-          <label className="flex items-center gap-[9px] min-h-12 py-0 px-3 border border-[#dfe6de] rounded-[10px] bg-surface text-[#79847a] [&_input]:w-full [&_input]:min-w-0 [&_input]:min-h-10.5 [&_input]:border-0 [&_input]:[outline:0] [&_input]:bg-transparent [&_input]:text-[#26352a] [&_input]:[font:inherit] [&_input]:text-[18px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-[#718074] [&_button]:text-[25px] border-line">
+          <label className="flex items-center gap-[9px] min-h-12 py-0 px-3 border border-line-faint rounded-[10px] bg-surface text-text-muted [&_input]:w-full [&_input]:min-w-0 [&_input]:min-h-10.5 [&_input]:border-0 [&_input]:[outline:0] [&_input]:bg-transparent [&_input]:text-[#26352a] [&_input]:[font:inherit] [&_input]:text-[18px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-[#718074] [&_button]:text-[25px] border-line">
             <Icon name="search" size={18} />
             <input
               autoFocus={open}
@@ -120,7 +120,7 @@ export default function ResidentPicker({
                       </small>
                     </span>
                     {balance && Number(balance.amountDue) > 0 && (
-                      <span className="bg-[#fff0eb] text-[#a84e38] flex-none rounded-[999px] py-[5px] px-[7px] text-[15px] font-[650] whitespace-nowrap">
+                      <span className="bg-[#fff0eb] text-danger-amount flex-none rounded-[999px] py-[5px] px-[7px] text-[15px] font-[650] whitespace-nowrap">
                         {money(balance.amountDue)} due
                       </span>
                     )}

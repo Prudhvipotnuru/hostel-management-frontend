@@ -33,6 +33,28 @@
   --color-deep-green: #183725;
   --color-mint-soft: #eaf4eb;
 
+
+  /* Greens used across pages (consolidated from ad-hoc hex values) */
+  --color-forest-ink: #1d3c2a;
+  --color-forest: #1e5b36;
+  --color-moss: #41704c;
+  --color-leaf: #2f7a4b;
+
+  /* Muted text */
+  --color-text-muted: #7a857b;
+  --color-text-muted-green: #8eaa97;
+
+  /* Tinted surfaces */
+  --color-surface-tint: #f4f8f4;
+  --color-mint-tint: #edf5ee;
+
+  /* Borders */
+  --color-line-strong: #cbd9cd;
+  --color-line-faint: #e8ece7;
+
+  /* Modal scrim */
+  --color-scrim: #18221b66;
+
   /* Eyebrow labels */
   --color-eyebrow: #64836c;
   --color-eyebrow-muted: #668470;
