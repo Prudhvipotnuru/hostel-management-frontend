@@ -26,6 +26,21 @@ function Field({ label, children }) {
   )
 }
 
+/** Every room with its free beds, so a full room can be shown rather than hidden. */
+function roomsFrom(beds) {
+  const byRoom = new Map()
+  for (const bed of beds) {
+    if (bed.status === 'MAINTENANCE') continue
+    if (!byRoom.has(bed.roomId)) {
+      byRoom.set(bed.roomId, { roomId: bed.roomId, roomNumber: bed.roomNumber, free: [] })
+    }
+    if (!bed.residentId && bed.status === 'AVAILABLE') byRoom.get(bed.roomId).free.push(bed)
+  }
+  return [...byRoom.values()].sort((a, b) =>
+    a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true }),
+  )
+}
+
 export default function ResidentDetailPage() {
   const { residentId } = useParams()
   const [searchParams] = useSearchParams()
@@ -45,8 +60,8 @@ export default function ResidentDetailPage() {
   const [terms, setTerms] = useState({ billingMethod: 'JOINING_DATE', cycleDay: 1, monthlyRent: '', dailyRate: '' })
   const [saving, setSaving] = useState(false)
   const [moveOpen, setMoveOpen] = useState(false)
-  const [freeBeds, setFreeBeds] = useState([])
-  const [pickedBed, setPickedBed] = useState('')
+  const [freeRooms, setFreeRooms] = useState([])
+  const [pickedRoom, setPickedRoom] = useState('')
   const [moving, setMoving] = useState(false)
   const [moveError, setMoveError] = useState('')
   const [movedTo, setMovedTo] = useState('')
@@ -84,10 +99,10 @@ export default function ResidentDetailPage() {
 
   async function openMove() {
     setMoveError('')
-    setPickedBed('')
+    setPickedRoom('')
     try {
       const rows = await api.get('/beds', { hostelId: selectedHostel.id })
-      setFreeBeds((rows || []).filter((bed) => bed.status === 'AVAILABLE' && !bed.residentId))
+      setFreeRooms(roomsFrom(rows || []))
       setMoveOpen(true)
     } catch (error) {
       setMoveError(error.message || String(error))
@@ -95,18 +110,20 @@ export default function ResidentDetailPage() {
   }
 
   async function confirmMove() {
-    if (!pickedBed) return
+    if (!pickedRoom) return
+    const room = freeRooms.find((row) => row.roomId === pickedRoom)
+    const bed = room?.free[0]
+    if (!bed) return
     setMoving(true)
     setMoveError('')
-    const bed = freeBeds.find((row) => row.id === pickedBed)
     try {
       await api.post(
         `/residents/${residentId}/room-changes`,
-        { bedId: pickedBed },
+        { bedId: bed.id },
         { hostelId: selectedHostel.id },
       )
       setMoveOpen(false)
-      setMovedTo(bed ? `${bed.roomNumber} · ${bed.bedLabel}` : '')
+      setMovedTo(`${room.roomNumber} · ${bed.bedLabel}`)
       await load()
     } catch (error) {
       setMoveError(error.message || String(error))
@@ -370,22 +387,28 @@ export default function ResidentDetailPage() {
             </h2>
             <p className="text-[16px] text-[#6d7a70] mt-1 mb-4">{t('res.pickBed')}</p>
 
-            {freeBeds.length === 0 ? (
+            {freeRooms.every((room) => room.free.length === 0) ? (
               <p className="text-[17px] text-[#6d7a70]">{t('res.noFreeBeds')}</p>
             ) : (
               <div className="grid gap-2 max-h-[46vh] overflow-auto">
-                {freeBeds.map((bed) => (
+                {freeRooms.map((room) => (
                   <button
-                    key={bed.id}
+                    key={room.roomId}
                     type="button"
-                    onClick={() => setPickedBed(bed.id)}
-                    className={`min-h-12 rounded-[10px] border px-4 text-left text-[17px] font-[650] ${
-                      pickedBed === bed.id
-                        ? 'border-accent-strong bg-[#eaf5eb] text-forest'
+                    disabled={room.free.length === 0}
+                    onClick={() => setPickedRoom(room.roomId)}
+                    className={`flex min-h-12 items-center justify-between rounded-[10px] border px-4 text-left text-[17px] font-[650] disabled:cursor-not-allowed disabled:opacity-50 ${
+                      pickedRoom === room.roomId
+                        ? 'border-accent-strong bg-mint-soft text-forest'
                         : 'border-line bg-surface text-ink'
                     }`}
                   >
-                    {bed.roomNumber} · {bed.bedLabel}
+                    <span>{room.roomNumber}</span>
+                    <span className="text-[15px] font-[600] text-text-muted">
+                      {room.free.length === 0
+                        ? t('form.roomFull')
+                        : t('form.roomFree').replace('{count}', room.free.length)}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -408,7 +431,7 @@ export default function ResidentDetailPage() {
                 type="button"
                 className={`${BTN} flex-1`}
                 onClick={confirmMove}
-                disabled={!pickedBed || moving}
+                disabled={!pickedRoom || moving}
               >
                 {t('res.confirmMove')}
               </button>
