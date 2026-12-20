@@ -232,7 +232,7 @@ export default function RoomsPage() {
           </button>
         </section>
       ) : (
-        <div className="p-0 grid gap-2.5 compact:grid-cols-[repeat(auto-fill,_minmax(310px,_1fr))]">
+        <div className="p-0 grid items-start gap-2.5 compact:grid-cols-[repeat(auto-fill,_minmax(310px,_1fr))]">
           {rooms.map((room) => {
             return (
               <RoomCard
