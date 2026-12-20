@@ -9,6 +9,24 @@ import { usePageSize } from '../hooks/usePageSize.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
+/** Groups beds by room, keeps each room's free beds, and sorts A-1, A-2, A-10. */
+function groupRooms(beds) {
+  const byRoom = new Map()
+  for (const bed of beds) {
+    if (bed.status === 'MAINTENANCE') continue
+    if (!byRoom.has(bed.roomId)) {
+      byRoom.set(bed.roomId, { roomId: bed.roomId, roomNumber: bed.roomNumber, beds: [] })
+    }
+    byRoom.get(bed.roomId).beds.push(bed)
+  }
+  return [...byRoom.values()]
+    .map((room) => ({
+      ...room,
+      free: room.beds.filter((bed) => !bed.residentId && bed.status === 'AVAILABLE'),
+    }))
+    .sort((a, b) => a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true }))
+}
+
 export default function ResidentsPage() {
   const { t } = useLanguage()
   const [page, setPage] = useState(0)
@@ -38,11 +56,13 @@ export default function ResidentsPage() {
   const [bedResident, setBedResident] = useState(null)
   const [allocationDate, setAllocationDate] = useState(today())
   const [bedId, setBedId] = useState('')
+  const [assignRoomId, setAssignRoomId] = useState('')
   const [form, setForm] = useState({
     fullName: '',
     phoneNumber: '',
     email: '',
     joinedOn: today(),
+    roomId: '',
     bedId: '',
     billingMethod: 'JOINING_DATE',
     cycleDay: '1',
@@ -111,6 +131,7 @@ export default function ResidentsPage() {
         phoneNumber: '',
         email: '',
         joinedOn: today(),
+        roomId: '',
         bedId: '',
         billingMethod: 'JOINING_DATE',
         cycleDay: '1',
@@ -212,6 +233,7 @@ export default function ResidentsPage() {
         { hostelId: selectedHostel.id },
       )
       setBedResident(null)
+      setAssignRoomId('')
       setBedId('')
       await load()
     } catch (err) {
@@ -229,6 +251,13 @@ export default function ResidentsPage() {
   const availableBeds = beds.filter(
     (bed) => !bed.residentId && bed.status === 'AVAILABLE',
   )
+  const rooms = groupRooms(beds)
+
+  function pickRoom(event, apply) {
+    const roomId = event.target.value
+    const room = rooms.find((row) => row.roomId === roomId)
+    apply(roomId, room?.free[0]?.id || '')
+  }
 
   return (
     <div className="page-content feature-page w-[min(1320px,_100%)] my-0 mx-auto pt-9.5 px-[clamp(20px,_4vw,_54px)] pb-12 flex-1 max-tablet:pl-[25px] max-tablet:pr-[25px] max-mobile:pt-[23px] max-mobile:px-[15px] max-mobile:pb-8.5 wide:pl-14 wide:pr-14">
@@ -333,22 +362,40 @@ export default function ResidentsPage() {
                 </label>
               )}
               <label>
-                Assign bed{' '}
+                {t('form.room')}{' '}
                 <span className="text-text-ghost font-normal ml-[3px]">
-                  Can assign later
+                  {t('form.assignLater')}
                 </span>
                 <select
-                  value={form.bedId}
-                  onChange={(e) => setForm({ ...form, bedId: e.target.value })}
+                  value={form.roomId}
+                  onChange={(e) => pickRoom(e, (roomId, firstBed) => setForm({ ...form, roomId, bedId: firstBed }))}
                 >
-                  <option value="">No bed yet</option>
-                  {availableBeds.map((bed) => (
-                    <option key={bed.id} value={bed.id}>
-                      Room {bed.roomNumber} · {bed.bedLabel}
+                  <option value="">{t('form.noBedYet')}</option>
+                  {rooms.map((room) => (
+                    <option key={room.roomId} value={room.roomId} disabled={room.free.length === 0}>
+                      {room.roomNumber} ·{' '}
+                      {room.free.length === 0
+                        ? t('form.roomFull')
+                        : t('form.roomFree').replace('{count}', room.free.length)}
                     </option>
                   ))}
                 </select>
               </label>
+              {form.roomId && (
+                <label>
+                  {t('form.bed')}
+                  <select
+                    value={form.bedId}
+                    onChange={(e) => setForm({ ...form, bedId: e.target.value })}
+                  >
+                    {(rooms.find((room) => room.roomId === form.roomId)?.free || []).map((bed, index) => (
+                      <option key={bed.id} value={bed.id}>
+                        {bed.bedLabel}{index === 0 ? ` · ${t('form.firstFree')}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
             <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[13px] max-mobile:grid-cols-[1fr] [.mobile-first-page_&]:grid-cols-[1fr] [.mobile-first-page_&]:gap-3 compact:[.mobile-first-page_&]:grid-cols-[repeat(2,_minmax(0,_1fr))]">
               <label>
@@ -496,6 +543,8 @@ export default function ResidentsPage() {
                               className="border-0 bg-transparent text-green-mid text-[16px] py-1 px-0.5 whitespace-nowrap hover:[text-decoration:underline] font-[650]"
                               onClick={() => {
                                 setBedResident(resident)
+                                setAssignRoomId('')
+                                setBedId('')
                                 setAllocationDate(today())
                               }}
                             >
@@ -742,16 +791,35 @@ export default function ResidentsPage() {
               onSubmit={assignBed}
             >
               <label>
-                Available bed
-                <select required value={bedId} onChange={(e) => setBedId(e.target.value)}>
-                  <option value="">Choose a bed</option>
-                  {availableBeds.map((bed) => (
-                    <option key={bed.id} value={bed.id}>
-                      Room {bed.roomNumber} · {bed.bedLabel}
+                {t('form.availableRoom')}
+                <select
+                  required
+                  value={assignRoomId}
+                  onChange={(e) => pickRoom(e, (roomId, firstBed) => { setAssignRoomId(roomId); setBedId(firstBed) })}
+                >
+                  <option value="">{t('form.chooseRoom')}</option>
+                  {rooms.map((room) => (
+                    <option key={room.roomId} value={room.roomId} disabled={room.free.length === 0}>
+                      {room.roomNumber} ·{' '}
+                      {room.free.length === 0
+                        ? t('form.roomFull')
+                        : t('form.roomFree').replace('{count}', room.free.length)}
                     </option>
                   ))}
                 </select>
               </label>
+              {assignRoomId && (
+                <label>
+                  {t('form.bed')}
+                  <select required value={bedId} onChange={(e) => setBedId(e.target.value)}>
+                    {(rooms.find((room) => room.roomId === assignRoomId)?.free || []).map((bed, index) => (
+                      <option key={bed.id} value={bed.id}>
+                        {bed.bedLabel}{index === 0 ? ` · ${t('form.firstFree')}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label>
                 Allocation start date
                 <input
