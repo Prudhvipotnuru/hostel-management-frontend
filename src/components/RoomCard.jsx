@@ -11,6 +11,10 @@ export default function RoomCard({
   editBedCount,
   bedCountDraft,
   setBedCountDraft,
+  roomRentDraft,
+  setRoomRentDraft,
+  roomRateDraft,
+  setRoomRateDraft,
   saveBedCount,
   updatingBeds,
 }) {
@@ -82,11 +86,36 @@ export default function RoomCard({
             Occupied and maintenance beds can’t be removed. Available beds can be
             deactivated and restored later.
           </p>
+          <label>
+            {t('form.monthlyRent')}{' '}
+            <span className="text-[#8a948b] font-normal">{t('form.optional')}</span>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={roomRentDraft}
+              onChange={(event) => setRoomRentDraft(event.target.value)}
+              placeholder={t('form.roomRentHint')}
+            />
+          </label>
+          <label>
+            {t('form.dailyRate')}{' '}
+            <span className="text-[#8a948b] font-normal">{t('form.optional')}</span>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={roomRateDraft}
+              onChange={(event) => setRoomRateDraft(event.target.value)}
+              placeholder={t('form.roomRentHint')}
+            />
+          </label>
+          <p>{t('form.roomRentHelp')}</p>
           <button
             className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
             disabled={updatingBeds}
           >
-            {updatingBeds ? 'Saving…' : 'Save bed count'}
+            {updatingBeds ? t('common.saving') : t('rooms.saveSettings')}
           </button>
         </form>
       )}

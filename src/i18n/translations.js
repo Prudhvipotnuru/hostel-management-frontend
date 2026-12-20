@@ -35,6 +35,7 @@ export const translations = {
     'nav.shortDeposits': 'Deposits',
 
     'common.optional': 'Optional',
+    'common.saving': 'Saving…',
     'common.cancel': 'Cancel',
     'common.close': 'Close',
     'common.retry': 'Retry',
@@ -153,6 +154,9 @@ export const translations = {
     'rooms.room': 'Room',
     'rooms.floor': 'Floor',
     'rooms.adjustBeds': 'Adjust beds',
+    'rooms.saveSettings': 'Save changes',
+    'rooms.settingsSaved': 'Room {room} updated.',
+
     'rooms.saveBedCount': 'Save bed count',
     'rooms.readyForResident': 'Ready for a resident',
     'rooms.maintenance': 'Under maintenance',
@@ -377,6 +381,7 @@ export const translations = {
 
     'common.optional': 'ఐచ్ఛికం',
     'common.cancel': 'రద్దు చేయండి',
+    'common.saving': 'సేవ్ అవుతోంది…',
     'common.close': 'మూసివేయండి',
     'common.retry': 'మళ్లీ ప్రయత్నించండి',
     'common.save': 'సేవ్ చేయండి',
@@ -494,6 +499,9 @@ export const translations = {
     'rooms.room': 'రూమ్',
     'rooms.floor': 'అంతస్తు',
     'rooms.adjustBeds': 'బెడ్స్ సర్దుబాటు',
+    'rooms.saveSettings': 'మార్పులు సేవ్ చేయండి',
+    'rooms.settingsSaved': 'రూమ్ {room} అప్డేట్ అయింది.',
+
     'rooms.saveBedCount': 'బెడ్స్ సంఖ్య సేవ్ చేయండి',
     'rooms.readyForResident': 'రెసిడెంట్కి సిద్ధంగా',
     'rooms.maintenance': 'మరమ్మతుల్లో',

@@ -19,6 +19,8 @@ export default function RoomsPage() {
   const [form, setForm] = useState({ roomNumber: '', floorLabel: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
   const [editingRoomId, setEditingRoomId] = useState('')
   const [bedCountDraft, setBedCountDraft] = useState('')
+  const [roomRentDraft, setRoomRentDraft] = useState('')
+  const [roomRateDraft, setRoomRateDraft] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [updatingBeds, setUpdatingBeds] = useState(false)
@@ -86,6 +88,8 @@ export default function RoomsPage() {
   function editBedCount(room) {
     setEditingRoomId(room.id)
     setBedCountDraft(String(room.bedCount))
+    setRoomRentDraft(room.monthlyRent == null ? '' : String(room.monthlyRent))
+    setRoomRateDraft(room.dailyRate == null ? '' : String(room.dailyRate))
     setError('')
   }
 
@@ -100,8 +104,16 @@ export default function RoomsPage() {
         { bedCount: Number(bedCountDraft) },
         { hostelId: selectedHostel.id },
       )
+      await api.patch(
+        `/rooms/${room.id}/rates`,
+        {
+          monthlyRent: roomRentDraft === '' ? null : Number(roomRentDraft),
+          dailyRate: roomRateDraft === '' ? null : Number(roomRateDraft),
+        },
+        { hostelId: selectedHostel.id },
+      )
       setEditingRoomId('')
-      setSuccess(`Room ${room.roomNumber} now has ${bedCountDraft} beds.`)
+      setSuccess(t('rooms.settingsSaved').replace('{room}', room.roomNumber))
       await load()
     } catch (err) {
       setError(err.message)
@@ -279,6 +291,10 @@ export default function RoomsPage() {
                 editBedCount={editBedCount}
                 bedCountDraft={bedCountDraft}
                 setBedCountDraft={setBedCountDraft}
+                roomRentDraft={roomRentDraft}
+                setRoomRentDraft={setRoomRentDraft}
+                roomRateDraft={roomRateDraft}
+                setRoomRateDraft={setRoomRateDraft}
                 saveBedCount={saveBedCount}
                 updatingBeds={updatingBeds}
               />
