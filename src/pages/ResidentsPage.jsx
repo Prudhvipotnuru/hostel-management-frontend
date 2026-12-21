@@ -325,7 +325,7 @@ export default function ResidentsPage() {
             <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[13px] max-mobile:grid-cols-[1fr] [.mobile-first-page_&]:grid-cols-[1fr] [.mobile-first-page_&]:gap-3 compact:[.mobile-first-page_&]:grid-cols-[repeat(2,_minmax(0,_1fr))]">
               <label>
                 Email{' '}
-                <span className="text-text-ghost font-normal ml-[3px]">Optional</span>
+                <span className="text-text-ghost font-normal ml-[3px]">{t('form.optional')}</span>
                 <input
                   type="email"
                   value={form.email}
@@ -623,7 +623,7 @@ export default function ResidentsPage() {
               />
             </label>
             <div className="my-4 mx-0 py-3 px-[13px] bg-[#f5f8f3] border border-[#e7eee4] rounded-[11px] [&_span]:block [&_strong]:block [&_small]:block [&_span]:text-[14px] [&_span]:text-[#7f8b80] [&_strong]:text-[19px] [&_strong]:text-[#3a493c] [&_strong]:my-[5px] [&_strong]:mx-0 [&_small]:text-[14px] [&_small]:text-[#8b958b] [&_small]:leading-[1.5]">
-              <span>Outstanding rent records</span>
+              <span>{t('residents.outstandingRecords')}</span>
               <strong>
                 ₹
                 {rentRecords
@@ -679,9 +679,9 @@ export default function ResidentsPage() {
                       setRentForm({ ...rentForm, billingMethod: e.target.value })
                     }
                   >
-                    <option value="JOINING_DATE">Joining date</option>
-                    <option value="FIRST_OF_MONTH">First of each month</option>
-                    <option value="CUSTOM_DAY">Custom cycle date</option>
+                    <option value="JOINING_DATE">{t('billing.JOINING_DATE')}</option>
+                    <option value="FIRST_OF_MONTH">{t('billing.FIRST_OF_MONTH')}</option>
+                    <option value="CUSTOM_DAY">{t('billing.CUSTOM_DAY')}</option>
                   </select>
                 </label>
                 {rentForm.billingMethod === 'CUSTOM_DAY' && (

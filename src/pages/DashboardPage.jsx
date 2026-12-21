@@ -116,7 +116,7 @@ export default function DashboardPage() {
           role="alert"
         >
           {error}
-          <button onClick={() => location.reload()}>Retry</button>
+          <button onClick={() => location.reload()}>{t('common.retry')}</button>
         </div>
       )}
       <div className="grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-3.5 mb-4.5 max-tablet:grid-cols-[repeat(2,_minmax(0,_1fr))] max-mobile:gap-[9px]">

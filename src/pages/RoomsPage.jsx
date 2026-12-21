@@ -164,7 +164,7 @@ export default function RoomsPage() {
           role="status"
         >
           {success}
-          <button onClick={() => setSuccess('')}>Dismiss</button>
+          <button onClick={() => setSuccess('')}>{t('common.dismiss')}</button>
         </div>
       )}
       {showForm && (
@@ -188,7 +188,7 @@ export default function RoomsPage() {
               </label>
               <label>
                 Floor{' '}
-                <span className="text-text-ghost font-normal ml-[3px]">Optional</span>
+                <span className="text-text-ghost font-normal ml-[3px]">{t('form.optional')}</span>
                 <input
                   value={form.floorLabel}
                   onChange={(event) =>
