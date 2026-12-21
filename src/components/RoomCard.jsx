@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BedDouble, ChevronRight, Plus } from 'lucide-react'
+import { BedDouble, ChevronRight, CrossIcon, Plus, Settings } from 'lucide-react'
 import { Link } from 'react-router'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 
@@ -62,7 +62,7 @@ export default function RoomCard({
             editingRoomId === room.id ? setEditingRoomId('') : editBedCount(room)
           }
         >
-          <Plus size={15} strokeWidth={1.7} aria-hidden="true" />
+          <Settings size={15} strokeWidth={1.7} aria-hidden="true" />
           {editingRoomId === room.id ? t('common.cancel') : t('rooms.adjustBeds')}
         </button>
       </div>
