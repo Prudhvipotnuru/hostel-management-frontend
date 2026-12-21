@@ -77,7 +77,7 @@ export default function ResidentPicker({
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                aria-label="Clear resident search"
+                aria-label={t('res.clearSearch')}
               >
                 ×
               </button>
@@ -86,7 +86,7 @@ export default function ResidentPicker({
           <div
             className="max-h-67.5 [overflow-y:auto] border border-[#e4e9e3] rounded-[8px] bg-surface"
             role="listbox"
-            aria-label="Residents"
+            aria-label={t('nav.residents')}
           >
             {filtered.length === 0 ? (
               <p className="m-0 p-[15px] text-text-quiet text-[17px] text-center">

@@ -181,7 +181,7 @@ export default function RentPage() {
           role="status"
         >
           {success}
-          <button onClick={() => setSuccess('')}>Dismiss</button>
+          <button onClick={() => setSuccess('')}>{t('common.dismiss')}</button>
         </div>
       )}
       {showForm && (
@@ -235,7 +235,7 @@ export default function RentPage() {
               </label>
               <label>
                 Reference number{' '}
-                <span className="text-text-ghost font-normal ml-[3px]">Optional</span>
+                <span className="text-text-ghost font-normal ml-[3px]">{t('form.optional')}</span>
                 <input
                   value={form.referenceNumber}
                   onChange={(event) =>
@@ -245,7 +245,7 @@ export default function RentPage() {
               </label>
             </div>
             <label>
-              Note <span className="text-text-ghost font-normal ml-[3px]">Optional</span>
+              Note <span className="text-text-ghost font-normal ml-[3px]">{t('form.optional')}</span>
               <input
                 value={form.note}
                 onChange={(event) => setForm({ ...form, note: event.target.value })}

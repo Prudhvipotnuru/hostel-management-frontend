@@ -143,7 +143,7 @@ export default function DepositsPage() {
           />
           {residentId && (
             <div className="min-w-0 py-[13px] px-[15px] bg-[#eef4ec] border border-[#e2ebdf] rounded-[11px] [&_span]:block [&_strong]:block [&_span]:text-[16px] [&_span]:text-[#738374] [&_strong]:font-serif [&_strong]:text-[26px] [&_strong]:text-[#36543b] [&_strong]:mt-1 max-mobile:min-w-0">
-              <span>Current deposit balance</span>
+              <span>{t('deposits.currentBalance')}</span>
               <strong>{money(deposit?.balance)}</strong>
             </div>
           )}
@@ -169,9 +169,9 @@ export default function DepositsPage() {
                     setForm({ ...form, transactionType: event.target.value })
                   }
                 >
-                  <option value="COLLECTION">Collection</option>
-                  <option value="DEDUCTION">Deduction</option>
-                  <option value="REFUND">Refund</option>
+                  <option value="COLLECTION">{t('deposit.COLLECTION')}</option>
+                  <option value="DEDUCTION">{t('deposit.DEDUCTION')}</option>
+                  <option value="REFUND">{t('deposit.REFUND')}</option>
                 </select>
               </label>
               <label>
