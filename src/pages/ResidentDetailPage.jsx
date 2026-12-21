@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { api } from '../services/apiClient.js'
+import Dialog from '../components/Dialog.jsx'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { formatDate, formatMoney as money } from '../utils/formatters.js'
@@ -374,71 +375,65 @@ export default function ResidentDetailPage() {
         </>
       )}
 
-      {moveOpen && (
-        <div className="fixed inset-0 bg-scrim grid place-items-center p-4 z-50" role="presentation">
-          <section
-            className="w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-line-faint bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)]"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="move-title"
-          >
-            <h2 id="move-title" className="font-serif text-[26px] font-medium text-deep-green m-0">
-              {t('res.changeRoomTitle')}
-            </h2>
-            <p className="text-[16px] text-[#6d7a70] mt-1 mb-4">{t('res.pickBed')}</p>
-
-            {freeRooms.every((room) => room.free.length === 0) ? (
-              <p className="text-[17px] text-[#6d7a70]">{t('res.noFreeBeds')}</p>
-            ) : (
-              <div className="grid gap-2 max-h-[46vh] overflow-auto">
-                {freeRooms.map((room) => (
-                  <button
-                    key={room.roomId}
-                    type="button"
-                    disabled={room.free.length === 0}
-                    onClick={() => setPickedRoom(room.roomId)}
-                    className={`flex min-h-12 items-center justify-between rounded-[10px] border px-4 text-left text-[17px] font-[650] disabled:cursor-not-allowed disabled:opacity-50 ${
-                      pickedRoom === room.roomId
-                        ? 'border-accent-strong bg-mint-soft text-forest'
-                        : 'border-line bg-surface text-ink'
-                    }`}
-                  >
-                    <span>{room.roomNumber}</span>
-                    <span className="text-[15px] font-[600] text-text-muted">
-                      {room.free.length === 0
-                        ? t('form.roomFull')
-                        : t('form.roomFree').replace('{count}', room.free.length)}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {moveError && (
-              <p className="text-[16px] font-[650] text-[#a1442f] mt-3 mb-0">{moveError}</p>
-            )}
-
-            <div className="mt-5 flex gap-2">
+      <Dialog
+        open={moveOpen}
+        onClose={() => setMoveOpen(false)}
+        labelledBy="move-title"
+        title={t('res.changeRoomTitle')}
+        subtitle={t('res.pickBed')}
+        footer={
+          <>
+            <button
+              type="button"
+              className={`${BTN_GHOST} flex-1`}
+              onClick={() => setMoveOpen(false)}
+              disabled={moving}
+            >
+              {t('common.cancel')}
+            </button>
+            <button
+              type="button"
+              className={`${BTN} flex-1`}
+              onClick={confirmMove}
+              disabled={!pickedRoom || moving}
+            >
+              {t('res.confirmMove')}
+            </button>
+          </>
+        }
+      >
+        {freeRooms.every((room) => room.free.length === 0) ? (
+          <p className="text-[17px] text-[#6d7a70]">{t('res.noFreeBeds')}</p>
+        ) : (
+          <div className="grid gap-2 max-h-[46vh] overflow-auto">
+            {freeRooms.map((room) => (
               <button
+                key={room.roomId}
                 type="button"
-                className={`${BTN_GHOST} flex-1`}
-                onClick={() => setMoveOpen(false)}
-                disabled={moving}
+                disabled={room.free.length === 0}
+                onClick={() => setPickedRoom(room.roomId)}
+                className={`flex min-h-12 items-center justify-between rounded-[10px] border px-4 text-left text-[17px] font-[650] disabled:cursor-not-allowed disabled:opacity-50 ${
+                  pickedRoom === room.roomId
+                    ? 'border-accent-strong bg-mint-soft text-forest'
+                    : 'border-line bg-surface text-ink'
+                }`}
               >
-                {t('common.cancel')}
+                <span>{room.roomNumber}</span>
+                <span className="text-[15px] font-[600] text-text-muted">
+                  {room.free.length === 0
+                    ? t('form.roomFull')
+                    : t('form.roomFree').replace('{count}', room.free.length)}
+                </span>
               </button>
-              <button
-                type="button"
-                className={`${BTN} flex-1`}
-                onClick={confirmMove}
-                disabled={!pickedRoom || moving}
-              >
-                {t('res.confirmMove')}
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+
+        {moveError && (
+          <p className="text-[16px] font-[650] text-[#a1442f] mt-3 mb-0">{moveError}</p>
+        )}
+      </Dialog>
+
     </div>
   )
 }
