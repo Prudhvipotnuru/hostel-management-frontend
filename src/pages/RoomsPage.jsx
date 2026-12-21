@@ -16,9 +16,11 @@ export default function RoomsPage() {
   const [rooms, setRooms] = useState([])
   const [beds, setBeds] = useState([])
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ roomNumber: '', floorLabel: '', bedCount: 1 })
+  const [form, setForm] = useState({ roomNumber: '', floorLabel: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
   const [editingRoomId, setEditingRoomId] = useState('')
   const [bedCountDraft, setBedCountDraft] = useState('')
+  const [roomRentDraft, setRoomRentDraft] = useState('')
+  const [roomRateDraft, setRoomRateDraft] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [updatingBeds, setUpdatingBeds] = useState(false)
@@ -63,10 +65,16 @@ export default function RoomsPage() {
     try {
       await api.post(
         '/rooms',
-        { ...form, bedCount: Number(form.bedCount) },
+        {
+          roomNumber: form.roomNumber,
+          floorLabel: form.floorLabel,
+          bedCount: Number(form.bedCount),
+          monthlyRent: form.monthlyRent === '' ? null : Number(form.monthlyRent),
+          dailyRate: form.dailyRate === '' ? null : Number(form.dailyRate),
+        },
         { hostelId: selectedHostel.id },
       )
-      setForm({ roomNumber: '', floorLabel: '', bedCount: 1 })
+      setForm({ roomNumber: '', floorLabel: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
       setShowForm(false)
       setSuccess(t('empty.roomCreated'))
       await load()
@@ -80,6 +88,8 @@ export default function RoomsPage() {
   function editBedCount(room) {
     setEditingRoomId(room.id)
     setBedCountDraft(String(room.bedCount))
+    setRoomRentDraft(room.monthlyRent == null ? '' : String(room.monthlyRent))
+    setRoomRateDraft(room.dailyRate == null ? '' : String(room.dailyRate))
     setError('')
   }
 
@@ -94,8 +104,16 @@ export default function RoomsPage() {
         { bedCount: Number(bedCountDraft) },
         { hostelId: selectedHostel.id },
       )
+      await api.patch(
+        `/rooms/${room.id}/rates`,
+        {
+          monthlyRent: roomRentDraft === '' ? null : Number(roomRentDraft),
+          dailyRate: roomRateDraft === '' ? null : Number(roomRateDraft),
+        },
+        { hostelId: selectedHostel.id },
+      )
       setEditingRoomId('')
-      setSuccess(`Room ${room.roomNumber} now has ${bedCountDraft} beds.`)
+      setSuccess(t('rooms.settingsSaved').replace('{room}', room.roomNumber))
       await load()
     } catch (err) {
       setError(err.message)
@@ -194,6 +212,35 @@ export default function RoomsPage() {
             <p className="text-[16px] text-text-dim leading-[1.6] mt-[-7px] mx-0 mb-0">
               Each bed is tracked separately and can be assigned to a resident.
             </p>
+            <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[13px] max-mobile:grid-cols-[1fr] [.mobile-first-page_&]:grid-cols-[1fr] [.mobile-first-page_&]:gap-3 compact:[.mobile-first-page_&]:grid-cols-[repeat(2,_minmax(0,_1fr))]">
+              <label>
+                {t('form.monthlyRent')}{' '}
+                <span className="text-text-ghost font-normal ml-[3px]">{t('form.optional')}</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.monthlyRent}
+                  onChange={(event) => setForm({ ...form, monthlyRent: event.target.value })}
+                  placeholder={t('form.roomRentHint')}
+                />
+              </label>
+              <label>
+                {t('form.dailyRate')}{' '}
+                <span className="text-text-ghost font-normal ml-[3px]">{t('form.optional')}</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.dailyRate}
+                  onChange={(event) => setForm({ ...form, dailyRate: event.target.value })}
+                  placeholder={t('form.roomRentHint')}
+                />
+              </label>
+            </div>
+            <p className="text-[16px] text-text-dim leading-[1.6] mt-[-7px] mx-0 mb-0">
+              {t('form.roomRentHelp')}
+            </p>
             <div className="form-actions flex justify-end pt-[3px]">
               <button
                 className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
@@ -244,6 +291,10 @@ export default function RoomsPage() {
                 editBedCount={editBedCount}
                 bedCountDraft={bedCountDraft}
                 setBedCountDraft={setBedCountDraft}
+                roomRentDraft={roomRentDraft}
+                setRoomRentDraft={setRoomRentDraft}
+                roomRateDraft={roomRateDraft}
+                setRoomRateDraft={setRoomRateDraft}
                 saveBedCount={saveBedCount}
                 updatingBeds={updatingBeds}
               />
