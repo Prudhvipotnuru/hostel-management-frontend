@@ -153,7 +153,7 @@ export const translations = {
     'rooms.availableCount': '{count} available',
     'rooms.room': 'Room',
     'rooms.floor': 'Floor',
-    'rooms.adjustBeds': 'Room Settings',
+    'rooms.roomSettings': 'Room settings',
     'rooms.saveSettings': 'Save changes',
     'rooms.settingsSaved': 'Room {room} updated.',
 
@@ -498,7 +498,7 @@ export const translations = {
     'rooms.availableCount': '{count} అందుబాటులో',
     'rooms.room': 'రూమ్',
     'rooms.floor': 'అంతస్తు',
-    'rooms.adjustBeds': 'రూమ్ సెట్టింగ్స్',
+    'rooms.roomSettings': 'రూమ్ సెట్టింగ్స్',
     'rooms.saveSettings': 'మార్పులు సేవ్ చేయండి',
     'rooms.settingsSaved': 'రూమ్ {room} అప్డేట్ అయింది.',
 
