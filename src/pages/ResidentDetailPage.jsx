@@ -64,6 +64,31 @@ export default function ResidentDetailPage() {
   const [pickedRoom, setPickedRoom] = useState('')
   const [moving, setMoving] = useState(false)
   const [moveError, setMoveError] = useState('')
+  const [openingOpen, setOpeningOpen] = useState(false)
+  const [openingAmount, setOpeningAmount] = useState('')
+  const [openingAsOf, setOpeningAsOf] = useState('')
+  const [openingError, setOpeningError] = useState('')
+  const [openingSaving, setOpeningSaving] = useState(false)
+
+  const saveOpeningBalance = async () => {
+    setOpeningSaving(true)
+    setOpeningError('')
+    try {
+      await api.post(
+        `/residents/${residentId}/opening-balance`,
+        { amount: Number(openingAmount), asOf: openingAsOf || null },
+        { hostelId: selectedHostel.id },
+      )
+      setOpeningOpen(false)
+      setOpeningAmount('')
+      setOpeningAsOf('')
+      await load()
+    } catch (failure) {
+      setOpeningError(failure.message)
+    } finally {
+      setOpeningSaving(false)
+    }
+  }
   const [movedTo, setMovedTo] = useState('')
 
   const load = useCallback(async () => {
@@ -282,6 +307,45 @@ export default function ResidentDetailPage() {
                   <button type="button" className={`${BTN_GHOST} w-full`} onClick={openMove}>
                     {t('res.changeRoom')}
                   </button>
+                )}
+                {!openingOpen && (
+                  <button type="button" className={`${BTN_GHOST} w-full`} onClick={() => setOpeningOpen(true)}>
+                    {t('res.openingBalance')}
+                  </button>
+                )}
+                {openingOpen && (
+                  <div className="grid gap-2 rounded-[10px] border border-line-faint p-3">
+                    <p className="m-0 text-[16px] text-text-muted">{t('res.openingBalanceHint')}</p>
+                    <label className="grid gap-1.5 text-[16px] text-label">
+                      {t('res.openingAmount')}
+                      <input
+                        type="number"
+                        min="1"
+                        step="0.01"
+                        value={openingAmount}
+                        onChange={(e) => setOpeningAmount(e.target.value)}
+                        className="min-h-11 rounded-[9px] border border-line px-2.5 text-[18px]"
+                      />
+                    </label>
+                    <label className="grid gap-1.5 text-[16px] text-label">
+                      {t('res.openingAsOf')}
+                      <input
+                        type="date"
+                        value={openingAsOf}
+                        onChange={(e) => setOpeningAsOf(e.target.value)}
+                        className="min-h-11 rounded-[9px] border border-line px-2.5 text-[18px]"
+                      />
+                    </label>
+                    {openingError && <p className="m-0 text-[16px] font-[650] text-[#a1442f]">{openingError}</p>}
+                    <div className="flex gap-2">
+                      <button type="button" className={`${BTN_GHOST} flex-1`} onClick={() => setOpeningOpen(false)} disabled={openingSaving}>
+                        {t('common.cancel')}
+                      </button>
+                      <button type="button" className={`${BTN} flex-1`} onClick={saveOpeningBalance} disabled={openingSaving || !openingAmount}>
+                        {t('common.save')}
+                      </button>
+                    </div>
+                  </div>
                 )}
                 {movedTo && (
                   <p className="text-[16px] font-[650] text-[#3a7148] m-0">
