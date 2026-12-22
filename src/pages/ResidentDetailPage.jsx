@@ -51,6 +51,8 @@ export default function ResidentDetailPage() {
   const [detail, setDetail] = useState(null)
   const [payments, setPayments] = useState([])
   const [statement, setStatement] = useState([])
+  const [allStatement, setAllStatement] = useState(false)
+  const [allPayments, setAllPayments] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -70,15 +72,13 @@ export default function ResidentDetailPage() {
   const load = useCallback(async () => {
     const [resident, paymentPage, recordPage] = await Promise.all([
       api.get(`/residents/${residentId}`, { hostelId: selectedHostel.id }),
-      api.get(`/payments?residentId=${residentId}&size=10`, { hostelId: selectedHostel.id }),
+      api.get(`/payments?residentId=${residentId}&size=200`, { hostelId: selectedHostel.id }),
       api.get('/rent-records', { hostelId: selectedHostel.id }),
     ])
     setDetail(resident)
     setPayments(paymentPage.content || [])
     setStatement(
-      (recordPage || [])
-        .filter((record) => record.residentId === residentId)
-        .slice(0, 12),
+      (recordPage || []).filter((record) => record.residentId === residentId),
     )
     setProfile({
       fullName: resident.fullName || '',
@@ -354,7 +354,7 @@ export default function ResidentDetailPage() {
 
             {/* History */}
             <section className={CARD}>
-              <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">{t('res.history')}</h2>
+              <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">{t('res.deposits')}</h2>
               <div className="grid gap-3 compact:grid-cols-2">
                 <Field label={t('res.deposit')}>{money(detail.depositBalance)}</Field>
               </div>
@@ -362,12 +362,19 @@ export default function ResidentDetailPage() {
 
             {/* Statement: what was charged, what was paid, period by period */}
             <section className={CARD}>
-              <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">{t('res.statement')}</h2>
+              <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">
+                {t('res.statement')}
+                {statement.length > 0 && (
+                  <span className="ml-2 text-[16px] font-[600] text-text-muted">
+                    {t('res.nRecords').replace('{count}', statement.length)}
+                  </span>
+                )}
+              </h2>
               {statement.length === 0 ? (
                 <p className="m-0 text-[17px] text-[#6d7a70]">{t('res.statementEmpty')}</p>
               ) : (
                 <div className="grid gap-2">
-                  {statement.map((record) => (
+                  {(allStatement ? statement : statement.slice(0, 12)).map((record) => (
                     <div
                       key={record.id}
                       className="grid gap-1 rounded-[10px] border border-line-faint p-3 text-[16px]"
@@ -387,6 +394,11 @@ export default function ResidentDetailPage() {
                       </div>
                     </div>
                   ))}
+                  {statement.length > 12 && (
+                    <button type="button" className={BTN_GHOST} onClick={() => setAllStatement((v) => !v)}>
+                      {allStatement ? t('common.showLess') : t('common.showAll').replace('{count}', statement.length)}
+                    </button>
+                  )}
                 </div>
               )}
             </section>
@@ -400,7 +412,7 @@ export default function ResidentDetailPage() {
                   <p className="m-0 text-[16px] text-text-subtle">{t('res.noPayments')}</p>
                 ) : (
                   <ul className="m-0 grid list-none gap-2 p-0">
-                    {payments.map((payment) => (
+                    {(allPayments ? payments : payments.slice(0, 10)).map((payment) => (
                       <li key={payment.id}
                         className="flex items-center justify-between gap-3 rounded-[10px] border border-line-soft px-3 py-2">
                         <span className="text-[16px] text-[#4a5a4d]">
@@ -409,6 +421,11 @@ export default function ResidentDetailPage() {
                         <strong className="text-[17px] text-[#22362a]">{money(payment.amount)}</strong>
                       </li>
                     ))}
+                  {payments.length > 10 && (
+                    <button type="button" className={BTN_GHOST} onClick={() => setAllPayments((v) => !v)}>
+                      {allPayments ? t('common.showLess') : t('common.showAll').replace('{count}', payments.length)}
+                    </button>
+                  )}
                   </ul>
                 )}
               </div>
