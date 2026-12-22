@@ -55,6 +55,17 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
             />
           </label>
           <label>
+            {t('form.openingBalance')}
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0"
+              value={form.openingBalance || ''}
+              onChange={(e) => setForm({ ...form, openingBalance: e.target.value })}
+            />
+          </label>
+          <label>
             {t('form.billingStart')}
             <input
               type="date"
