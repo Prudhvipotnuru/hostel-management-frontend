@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { api } from '../services/apiClient.js'
@@ -51,8 +51,7 @@ export default function ResidentDetailPage() {
   const [detail, setDetail] = useState(null)
   const [payments, setPayments] = useState([])
   const [statement, setStatement] = useState([])
-  const [allStatement, setAllStatement] = useState(false)
-  const [allPayments, setAllPayments] = useState(false)
+  const [allLedger, setAllLedger] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -68,6 +67,43 @@ export default function ResidentDetailPage() {
   const [moving, setMoving] = useState(false)
   const [moveError, setMoveError] = useState('')
   const [movedTo, setMovedTo] = useState('')
+
+  // One chronological list of debits and credits with a running balance, the
+  // way a bank statement reads. Charges and receipts are the same ledger seen
+  // from two sides; splitting them into separate cards is what made "where did
+  // my payment go?" a question.
+  const ledger = useMemo(() => {
+    const rows = [
+      ...statement.map((record) => ({
+        key: `charge-${record.id}`,
+        kind: 'charge',
+        date: record.dueDate || record.periodStart,
+        label:
+          record.recordType === 'OPENING_BALANCE'
+            ? t('res.openingBalanceRow')
+            : `${formatDate(record.periodStart)} – ${formatDate(record.periodEnd)}`,
+        amount: Number(record.amount),
+      })),
+      ...payments.map((payment) => ({
+        key: `payment-${payment.id}`,
+        kind: 'payment',
+        date: payment.paymentDate,
+        label: `${t('res.payment')} · ${t(`method.${payment.method}`)}`,
+        amount: Number(payment.amount),
+      })),
+    ]
+    // oldest first while accumulating, so each balance is the state after that row
+    rows.sort((a, b) => {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1
+      return a.kind === 'charge' ? -1 : 1
+    })
+    let running = 0
+    for (const row of rows) {
+      running += row.kind === 'charge' ? row.amount : -row.amount
+      row.balance = running
+    }
+    return rows.reverse()   // newest first for reading
+  }, [statement, payments, t])
 
   const load = useCallback(async () => {
     const [resident, paymentPage, recordPage] = await Promise.all([
@@ -360,76 +396,48 @@ export default function ResidentDetailPage() {
               </div>
             </section>
 
-            {/* Statement: what was charged, what was paid, period by period */}
+            {/* Ledger */}
             <section className={CARD}>
               <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">
-                {t('res.statement')}
-                {statement.length > 0 && (
+                {t('res.ledger')}
+                {ledger.length > 0 && (
                   <span className="ml-2 text-[16px] font-[600] text-text-muted">
-                    {t('res.nRecords').replace('{count}', statement.length)}
+                    {t('res.nRecords').replace('{count}', ledger.length)}
                   </span>
                 )}
               </h2>
-              {statement.length === 0 ? (
+              {ledger.length === 0 ? (
                 <p className="m-0 text-[17px] text-[#6d7a70]">{t('res.statementEmpty')}</p>
               ) : (
                 <div className="grid gap-2">
-                  {(allStatement ? statement : statement.slice(0, 12)).map((record) => (
-                    <div
-                      key={record.id}
-                      className="grid gap-1 rounded-[10px] border border-line-faint p-3 text-[16px]"
-                    >
+                  {(allLedger ? ledger : ledger.slice(0, 12)).map((row) => (
+                    <div key={row.key} className="grid gap-1 rounded-[10px] border border-line-faint p-3 text-[16px]">
                       <div className="flex items-center justify-between gap-2">
-                        <strong className="text-[17px] text-ink-soft">
-                          {record.recordType === 'OPENING_BALANCE'
-                            ? t('res.openingBalanceRow')
-                            : `${formatDate(record.periodStart)} – ${formatDate(record.periodEnd)}`}
-                        </strong>
-                        <span className="text-[15px] font-[650] text-text-muted">{record.status}</span>
+                        <strong className="text-[17px] text-ink-soft">{row.label}</strong>
+                        <span className={`text-[16px] font-[650] ${row.kind === 'charge' ? 'text-[#a1442f]' : 'text-[#3a7148]'}`}>
+                          {row.kind === 'charge' ? `\u2212${money(row.amount)}` : `+${money(row.amount)}`}
+                        </span>
                       </div>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[#818a82]">
-                        <span>{t('res.charged')} <strong className="text-[16px] text-ink-soft">{money(record.amount)}</strong></span>
-                        <span>{t('res.paid')} <strong className="text-[16px] text-ink-soft">{money(record.amountPaid)}</strong></span>
-                        <span>{t('res.outstanding')} <strong className="text-[16px] text-ink-soft">{money(record.outstanding)}</strong></span>
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 text-[#818a82]">
+                        <span>{formatDate(row.date)}</span>
+                        <span>
+                          {t('res.balanceAfter')}{' '}
+                          <strong className="text-[16px] text-ink-soft">
+                            {row.balance < 0 ? `${money(Math.abs(row.balance))} ${t('res.credit')}` : money(row.balance)}
+                          </strong>
+                        </span>
                       </div>
                     </div>
                   ))}
-                  {statement.length > 12 && (
-                    <button type="button" className={BTN_GHOST} onClick={() => setAllStatement((v) => !v)}>
-                      {allStatement ? t('common.showLess') : t('common.showAll').replace('{count}', statement.length)}
+                  {ledger.length > 12 && (
+                    <button type="button" className={BTN_GHOST} onClick={() => setAllLedger((v) => !v)}>
+                      {allLedger ? t('common.showLess') : t('common.showAll').replace('{count}', ledger.length)}
                     </button>
                   )}
                 </div>
               )}
             </section>
 
-            <section className={CARD}>
-              <div className="grid gap-3">
-                <Field label={t('res.payments')}>{detail.paymentCount ?? 0}</Field>
-              </div>
-              <div className="mt-4 border-t border-line-soft pt-3">
-                {payments.length === 0 ? (
-                  <p className="m-0 text-[16px] text-text-subtle">{t('res.noPayments')}</p>
-                ) : (
-                  <ul className="m-0 grid list-none gap-2 p-0">
-                    {(allPayments ? payments : payments.slice(0, 10)).map((payment) => (
-                      <li key={payment.id}
-                        className="flex items-center justify-between gap-3 rounded-[10px] border border-line-soft px-3 py-2">
-                        <span className="text-[16px] text-[#4a5a4d]">
-                          {formatDate(payment.paymentDate)} · {t(`method.${payment.method}`)}
-                        </span>
-                        <strong className="text-[17px] text-[#22362a]">{money(payment.amount)}</strong>
-                      </li>
-                    ))}
-                  {payments.length > 10 && (
-                    <button type="button" className={BTN_GHOST} onClick={() => setAllPayments((v) => !v)}>
-                      {allPayments ? t('common.showLess') : t('common.showAll').replace('{count}', payments.length)}
-                    </button>
-                  )}
-                  </ul>
-                )}
-              </div>
-            </section>
           </div>
         </>
       )}
