@@ -48,6 +48,11 @@ export function BalanceCard({ balance }) {
         <span>
           {t('table.amount')} <strong>{money(balance.totalPayments)}</strong>
         </span>
+        {balance.nextDueDate && (
+          <span>
+            {t('rent.dueDate')} <strong>{formatDate(balance.nextDueDate)}</strong>
+          </span>
+        )}
       </div>
     </article>
   )
