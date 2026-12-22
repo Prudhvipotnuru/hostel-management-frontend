@@ -80,6 +80,7 @@ export default function ResidentDetailPage() {
         date: record.dueDate || record.periodStart,
         // two charges can share a due date; the period tells them apart
         seq: record.periodStart,
+        at: record.createdAt || `${record.periodStart}T00:00:00Z`,
         label:
           record.recordType === 'OPENING_BALANCE'
             ? t('res.openingBalanceRow')
@@ -91,6 +92,7 @@ export default function ResidentDetailPage() {
         kind: 'payment',
         date: payment.paymentDate,
         seq: payment.paymentDate,
+        at: payment.createdAt || `${payment.paymentDate}T00:00:00Z`,
         label: `${t('res.payment')} · ${t(`method.${payment.method}`)}`,
         amount: Number(payment.amount),
       })),
@@ -98,11 +100,10 @@ export default function ResidentDetailPage() {
     // oldest first while accumulating, so each balance is the state after that row
     rows.sort((a, b) => {
       if (a.date !== b.date) return a.date < b.date ? -1 : 1
-      // Same day: every charge comes before every payment, so a receipt never
-      // appears to arrive before the bill it settles. Charges then fall in
-      // period order among themselves.
+      // Same day: order by the moment each row was written, so a receipt lands
+      // after the bill it settles and a charge lands when it was raised.
+      if (a.at !== b.at) return a.at < b.at ? -1 : 1
       if (a.kind !== b.kind) return a.kind === 'charge' ? -1 : 1
-      if (a.seq !== b.seq) return a.seq < b.seq ? -1 : 1
       return 0
     })
     let running = 0
