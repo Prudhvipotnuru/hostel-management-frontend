@@ -51,7 +51,15 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
               required
               type="date"
               value={form.joinedOn}
-              onChange={(e) => setForm({ ...form, joinedOn: e.target.value })}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  joinedOn: e.target.value,
+                  // keep the two in step: a resident is normally billed from the
+                  // day they arrive, and a billing date before joining is invalid
+                  billingStartOn: prev.billingStartOn || e.target.value,
+                }))
+              }
             />
           </label>
           <label>
