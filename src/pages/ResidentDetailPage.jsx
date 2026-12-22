@@ -98,9 +98,12 @@ export default function ResidentDetailPage() {
     // oldest first while accumulating, so each balance is the state after that row
     rows.sort((a, b) => {
       if (a.date !== b.date) return a.date < b.date ? -1 : 1
-      // same day: the earlier period is charged first, and a charge before its payment
+      // Same day: every charge comes before every payment, so a receipt never
+      // appears to arrive before the bill it settles. Charges then fall in
+      // period order among themselves.
+      if (a.kind !== b.kind) return a.kind === 'charge' ? -1 : 1
       if (a.seq !== b.seq) return a.seq < b.seq ? -1 : 1
-      return a.kind === 'charge' ? -1 : 1
+      return 0
     })
     let running = 0
     for (const row of rows) {
