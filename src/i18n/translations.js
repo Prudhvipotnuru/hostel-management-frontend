@@ -228,7 +228,7 @@ export const translations = {
     'dep.recordTransaction': 'Record transaction',
     'dep.resident': 'Resident',
     'dep.searchPlaceholder': 'Search name or phone number',
-    'dep.ledger': 'DEPOSIT LEDGER',
+    'dep.ledger': 'DEPOSIT HISTORY',
     'dep.chooseResident': 'Choose a resident',
     'dep.chooseHint': 'Search above by name or phone number to view their deposit.',
     'dep.selectHint': 'Select a resident to see their deposit balance and history.',
