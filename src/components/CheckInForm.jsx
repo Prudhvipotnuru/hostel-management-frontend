@@ -55,9 +55,11 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
                 setForm((prev) => ({
                   ...prev,
                   joinedOn: e.target.value,
-                  // keep the two in step: a resident is normally billed from the
-                  // day they arrive, and a billing date before joining is invalid
-                  billingStartOn: prev.billingStartOn || e.target.value,
+                  // follow the joining date until the owner picks a billing date
+                  // of their own, so a back-dated resident needs one change
+                  billingStartOn: prev.billingStartTouched
+                    ? prev.billingStartOn
+                    : e.target.value,
                 }))
               }
             />
@@ -79,7 +81,13 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
               type="date"
               value={form.billingStartOn || ''}
               min={form.joinedOn}
-              onChange={(e) => setForm({ ...form, billingStartOn: e.target.value })}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  billingStartOn: e.target.value,
+                  billingStartTouched: true,
+                }))
+              }
             />
           </label>
         </div>
