@@ -110,6 +110,14 @@ export default function ResidentDetailPage() {
     return rows.reverse()   // newest first for reading
   }, [statement, payments, t])
 
+  // When everything is settled there is no unpaid charge, but the owner still
+  // wants to know when the next one lands: the end of the last billed period.
+  const nextCycleDate = useMemo(() => {
+    const periods = statement.filter((record) => record.recordType !== 'OPENING_BALANCE')
+    if (periods.length === 0) return null
+    return periods.reduce((latest, record) => (record.periodEnd > latest ? record.periodEnd : latest), periods[0].periodEnd)
+  }, [statement])
+
   const load = useCallback(async () => {
     const [resident, paymentPage, recordPage] = await Promise.all([
       api.get(`/residents/${residentId}`, { hostelId: selectedHostel.id }),
@@ -382,7 +390,11 @@ export default function ResidentDetailPage() {
               ) : (
                 <div className="grid gap-3 compact:grid-cols-2">
                   <Field label={t('res.nextDue')}>
-                    {detail.nextDueDate ? formatDate(detail.nextDueDate) : t('res.noDue')}
+                    {Number(detail.amountDue) > 0
+                      ? formatDate(detail.nextDueDate)
+                      : nextCycleDate
+                        ? formatDate(nextCycleDate)
+                        : t('res.noDue')}
                   </Field>
                   <Field label={t('res.amountDue')}>{money(detail.amountDue)}</Field>
                   <Field label={t('form.monthlyRent')}>{money(detail.monthlyRent)}</Field>
