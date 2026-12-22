@@ -50,6 +50,7 @@ export default function ResidentDetailPage() {
 
   const [detail, setDetail] = useState(null)
   const [payments, setPayments] = useState([])
+  const [statement, setStatement] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -67,12 +68,18 @@ export default function ResidentDetailPage() {
   const [movedTo, setMovedTo] = useState('')
 
   const load = useCallback(async () => {
-    const [resident, paymentPage] = await Promise.all([
+    const [resident, paymentPage, recordPage] = await Promise.all([
       api.get(`/residents/${residentId}`, { hostelId: selectedHostel.id }),
       api.get(`/payments?residentId=${residentId}&size=10`, { hostelId: selectedHostel.id }),
+      api.get('/rent-records', { hostelId: selectedHostel.id }),
     ])
     setDetail(resident)
     setPayments(paymentPage.content || [])
+    setStatement(
+      (recordPage || [])
+        .filter((record) => record.residentId === residentId)
+        .slice(0, 12),
+    )
     setProfile({
       fullName: resident.fullName || '',
       phoneNumber: resident.phoneNumber || '',
@@ -350,6 +357,42 @@ export default function ResidentDetailPage() {
               <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">{t('res.history')}</h2>
               <div className="grid gap-3 compact:grid-cols-2">
                 <Field label={t('res.deposit')}>{money(detail.depositBalance)}</Field>
+              </div>
+            </section>
+
+            {/* Statement: what was charged, what was paid, period by period */}
+            <section className={CARD}>
+              <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">{t('res.statement')}</h2>
+              {statement.length === 0 ? (
+                <p className="m-0 text-[17px] text-[#6d7a70]">{t('res.statementEmpty')}</p>
+              ) : (
+                <div className="grid gap-2">
+                  {statement.map((record) => (
+                    <div
+                      key={record.id}
+                      className="grid gap-1 rounded-[10px] border border-line-faint p-3 text-[16px]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <strong className="text-[17px] text-ink-soft">
+                          {record.recordType === 'OPENING_BALANCE'
+                            ? t('res.openingBalanceRow')
+                            : `${formatDate(record.periodStart)} – ${formatDate(record.periodEnd)}`}
+                        </strong>
+                        <span className="text-[15px] font-[650] text-text-muted">{record.status}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[#818a82]">
+                        <span>{t('res.charged')} <strong className="text-[16px] text-ink-soft">{money(record.amount)}</strong></span>
+                        <span>{t('res.paid')} <strong className="text-[16px] text-ink-soft">{money(record.amountPaid)}</strong></span>
+                        <span>{t('res.outstanding')} <strong className="text-[16px] text-ink-soft">{money(record.outstanding)}</strong></span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className={CARD}>
+              <div className="grid gap-3">
                 <Field label={t('res.payments')}>{detail.paymentCount ?? 0}</Field>
               </div>
               <div className="mt-4 border-t border-line-soft pt-3">
