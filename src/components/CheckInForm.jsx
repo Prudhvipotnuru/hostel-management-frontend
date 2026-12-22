@@ -54,6 +54,15 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
               onChange={(e) => setForm({ ...form, joinedOn: e.target.value })}
             />
           </label>
+          <label>
+            {t('form.billingStart')}
+            <input
+              type="date"
+              value={form.billingStartOn || ''}
+              min={form.joinedOn}
+              onChange={(e) => setForm({ ...form, billingStartOn: e.target.value })}
+            />
+          </label>
         </div>
         <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[13px] max-mobile:grid-cols-[1fr] [.mobile-first-page_&]:grid-cols-[1fr] [.mobile-first-page_&]:gap-3 compact:[.mobile-first-page_&]:grid-cols-[repeat(2,_minmax(0,_1fr))]">
           <label>
