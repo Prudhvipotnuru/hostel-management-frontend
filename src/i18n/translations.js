@@ -637,7 +637,7 @@ export const translations = {
     'form.availableBed': 'అందుబాటులో ఉన్న బెడ్',
     'form.allocationDate': 'కేటాయింపు ప్రారంభ తేదీ',
     'form.checkoutDate': 'చెక్ అవుట్ తేదీ',
-    'form.optional': 'ఐచ్ఛికం',
+    'form.optional': 'తప్పనిసరి కాదు',
     'form.roomRentHint': 'హాస్టల్ డిఫాల్ట్ వాడుతుంది',
     'form.roomRentHelp': 'ఖాళీగా వదిలేస్తే హాస్టల్ డిఫాల్ట్ ఫీజు వాడుతుంది. 3 షేర్ రూమ్కు ఎక్కువ ఫీజు ఉంటే ఇక్కడ పెట్టండి.',
     'form.roomNumber': 'రూమ్ నంబర్/పేరు',
