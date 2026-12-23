@@ -42,9 +42,10 @@ export function BalanceCard({ balance }) {
         </span>
       </div>
       <div className="flex justify-between gap-2 border-t border-t-[#f0f2ef] mt-3 pt-2.5 text-text-muted text-[16px] [&_span]:grid [&_span]:gap-[3px] [&_strong]:text-[17px] [&_strong]:text-[#405044]">
-        {balance.nextDueDate && (
+        {(balance.nextDueDate || balance.nextCycleDate) && (
           <span>
-            {t('rent.dueDate')} <strong>{formatDate(balance.nextDueDate)}</strong>
+            {balance.amountDue > 0 ? t('rent.dueDate') : t('rent.nextPayment')}{' '}
+            <strong>{formatDate(balance.nextDueDate || balance.nextCycleDate)}</strong>
           </span>
         )}
       </div>

@@ -15,8 +15,21 @@ const today = () => {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
   return local.toISOString().slice(0, 10)
 }
+// How far ahead counts as "soon". Owners chase the fee a few days before the
+// cycle turns, not on the day.
+const SOON_DAYS = 7
+
+const daysUntil = (date, from) => {
+  if (!date) return null
+  const target = Date.parse(String(date).slice(0, 10))
+  const start = Date.parse(String(from).slice(0, 10))
+  if (!Number.isFinite(target) || !Number.isFinite(start)) return null
+  return Math.round((target - start) / 86400000)
+}
+
 const filters = [
   { id: 'DUE', labelKey: 'rent.filterDue' },
+  { id: 'SOON', labelKey: 'rent.filterSoon' },
   { id: 'ALL', labelKey: 'rent.filterEveryone' },
   { id: 'CREDIT', labelKey: 'rent.filterCredit' },
   { id: 'CLEAR', labelKey: 'rent.filterSettled' },
@@ -28,6 +41,7 @@ export default function RentPage() {
   const [activeTab, setActiveTab] = useState('dues')
   const [paymentsPage, setPaymentsPage] = useState(0)
   const [balancesPage, setBalancesPage] = useState(0)
+  const [counts, setCounts] = useState({})
   const [paymentPage, setPaymentPage] = useState(null)
   const [balancePage, setBalancePage] = useState(null)
   const { selectedHostel } = useHostels()
@@ -50,18 +64,22 @@ export default function RentPage() {
     note: '',
   })
 
+  const hostelId = selectedHostel?.id
+
   const load = useCallback(async () => {
     const [paymentList, residentList, balanceList] = await Promise.all([
-      api.get(`/payments?page=${paymentsPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
-      api.get('/residents?size=200', { hostelId: selectedHostel.id }),
-      api.get(`/rent-balances?page=${balancesPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
+      api.get(`/payments?page=${paymentsPage}&size=${PAGE_SIZE}`, { hostelId }),
+      api.get('/residents?size=200', { hostelId }),
+      api.get(`/rent-balances?page=${balancesPage}&size=${PAGE_SIZE}&filter=${balanceFilter.toLowerCase()}`, { hostelId }),
     ])
     setPayments(paymentList.content || [])
     setPaymentPage(paymentList)
     setResidents(residentList.content || [])
     setBalances(balanceList.content || [])
     setBalancePage(balanceList)
-  }, [selectedHostel, paymentsPage, balancesPage, PAGE_SIZE])
+    // the server counts every resident, not just this page
+    setCounts(balanceList.counts || {})
+  }, [hostelId, paymentsPage, balancesPage, balanceFilter, PAGE_SIZE])
 
   useEffect(() => {
     setPaymentsPage(0)
@@ -93,7 +111,7 @@ export default function RentPage() {
       const result = await api.post(
         '/payments',
         { ...form, amount: Number(form.amount) },
-        { hostelId: selectedHostel.id },
+        { hostelId },
       )
       setSuccess(
         `Payment recorded. ${money(result.amountDue)} due · ${money(result.rentCredit)} rent credit.`,
@@ -121,23 +139,24 @@ export default function RentPage() {
       .filter((balance) => {
         const due = Number(balance.amountDue)
         const credit = Number(balance.rentCredit)
-        const matchesFilter =
-          balanceFilter === 'ALL' ||
-          (balanceFilter === 'DUE' && due > 0) ||
-          (balanceFilter === 'CREDIT' && credit > 0) ||
-          (balanceFilter === 'CLEAR' && due === 0 && credit === 0)
-        const matchesSearch =
+        // the filter runs in the query; filtering again here emptied the list
+        return (
           !query ||
           `${balance.residentName} ${balance.phoneNumber}`.toLowerCase().includes(query)
-        return matchesFilter && matchesSearch
+        )
       })
-      .sort((a, b) => Number(b.amountDue) - Number(a.amountDue))
-  }, [balances, balanceFilter, balanceSearch])
+  }, [balances, balanceSearch])
 
   const monthCollected = payments
     .filter((payment) => String(payment.paymentDate).slice(0, 7) === today().slice(0, 7))
     .reduce((total, payment) => total + Number(payment.amount), 0)
   const residentsDue = balances.filter((balance) => Number(balance.amountDue) > 0).length
+  // Settled residents whose next cycle is about to start: the ones to ask for
+  // next month's fee in advance. Anyone already behind belongs under "Has due".
+  const residentsSoon = balances.filter((balance) => {
+    const days = daysUntil(balance.nextCycleDate, today())
+    return Number(balance.amountDue) === 0 && days !== null && days >= 0 && days <= SOON_DAYS
+  }).length
   const paymentTotal = paymentPage?.totalElements ?? 0
   const totalCredit = balances.reduce(
     (total, balance) => total + Number(balance.rentCredit),
@@ -330,8 +349,12 @@ export default function RentPage() {
             <p className="eyebrow text-[14px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
               {t('rent.paymentStatus')}
             </p>
-            <h2>{t('rent.whoHasDue')}</h2>
-            <p>{t('rent.balanceSummary', { count: residentsDue })}</p>
+            <h2>{balanceFilter === 'SOON' ? t('rent.whoIsDueSoon') : t('rent.whoHasDue')}</h2>
+            <p>
+              {balanceFilter === 'SOON'
+                ? t('rent.soonSummary', { count: counts.soon ?? residentsSoon })
+                : t('rent.balanceSummary', { count: residentsDue })}
+            </p>
           </div>
         </div>
         <div className="pt-0 px-[15px] pb-3.5 grid gap-[11px] compact:grid-cols-[minmax(220px,_1fr)_auto] compact:items-center">
@@ -359,10 +382,14 @@ export default function RentPage() {
                     ? 'active [.balance-filter-strip_button&]:border-[#3d7d51] [.balance-filter-strip_button&]:bg-mint-soft [.balance-filter-strip_button&]:text-forest [.balance-filter-strip_button&]:font-[650] [.balance-filter-strip_button&]:shadow-[0_3px_9px_rgba(51,_112,_67,_0.1)]'
                     : ''
                 }
-                onClick={() => setBalanceFilter(filter.id)}
+                onClick={() => {
+                  setBalanceFilter(filter.id)
+                  setBalancesPage(0)
+                }}
               >
                 {t(filter.labelKey)}
-                {filter.id === 'DUE' && <span>{residentsDue}</span>}
+                {filter.id === 'DUE' && <span>{counts.due ?? residentsDue}</span>}
+                {filter.id === 'SOON' && <span>{counts.soon ?? residentsSoon}</span>}
               </button>
             ))}
           </div>
