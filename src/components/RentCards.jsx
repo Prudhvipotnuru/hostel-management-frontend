@@ -143,16 +143,22 @@ function WhatsAppReminder({ balance, hostelName }) {
       </span>
     )
   }
+  // A button, not a link: the card itself is wrapped in a <Link>, and an anchor
+  // inside an anchor is invalid HTML - the router swallowed the click and opened
+  // the resident instead of WhatsApp.
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+    <button
+      type="button"
+      onClick={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        window.open(href, '_blank', 'noopener,noreferrer')
+      }}
       title={t('rent.remindOnWhatsApp')}
       aria-label={t('rent.remindOnWhatsApp')}
-      className="flex-none grid place-items-center w-9 h-9 rounded-[9px] bg-[#e9f5eb] text-[#286b3b] no-underline hover:bg-[#d8ecdc]"
+      className="flex-none grid place-items-center w-9 h-9 rounded-[9px] border-0 bg-[#e9f5eb] text-[#286b3b] cursor-pointer hover:bg-[#d8ecdc]"
     >
       <Icon name="chat" size={17} />
-    </a>
+    </button>
   )
 }
