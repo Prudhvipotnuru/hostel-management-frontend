@@ -139,7 +139,7 @@ function WhatsAppReminder({ balance, hostelName }) {
         className="flex-none grid place-items-center w-9 h-9 rounded-[9px] bg-[#f0f2ef] text-[#b3bcb4]"
         aria-label={t('rent.noPhone')}
       >
-        <Icon name="chat" size={17} />
+        <Icon name="whatsapp" size={17} />
       </span>
     )
   }
@@ -158,7 +158,7 @@ function WhatsAppReminder({ balance, hostelName }) {
       aria-label={t('rent.remindOnWhatsApp')}
       className="flex-none grid place-items-center w-9 h-9 rounded-[9px] border-0 bg-[#e9f5eb] text-[#286b3b] cursor-pointer hover:bg-[#d8ecdc]"
     >
-      <Icon name="chat" size={17} />
+      <Icon name="whatsapp" size={17} />
     </button>
   )
 }
