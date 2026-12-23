@@ -414,7 +414,7 @@ export default function RentPage() {
                 to={`/residents/${balance.residentId}?from=rent`}
                 className="block [text-decoration:none] text-inherit rounded-[12px] focus-visible:outline-3 focus-visible:outline-accent"
               >
-                <BalanceCard balance={balance} />
+                <BalanceCard balance={balance}  hostelName={selectedHostel?.name}/>
               </Link>
             ))}
           </div>

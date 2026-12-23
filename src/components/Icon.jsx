@@ -4,6 +4,7 @@ import {
   Bell,
   ChevronDown,
   LayoutDashboard,
+  MessageCircle,
   MoreHorizontal,
   Plus,
   ReceiptText,
@@ -15,6 +16,7 @@ import {
 const icons = {
   arrow: ArrowRight,
   bed: BedDouble,
+  chat: MessageCircle,
   bell: Bell,
   chevron: ChevronDown,
   dots: MoreHorizontal,

@@ -1,7 +1,9 @@
 import { formatDate, formatMoney as money } from '../utils/formatters.js'
+import { waLink } from '../utils/whatsapp.js'
+import { Icon } from './Icon.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 
-export function BalanceCard({ balance }) {
+export function BalanceCard({ balance, hostelName }) {
   const { t, translateCode } = useLanguage()
   const due = Number(balance.amountDue)
   const credit = Number(balance.rentCredit)
@@ -40,6 +42,7 @@ export function BalanceCard({ balance }) {
               ? `${money(credit)} credit`
               : t('rent.filterSettled')}
         </span>
+        <WhatsAppReminder balance={balance} hostelName={hostelName} />
       </div>
       <div className="flex justify-between gap-2 border-t border-t-[#f0f2ef] mt-3 pt-2.5 text-text-muted text-[16px] [&_span]:grid [&_span]:gap-[3px] [&_strong]:text-[17px] [&_strong]:text-[#405044]">
         {(balance.nextDueDate || balance.nextCycleDate) && (
@@ -101,5 +104,53 @@ export function PaymentCard({ payment }) {
       </div>
       <strong>{money(payment.amount)}</strong>
     </article>
+  )
+}
+
+/**
+ * A reminder the owner sends himself, with the message already written. Short
+ * on purpose: a reminder that reads like a demand gets ignored.
+ */
+function WhatsAppReminder({ balance, hostelName }) {
+  const { t } = useLanguage()
+  const due = Number(balance.amountDue)
+  const when = balance.nextDueDate || balance.nextCycleDate
+  const message =
+    due > 0
+      ? t('rent.remindOverdue', {
+          name: balance.residentName,
+          amount: money(due),
+          period: formatDate(balance.nextDueDate || balance.nextCycleDate),
+          hostel: hostelName || '',
+        })
+      : t('rent.remindSoon', {
+          name: balance.residentName,
+          date: formatDate(when),
+          hostel: hostelName || '',
+        })
+  const href = waLink(balance.phoneNumber, message)
+
+  if (!href) {
+    return (
+      <span
+        title={t('rent.noPhone')}
+        className="flex-none grid place-items-center w-9 h-9 rounded-[9px] bg-[#f0f2ef] text-[#b3bcb4]"
+        aria-label={t('rent.noPhone')}
+      >
+        <Icon name="chat" size={17} />
+      </span>
+    )
+  }
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={t('rent.remindOnWhatsApp')}
+      aria-label={t('rent.remindOnWhatsApp')}
+      className="flex-none grid place-items-center w-9 h-9 rounded-[9px] bg-[#e9f5eb] text-[#286b3b] no-underline hover:bg-[#d8ecdc]"
+    >
+      <Icon name="chat" size={17} />
+    </a>
   )
 }
