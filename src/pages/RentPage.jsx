@@ -138,10 +138,10 @@ export default function RentPage() {
           balanceFilter === 'ALL' ||
           (balanceFilter === 'DUE' && due > 0) ||
           (balanceFilter === 'SOON' &&
-            due > 0 &&
-            daysUntil(balance.nextCycleDate || balance.nextDueDate, today()) !== null &&
-            daysUntil(balance.nextCycleDate || balance.nextDueDate, today()) >= 0 &&
-            daysUntil(balance.nextCycleDate || balance.nextDueDate, today()) <= SOON_DAYS) ||
+            due === 0 &&
+            daysUntil(balance.nextCycleDate, today()) !== null &&
+            daysUntil(balance.nextCycleDate, today()) >= 0 &&
+            daysUntil(balance.nextCycleDate, today()) <= SOON_DAYS) ||
           (balanceFilter === 'CREDIT' && credit > 0) ||
           (balanceFilter === 'CLEAR' && due === 0 && credit === 0)
         const matchesSearch =
@@ -156,9 +156,11 @@ export default function RentPage() {
     .filter((payment) => String(payment.paymentDate).slice(0, 7) === today().slice(0, 7))
     .reduce((total, payment) => total + Number(payment.amount), 0)
   const residentsDue = balances.filter((balance) => Number(balance.amountDue) > 0).length
+  // Settled residents whose next cycle is about to start: the ones to ask for
+  // next month's fee in advance. Anyone already behind belongs under "Has due".
   const residentsSoon = balances.filter((balance) => {
-    const days = daysUntil(balance.nextCycleDate || balance.nextDueDate, today())
-    return Number(balance.amountDue) > 0 && days !== null && days >= 0 && days <= SOON_DAYS
+    const days = daysUntil(balance.nextCycleDate, today())
+    return Number(balance.amountDue) === 0 && days !== null && days >= 0 && days <= SOON_DAYS
   }).length
   const paymentTotal = paymentPage?.totalElements ?? 0
   const totalCredit = balances.reduce(
