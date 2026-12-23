@@ -64,11 +64,13 @@ export default function RentPage() {
     note: '',
   })
 
+  const hostelId = selectedHostel?.id
+
   const load = useCallback(async () => {
     const [paymentList, residentList, balanceList] = await Promise.all([
-      api.get(`/payments?page=${paymentsPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
-      api.get('/residents?size=200', { hostelId: selectedHostel.id }),
-      api.get(`/rent-balances?page=${balancesPage}&size=${PAGE_SIZE}&filter=${balanceFilter.toLowerCase()}`, { hostelId: selectedHostel.id }),
+      api.get(`/payments?page=${paymentsPage}&size=${PAGE_SIZE}`, { hostelId }),
+      api.get('/residents?size=200', { hostelId }),
+      api.get(`/rent-balances?page=${balancesPage}&size=${PAGE_SIZE}&filter=${balanceFilter.toLowerCase()}`, { hostelId }),
     ])
     setPayments(paymentList.content || [])
     setPaymentPage(paymentList)
@@ -77,7 +79,7 @@ export default function RentPage() {
     setBalancePage(balanceList)
     // the server counts every resident, not just this page
     setCounts(balanceList.counts || {})
-  }, [selectedHostel, paymentsPage, balancesPage, balanceFilter, PAGE_SIZE])
+  }, [hostelId, paymentsPage, balancesPage, balanceFilter, PAGE_SIZE])
 
   useEffect(() => {
     setPaymentsPage(0)
@@ -109,7 +111,7 @@ export default function RentPage() {
       const result = await api.post(
         '/payments',
         { ...form, amount: Number(form.amount) },
-        { hostelId: selectedHostel.id },
+        { hostelId },
       )
       setSuccess(
         `Payment recorded. ${money(result.amountDue)} due · ${money(result.rentCredit)} rent credit.`,
