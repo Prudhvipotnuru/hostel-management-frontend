@@ -1,14 +1,16 @@
 import { formatDate, formatMoney as money } from '../utils/formatters.js'
+import { waLink } from '../utils/whatsapp.js'
+import { Icon } from './Icon.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 
-export function BalanceCard({ balance }) {
+export function BalanceCard({ balance, hostelName }) {
   const { t, translateCode } = useLanguage()
   const due = Number(balance.amountDue)
   const credit = Number(balance.rentCredit)
   const state = due > 0 ? 'due' : credit > 0 ? 'credit' : 'clear'
   return (
     <article className="min-w-0 border border-line-faint rounded-[12px] bg-surface p-[13px] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] border-line-faint shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex flex-wrap items-center gap-2.5 min-w-0">
         <div className="flex-[0_0_34px] w-8.5 h-8.5 grid place-items-center rounded-[50%] bg-[#e9f0e7] text-[#49644b] text-[16px] font-bold">
           {balance.residentName
             .split(' ')
@@ -31,6 +33,7 @@ export function BalanceCard({ balance }) {
             </small>
           )}
         </div>
+        <div className="flex items-center gap-2 flex-none max-mobile:basis-full max-mobile:justify-end max-mobile:mt-1">
         <span
           className={`flex-none rounded-[9px] py-[7px] px-[9px] text-[16px] font-bold whitespace-nowrap [&.due]:bg-danger-soft [&.due]:text-[#a34430] [&.credit]:bg-[#e9f5eb] [&.credit]:text-[#286b3b] [&.clear]:bg-[#f0f2ef] [&.clear]:text-[#6d786f] ${state}`}
         >
@@ -40,6 +43,8 @@ export function BalanceCard({ balance }) {
               ? `${money(credit)} credit`
               : t('rent.filterSettled')}
         </span>
+        <WhatsAppReminder balance={balance} hostelName={hostelName} />
+        </div>
       </div>
       <div className="flex justify-between gap-2 border-t border-t-[#f0f2ef] mt-3 pt-2.5 text-text-muted text-[16px] [&_span]:grid [&_span]:gap-[3px] [&_strong]:text-[17px] [&_strong]:text-[#405044]">
         {(balance.nextDueDate || balance.nextCycleDate) && (
@@ -101,5 +106,59 @@ export function PaymentCard({ payment }) {
       </div>
       <strong>{money(payment.amount)}</strong>
     </article>
+  )
+}
+
+/**
+ * A reminder the owner sends himself, with the message already written. Short
+ * on purpose: a reminder that reads like a demand gets ignored.
+ */
+function WhatsAppReminder({ balance, hostelName }) {
+  const { t } = useLanguage()
+  const due = Number(balance.amountDue)
+  const when = balance.nextDueDate || balance.nextCycleDate
+  const message =
+    due > 0
+      ? t('rent.remindOverdue', {
+          name: balance.residentName,
+          amount: money(due),
+          period: formatDate(balance.nextDueDate || balance.nextCycleDate),
+          hostel: hostelName || '',
+        })
+      : t('rent.remindSoon', {
+          name: balance.residentName,
+          date: formatDate(when),
+          hostel: hostelName || '',
+        })
+  const href = waLink(balance.phoneNumber, message)
+
+  if (!href) {
+    return (
+      <span
+        title={t('rent.noPhone')}
+        className="flex-none grid place-items-center w-9 h-9 rounded-[9px] bg-[#f0f2ef] text-[#b3bcb4]"
+        aria-label={t('rent.noPhone')}
+      >
+        <Icon name="whatsapp" size={17} />
+      </span>
+    )
+  }
+  // A button, not a link: the card itself is wrapped in a <Link>, and an anchor
+  // inside an anchor is invalid HTML - the router swallowed the click and opened
+  // the resident instead of WhatsApp.
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        window.open(href, '_blank', 'noopener,noreferrer')
+      }}
+      title={t('rent.remindOnWhatsApp')}
+      aria-label={t('rent.remindOnWhatsApp')}
+      className="flex-none grid place-items-center w-9 h-9 rounded-[9px] border-0 bg-[#e9f5eb] text-[#286b3b] cursor-pointer hover:bg-[#d8ecdc]"
+    >
+      <Icon name="whatsapp" size={17} />
+    </button>
   )
 }

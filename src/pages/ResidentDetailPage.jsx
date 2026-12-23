@@ -453,9 +453,9 @@ export default function ResidentDetailPage() {
                 <div className="grid gap-2">
                   {(allLedger ? ledger : ledger.slice(0, 12)).map((row) => (
                     <div key={row.key} className="grid gap-1 rounded-[10px] border border-line-faint p-3 text-[16px]">
-                      <div className="flex items-center justify-between gap-2">
-                        <strong className="text-[17px] text-ink-soft">{row.label}</strong>
-                        <span className={`text-[16px] font-[650] ${row.kind === 'charge' ? 'text-[#a1442f]' : 'text-[#3a7148]'}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <strong className="min-w-0 text-[17px] text-ink-soft">{row.label}</strong>
+                        <span className={`flex-none whitespace-nowrap text-[16px] font-[650] ${row.kind === 'charge' ? 'text-[#a1442f]' : 'text-[#3a7148]'}`}>
                           {row.kind === 'charge' ? `\u2212${money(row.amount)}` : `+${money(row.amount)}`}
                         </span>
                       </div>
