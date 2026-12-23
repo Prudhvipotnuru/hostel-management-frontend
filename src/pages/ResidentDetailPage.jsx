@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { api } from '../services/apiClient.js'
@@ -50,6 +50,8 @@ export default function ResidentDetailPage() {
 
   const [detail, setDetail] = useState(null)
   const [payments, setPayments] = useState([])
+  const [statement, setStatement] = useState([])
+  const [allLedger, setAllLedger] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -66,13 +68,91 @@ export default function ResidentDetailPage() {
   const [moveError, setMoveError] = useState('')
   const [movedTo, setMovedTo] = useState('')
 
+  // One chronological list of debits and credits with a running balance, the
+  // way a bank statement reads. Charges and receipts are the same ledger seen
+  // from two sides; splitting them into separate cards is what made "where did
+  // my payment go?" a question.
+  // The two endpoints serialise their timestamps differently - one with a
+  // +05:30 offset, the other as UTC - so comparing them as strings puts a later
+  // event before an earlier one. Parse to a number, and tolerate either an ISO
+  // string or an epoch value.
+  const timestamp = (value, fallback) => {
+    if (value === null || value === undefined || value === '') {
+      const parsed = Date.parse(fallback)
+      return Number.isFinite(parsed) ? parsed : 0
+    }
+    const parsed = typeof value === 'number' ? value : Date.parse(value)
+    if (Number.isFinite(parsed)) return parsed
+    const fromFallback = Date.parse(fallback)
+    return Number.isFinite(fromFallback) ? fromFallback : 0
+  }
+
+  // Payments come back as a timestamp ("2026-12-16T18:30:00.000Z" = 17 Dec in
+  // IST) while records come back as a plain date. Compared as strings the
+  // timestamp sorts a day early, which put a payment above the charges it paid.
+  const day = (value) => (value ? String(value).slice(0, 10) : '')
+
+  const ledger = useMemo(() => {
+    const rows = [
+      ...statement.map((record) => ({
+        key: `charge-${record.id}`,
+        kind: 'charge',
+        date: day(record.dueDate || record.periodStart),
+        // two charges can share a due date; the period tells them apart
+        seq: record.periodStart,
+        at: timestamp(record.createdAt, record.periodStart),
+        label:
+          record.recordType === 'OPENING_BALANCE'
+            ? t('res.openingBalanceRow')
+            : `${formatDate(record.periodStart)} – ${formatDate(record.periodEnd)}`,
+        amount: Number(record.amount),
+      })),
+      ...payments.map((payment) => ({
+        key: `payment-${payment.id}`,
+        kind: 'payment',
+        date: day(payment.paymentDate),
+        seq: payment.paymentDate,
+        at: timestamp(payment.createdAt, payment.paymentDate),
+        label: `${t('res.payment')} · ${t(`method.${payment.method}`)}`,
+        amount: Number(payment.amount),
+      })),
+    ]
+    // oldest first while accumulating, so each balance is the state after that row
+    rows.sort((a, b) => {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1
+      // Same day: order by the moment each row was written, so a receipt lands
+      // after the bill it settles and a charge lands when it was raised.
+      if (a.at !== b.at) return a.at - b.at
+      if (a.kind !== b.kind) return a.kind === 'charge' ? -1 : 1
+      return 0
+    })
+    let running = 0
+    for (const row of rows) {
+      running += row.kind === 'charge' ? row.amount : -row.amount
+      row.balance = running
+    }
+    return rows.reverse()   // newest first for reading
+  }, [statement, payments, t])
+
+  // When everything is settled there is no unpaid charge, but the owner still
+  // wants to know when the next one lands: the end of the last billed period.
+  const nextCycleDate = useMemo(() => {
+    const periods = statement.filter((record) => record.recordType !== 'OPENING_BALANCE')
+    if (periods.length === 0) return null
+    return periods.reduce((latest, record) => (record.periodEnd > latest ? record.periodEnd : latest), periods[0].periodEnd)
+  }, [statement])
+
   const load = useCallback(async () => {
-    const [resident, paymentPage] = await Promise.all([
+    const [resident, paymentPage, recordPage] = await Promise.all([
       api.get(`/residents/${residentId}`, { hostelId: selectedHostel.id }),
-      api.get(`/payments?residentId=${residentId}&size=10`, { hostelId: selectedHostel.id }),
+      api.get(`/payments?residentId=${residentId}&size=200`, { hostelId: selectedHostel.id }),
+      api.get('/rent-records', { hostelId: selectedHostel.id }),
     ])
     setDetail(resident)
     setPayments(paymentPage.content || [])
+    setStatement(
+      (recordPage || []).filter((record) => record.residentId === residentId),
+    )
     setProfile({
       fullName: resident.fullName || '',
       phoneNumber: resident.phoneNumber || '',
@@ -334,7 +414,11 @@ export default function ResidentDetailPage() {
               ) : (
                 <div className="grid gap-3 compact:grid-cols-2">
                   <Field label={t('res.nextDue')}>
-                    {detail.nextDueDate ? formatDate(detail.nextDueDate) : t('res.noDue')}
+                    {Number(detail.amountDue) > 0
+                      ? formatDate(detail.nextDueDate)
+                      : nextCycleDate
+                        ? formatDate(nextCycleDate)
+                        : t('res.noDue')}
                   </Field>
                   <Field label={t('res.amountDue')}>{money(detail.amountDue)}</Field>
                   <Field label={t('form.monthlyRent')}>{money(detail.monthlyRent)}</Field>
@@ -347,29 +431,54 @@ export default function ResidentDetailPage() {
 
             {/* History */}
             <section className={CARD}>
-              <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">{t('res.history')}</h2>
+              <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">{t('res.deposits')}</h2>
               <div className="grid gap-3 compact:grid-cols-2">
                 <Field label={t('res.deposit')}>{money(detail.depositBalance)}</Field>
-                <Field label={t('res.payments')}>{detail.paymentCount ?? 0}</Field>
-              </div>
-              <div className="mt-4 border-t border-line-soft pt-3">
-                {payments.length === 0 ? (
-                  <p className="m-0 text-[16px] text-text-subtle">{t('res.noPayments')}</p>
-                ) : (
-                  <ul className="m-0 grid list-none gap-2 p-0">
-                    {payments.map((payment) => (
-                      <li key={payment.id}
-                        className="flex items-center justify-between gap-3 rounded-[10px] border border-line-soft px-3 py-2">
-                        <span className="text-[16px] text-[#4a5a4d]">
-                          {formatDate(payment.paymentDate)} · {t(`method.${payment.method}`)}
-                        </span>
-                        <strong className="text-[17px] text-[#22362a]">{money(payment.amount)}</strong>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
             </section>
+
+            {/* Ledger */}
+            <section className={CARD}>
+              <h2 className="mb-3 font-serif text-[22px] font-medium text-deep-green m-0">
+                {t('res.ledger')}
+                {ledger.length > 0 && (
+                  <span className="ml-2 text-[16px] font-[600] text-text-muted">
+                    {t('res.nRecords').replace('{count}', ledger.length)}
+                  </span>
+                )}
+              </h2>
+              {ledger.length === 0 ? (
+                <p className="m-0 text-[17px] text-[#6d7a70]">{t('res.statementEmpty')}</p>
+              ) : (
+                <div className="grid gap-2">
+                  {(allLedger ? ledger : ledger.slice(0, 12)).map((row) => (
+                    <div key={row.key} className="grid gap-1 rounded-[10px] border border-line-faint p-3 text-[16px]">
+                      <div className="flex items-center justify-between gap-2">
+                        <strong className="text-[17px] text-ink-soft">{row.label}</strong>
+                        <span className={`text-[16px] font-[650] ${row.kind === 'charge' ? 'text-[#a1442f]' : 'text-[#3a7148]'}`}>
+                          {row.kind === 'charge' ? `\u2212${money(row.amount)}` : `+${money(row.amount)}`}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 text-[#818a82]">
+                        <span>{formatDate(row.date)}</span>
+                        <span>
+                          {t('res.balanceAfter')}{' '}
+                          <strong className="text-[16px] text-ink-soft">
+                            {row.balance < 0 ? `${money(Math.abs(row.balance))} ${t('res.credit')}` : money(row.balance)}
+                          </strong>
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                  {ledger.length > 12 && (
+                    <button type="button" className={BTN_GHOST} onClick={() => setAllLedger((v) => !v)}>
+                      {allLedger ? t('common.showLess') : t('common.showAll').replace('{count}', ledger.length)}
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+
           </div>
         </>
       )}
