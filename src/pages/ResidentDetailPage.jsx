@@ -87,12 +87,17 @@ export default function ResidentDetailPage() {
     return Number.isFinite(fromFallback) ? fromFallback : 0
   }
 
+  // Payments come back as a timestamp ("2026-12-16T18:30:00.000Z" = 17 Dec in
+  // IST) while records come back as a plain date. Compared as strings the
+  // timestamp sorts a day early, which put a payment above the charges it paid.
+  const day = (value) => (value ? String(value).slice(0, 10) : '')
+
   const ledger = useMemo(() => {
     const rows = [
       ...statement.map((record) => ({
         key: `charge-${record.id}`,
         kind: 'charge',
-        date: record.dueDate || record.periodStart,
+        date: day(record.dueDate || record.periodStart),
         // two charges can share a due date; the period tells them apart
         seq: record.periodStart,
         at: timestamp(record.createdAt, record.periodStart),
@@ -105,7 +110,7 @@ export default function ResidentDetailPage() {
       ...payments.map((payment) => ({
         key: `payment-${payment.id}`,
         kind: 'payment',
-        date: payment.paymentDate,
+        date: day(payment.paymentDate),
         seq: payment.paymentDate,
         at: timestamp(payment.createdAt, payment.paymentDate),
         label: `${t('res.payment')} · ${t(`method.${payment.method}`)}`,
