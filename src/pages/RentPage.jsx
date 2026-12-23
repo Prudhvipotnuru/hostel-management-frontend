@@ -41,6 +41,7 @@ export default function RentPage() {
   const [activeTab, setActiveTab] = useState('dues')
   const [paymentsPage, setPaymentsPage] = useState(0)
   const [balancesPage, setBalancesPage] = useState(0)
+  const [counts, setCounts] = useState({})
   const [paymentPage, setPaymentPage] = useState(null)
   const [balancePage, setBalancePage] = useState(null)
   const { selectedHostel } = useHostels()
@@ -67,13 +68,15 @@ export default function RentPage() {
     const [paymentList, residentList, balanceList] = await Promise.all([
       api.get(`/payments?page=${paymentsPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
       api.get('/residents?size=200', { hostelId: selectedHostel.id }),
-      api.get(`/rent-balances?page=${balancesPage}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
+      api.get(`/rent-balances?page=${balancesPage}&size=${PAGE_SIZE}&filter=${balanceFilter.toLowerCase()}`, { hostelId: selectedHostel.id }),
     ])
     setPayments(paymentList.content || [])
     setPaymentPage(paymentList)
     setResidents(residentList.content || [])
     setBalances(balanceList.content || [])
     setBalancePage(balanceList)
+    // the server counts every resident, not just this page
+    setCounts(balanceList.counts || {})
   }, [selectedHostel, paymentsPage, balancesPage, PAGE_SIZE])
 
   useEffect(() => {
@@ -386,8 +389,8 @@ export default function RentPage() {
                 onClick={() => setBalanceFilter(filter.id)}
               >
                 {t(filter.labelKey)}
-                {filter.id === 'DUE' && <span>{residentsDue}</span>}
-                {filter.id === 'SOON' && <span>{residentsSoon}</span>}
+                {filter.id === 'DUE' && <span>{counts.due ?? residentsDue}</span>}
+                {filter.id === 'SOON' && <span>{counts.soon ?? residentsSoon}</span>}
               </button>
             ))}
           </div>
