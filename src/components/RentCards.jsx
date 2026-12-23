@@ -10,7 +10,7 @@ export function BalanceCard({ balance, hostelName }) {
   const state = due > 0 ? 'due' : credit > 0 ? 'credit' : 'clear'
   return (
     <article className="min-w-0 border border-line-faint rounded-[12px] bg-surface p-[13px] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] border-line-faint shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex flex-wrap items-center gap-2.5 min-w-0">
         <div className="flex-[0_0_34px] w-8.5 h-8.5 grid place-items-center rounded-[50%] bg-[#e9f0e7] text-[#49644b] text-[16px] font-bold">
           {balance.residentName
             .split(' ')
@@ -33,6 +33,7 @@ export function BalanceCard({ balance, hostelName }) {
             </small>
           )}
         </div>
+        <div className="flex items-center gap-2 flex-none max-mobile:basis-full max-mobile:justify-end max-mobile:mt-1">
         <span
           className={`flex-none rounded-[9px] py-[7px] px-[9px] text-[16px] font-bold whitespace-nowrap [&.due]:bg-danger-soft [&.due]:text-[#a34430] [&.credit]:bg-[#e9f5eb] [&.credit]:text-[#286b3b] [&.clear]:bg-[#f0f2ef] [&.clear]:text-[#6d786f] ${state}`}
         >
@@ -43,6 +44,7 @@ export function BalanceCard({ balance, hostelName }) {
               : t('rent.filterSettled')}
         </span>
         <WhatsAppReminder balance={balance} hostelName={hostelName} />
+        </div>
       </div>
       <div className="flex justify-between gap-2 border-t border-t-[#f0f2ef] mt-3 pt-2.5 text-text-muted text-[16px] [&_span]:grid [&_span]:gap-[3px] [&_strong]:text-[17px] [&_strong]:text-[#405044]">
         {(balance.nextDueDate || balance.nextCycleDate) && (
