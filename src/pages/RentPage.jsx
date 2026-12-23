@@ -15,8 +15,21 @@ const today = () => {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
   return local.toISOString().slice(0, 10)
 }
+// How far ahead counts as "soon". Owners chase the fee a few days before the
+// cycle turns, not on the day.
+const SOON_DAYS = 7
+
+const daysUntil = (date, from) => {
+  if (!date) return null
+  const target = Date.parse(String(date).slice(0, 10))
+  const start = Date.parse(String(from).slice(0, 10))
+  if (!Number.isFinite(target) || !Number.isFinite(start)) return null
+  return Math.round((target - start) / 86400000)
+}
+
 const filters = [
   { id: 'DUE', labelKey: 'rent.filterDue' },
+  { id: 'SOON', labelKey: 'rent.filterSoon' },
   { id: 'ALL', labelKey: 'rent.filterEveryone' },
   { id: 'CREDIT', labelKey: 'rent.filterCredit' },
   { id: 'CLEAR', labelKey: 'rent.filterSettled' },
@@ -124,6 +137,11 @@ export default function RentPage() {
         const matchesFilter =
           balanceFilter === 'ALL' ||
           (balanceFilter === 'DUE' && due > 0) ||
+          (balanceFilter === 'SOON' &&
+            due > 0 &&
+            daysUntil(balance.nextCycleDate || balance.nextDueDate, today()) !== null &&
+            daysUntil(balance.nextCycleDate || balance.nextDueDate, today()) >= 0 &&
+            daysUntil(balance.nextCycleDate || balance.nextDueDate, today()) <= SOON_DAYS) ||
           (balanceFilter === 'CREDIT' && credit > 0) ||
           (balanceFilter === 'CLEAR' && due === 0 && credit === 0)
         const matchesSearch =
@@ -138,6 +156,10 @@ export default function RentPage() {
     .filter((payment) => String(payment.paymentDate).slice(0, 7) === today().slice(0, 7))
     .reduce((total, payment) => total + Number(payment.amount), 0)
   const residentsDue = balances.filter((balance) => Number(balance.amountDue) > 0).length
+  const residentsSoon = balances.filter((balance) => {
+    const days = daysUntil(balance.nextCycleDate || balance.nextDueDate, today())
+    return Number(balance.amountDue) > 0 && days !== null && days >= 0 && days <= SOON_DAYS
+  }).length
   const paymentTotal = paymentPage?.totalElements ?? 0
   const totalCredit = balances.reduce(
     (total, balance) => total + Number(balance.rentCredit),
@@ -363,6 +385,7 @@ export default function RentPage() {
               >
                 {t(filter.labelKey)}
                 {filter.id === 'DUE' && <span>{residentsDue}</span>}
+                {filter.id === 'SOON' && <span>{residentsSoon}</span>}
               </button>
             ))}
           </div>
