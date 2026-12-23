@@ -77,7 +77,7 @@ export default function RentPage() {
     setBalancePage(balanceList)
     // the server counts every resident, not just this page
     setCounts(balanceList.counts || {})
-  }, [selectedHostel, paymentsPage, balancesPage, PAGE_SIZE])
+  }, [selectedHostel, paymentsPage, balancesPage, balanceFilter, PAGE_SIZE])
 
   useEffect(() => {
     setPaymentsPage(0)
@@ -137,23 +137,13 @@ export default function RentPage() {
       .filter((balance) => {
         const due = Number(balance.amountDue)
         const credit = Number(balance.rentCredit)
-        const matchesFilter =
-          balanceFilter === 'ALL' ||
-          (balanceFilter === 'DUE' && due > 0) ||
-          (balanceFilter === 'SOON' &&
-            due === 0 &&
-            daysUntil(balance.nextCycleDate, today()) !== null &&
-            daysUntil(balance.nextCycleDate, today()) >= 0 &&
-            daysUntil(balance.nextCycleDate, today()) <= SOON_DAYS) ||
-          (balanceFilter === 'CREDIT' && credit > 0) ||
-          (balanceFilter === 'CLEAR' && due === 0 && credit === 0)
-        const matchesSearch =
+        // the filter runs in the query; filtering again here emptied the list
+        return (
           !query ||
           `${balance.residentName} ${balance.phoneNumber}`.toLowerCase().includes(query)
-        return matchesFilter && matchesSearch
+        )
       })
-      .sort((a, b) => Number(b.amountDue) - Number(a.amountDue))
-  }, [balances, balanceFilter, balanceSearch])
+  }, [balances, balanceSearch])
 
   const monthCollected = payments
     .filter((payment) => String(payment.paymentDate).slice(0, 7) === today().slice(0, 7))
@@ -357,8 +347,12 @@ export default function RentPage() {
             <p className="eyebrow text-[14px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
               {t('rent.paymentStatus')}
             </p>
-            <h2>{t('rent.whoHasDue')}</h2>
-            <p>{t('rent.balanceSummary', { count: residentsDue })}</p>
+            <h2>{balanceFilter === 'SOON' ? t('rent.whoIsDueSoon') : t('rent.whoHasDue')}</h2>
+            <p>
+              {balanceFilter === 'SOON'
+                ? t('rent.soonSummary', { count: counts.soon ?? residentsSoon })
+                : t('rent.balanceSummary', { count: residentsDue })}
+            </p>
           </div>
         </div>
         <div className="pt-0 px-[15px] pb-3.5 grid gap-[11px] compact:grid-cols-[minmax(220px,_1fr)_auto] compact:items-center">
@@ -386,7 +380,10 @@ export default function RentPage() {
                     ? 'active [.balance-filter-strip_button&]:border-[#3d7d51] [.balance-filter-strip_button&]:bg-mint-soft [.balance-filter-strip_button&]:text-forest [.balance-filter-strip_button&]:font-[650] [.balance-filter-strip_button&]:shadow-[0_3px_9px_rgba(51,_112,_67,_0.1)]'
                     : ''
                 }
-                onClick={() => setBalanceFilter(filter.id)}
+                onClick={() => {
+                  setBalanceFilter(filter.id)
+                  setBalancesPage(0)
+                }}
               >
                 {t(filter.labelKey)}
                 {filter.id === 'DUE' && <span>{counts.due ?? residentsDue}</span>}
