@@ -2,6 +2,7 @@ import { formatDate, formatMoney as money } from '../utils/formatters.js'
 import { waLink } from '../utils/whatsapp.js'
 import { Icon } from './Icon.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
+import { useFeatures } from '../hooks/useFeatures.js'
 
 export function BalanceCard({ balance, hostelName }) {
   const { t, translateCode } = useLanguage()
@@ -115,6 +116,9 @@ export function PaymentCard({ payment }) {
  */
 function WhatsAppReminder({ balance, hostelName }) {
   const { t } = useLanguage()
+  const { has } = useFeatures()
+  // not in this owner's deal - the button is not part of the product for him
+  if (!has('WHATSAPP_REMINDER')) return null
   const due = Number(balance.amountDue)
   const when = balance.nextDueDate || balance.nextCycleDate
   const message =

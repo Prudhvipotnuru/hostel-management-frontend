@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Icon } from '../components/Icon.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useHostels } from '../context/HostelContext.jsx'
+import { useFeatures } from '../hooks/useFeatures.js'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import BottomNav from '../components/BottomNav.jsx'
 import { formatLongDate } from '../utils/formatters.js'
@@ -12,13 +13,14 @@ const navigation = [
   { to: '/residents', key: 'nav.residents', icon: 'people' },
   { to: '/rooms', key: 'nav.rooms', icon: 'bed' },
   { to: '/rent', key: 'nav.rent', icon: 'receipt' },
-  { to: '/deposits', key: 'nav.deposits', icon: 'safe' },
+  { to: '/deposits', key: 'nav.deposits', icon: 'safe', feature: 'SECURITY_DEPOSITS' },
 ]
 
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { owner, logout } = useAuth()
   const { hostels, selectedHostel, selectHostel } = useHostels()
+  const { has } = useFeatures()
   const location = useLocation()
   const navigate = useNavigate()
   const { t, lang, setLang, languages } = useLanguage()
@@ -99,7 +101,7 @@ export default function AppLayout() {
           {t('nav.manage')}
         </div>
         <nav className="grid gap-[5px] max-mobile:hidden" aria-label={t('nav.main')}>
-          {navigation.map(({ to, key, icon, end }) => (
+          {navigation.filter((item) => !item.feature || has(item.feature)).map(({ to, key, icon, end }) => (
             <NavLink
               key={to}
               to={to}
