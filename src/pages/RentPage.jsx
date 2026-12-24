@@ -150,7 +150,9 @@ export default function RentPage() {
   const monthCollected = payments
     .filter((payment) => String(payment.paymentDate).slice(0, 7) === today().slice(0, 7))
     .reduce((total, payment) => total + Number(payment.amount), 0)
-  const residentsDue = balances.filter((balance) => Number(balance.amountDue) > 0).length
+  // the server counts every resident; counting the loaded page here made the
+  // summary say "5 residents" beside a badge that said 28
+  const residentsDue = counts.due ?? balances.filter((balance) => Number(balance.amountDue) > 0).length
   // Settled residents whose next cycle is about to start: the ones to ask for
   // next month's fee in advance. Anyone already behind belongs under "Has due".
   const residentsSoon = balances.filter((balance) => {
