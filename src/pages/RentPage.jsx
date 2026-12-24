@@ -392,8 +392,8 @@ export default function RentPage() {
                 }}
               >
                 {t(filter.labelKey)}
-                {filter.id === 'DUE' && <span>{counts.due ?? residentsDue}</span>}
-                {filter.id === 'SOON' && <span>{counts.soon ?? residentsSoon}</span>}
+                {filter.id === 'DUE' && !error && <span>{counts.due ?? residentsDue}</span>}
+                {filter.id === 'SOON' && !error && <span>{counts.soon ?? residentsSoon}</span>}
               </button>
             ))}
           </div>
