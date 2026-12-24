@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { api } from '../services/apiClient.js'
@@ -142,6 +143,20 @@ export default function ResidentDetailPage() {
     return periods.reduce((latest, record) => (record.periodEnd > latest ? record.periodEnd : latest), periods[0].periodEnd)
   }, [statement])
 
+  const navigate = useNavigate()
+  const hostelId = selectedHostel?.id
+
+  // Switching hostel changes whose resident this is. The id in the URL belongs
+  // to the hostel we just left, so the page would show "Resident not found"
+  // above that resident's profile. Go back to the list instead.
+  const lastHostel = useRef(hostelId)
+  useEffect(() => {
+    if (lastHostel.current !== hostelId) {
+      lastHostel.current = hostelId
+      navigate('/residents')
+    }
+  }, [hostelId, navigate])
+
   const load = useCallback(async () => {
     const [resident, paymentPage, recordPage] = await Promise.all([
       api.get(`/residents/${residentId}`, { hostelId: selectedHostel.id }),
@@ -170,7 +185,13 @@ export default function ResidentDetailPage() {
     let active = true
     setLoading(true)
     load()
-      .catch((err) => active && setError(err.message))
+      .catch((err) => {
+        if (!active) return
+        setError(err.message)
+        setDetail(null)
+        setStatement([])
+        setPayments([])
+      })
       .finally(() => active && setLoading(false))
     return () => {
       active = false

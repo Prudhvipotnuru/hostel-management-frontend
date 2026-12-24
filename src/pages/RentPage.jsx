@@ -293,7 +293,7 @@ export default function RentPage() {
       <div className="flex grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[9px] mb-3.5 max-mobile:grid-cols-[1fr] overflow-x-auto mt-0 mx-[-14px] mb-3.5 pt-0 px-3.5 pb-[5px] [scroll-snap-type:x_mandatory] compact:mt-0 compact:mx-0 compact:mb-[15px] compact:p-0 compact:[overflow:visible]">
         <div className="text-center bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-text-muted [&_span]:text-[16px] [&_small]:block [&_small]:text-text-muted [&_small]:text-[16px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[23px] [&_strong]:font-medium [&_strong]:text-forest [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
           <span>{t('rent.residentsWithDue')}</span>
-          <strong>{loading ? '…' : residentsDue}</strong>
+          <strong>{loading ? '…' : error ? '—' : residentsDue}</strong>
           <small>{t('rent.afterPayments')}</small>
         </div>
         <div className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[13px] min-w-[175px] py-[15px] px-4 [&_span]:block [&_span]:text-text-muted [&_span]:text-[16px] [&_small]:block [&_small]:text-text-muted [&_small]:text-[16px] [&_strong]:block [&_strong]:font-serif [&_strong]:text-[23px] [&_strong]:font-medium [&_strong]:text-forest [&_strong]:mt-1.5 [&_strong]:mx-0 [&_strong]:mb-[3px] flex-[0_0_175px] min-h-26 [scroll-snap-align:start] [&_strong]:wrap-anywhere compact:flex-1 compact:min-w-0 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
@@ -353,9 +353,11 @@ export default function RentPage() {
             </p>
             <h2>{balanceFilter === 'SOON' ? t('rent.whoIsDueSoon') : t('rent.whoHasDue')}</h2>
             <p>
-              {balanceFilter === 'SOON'
-                ? t('rent.soonSummary', { count: counts.soon ?? residentsSoon })
-                : t('rent.balanceSummary', { count: residentsDue })}
+              {error
+                ? t('empty.balancesUnavailable')
+                : balanceFilter === 'SOON'
+                  ? t('rent.soonSummary', { count: counts.soon ?? residentsSoon })
+                  : t('rent.balanceSummary', { count: residentsDue })}
             </p>
           </div>
         </div>
@@ -390,8 +392,8 @@ export default function RentPage() {
                 }}
               >
                 {t(filter.labelKey)}
-                {filter.id === 'DUE' && <span>{counts.due ?? residentsDue}</span>}
-                {filter.id === 'SOON' && <span>{counts.soon ?? residentsSoon}</span>}
+                {filter.id === 'DUE' && !error && <span>{counts.due ?? residentsDue}</span>}
+                {filter.id === 'SOON' && !error && <span>{counts.soon ?? residentsSoon}</span>}
               </button>
             ))}
           </div>
@@ -399,6 +401,10 @@ export default function RentPage() {
         {loading ? (
           <div className="py-[35px] px-4.5 text-center text-text-faint text-[15px]">
             {t('empty.loadingBalances')}
+          </div>
+        ) : error ? (
+          <div className="py-5.5 px-[15px] text-text-quiet text-center text-[18px]">
+            {t('empty.balancesUnavailable')}
           </div>
         ) : visibleBalances.length === 0 ? (
           <div className="py-5.5 px-[15px] text-text-quiet text-center text-[18px]">
