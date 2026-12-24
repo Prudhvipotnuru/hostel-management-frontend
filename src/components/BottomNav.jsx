@@ -1,23 +1,26 @@
 import { NavLink } from 'react-router'
 import { BedDouble, LayoutDashboard, Receipt, ShieldCheck, Users } from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
+import { useFeatures } from '../hooks/useFeatures.js'
 
 const items = [
   { to: '/', key: 'nav.shortOverview', Icon: LayoutDashboard, end: true },
   { to: '/residents', key: 'nav.shortResidents', Icon: Users },
   { to: '/rooms', key: 'nav.shortRooms', Icon: BedDouble },
   { to: '/rent', key: 'nav.shortRent', Icon: Receipt },
-  { to: '/deposits', key: 'nav.shortDeposits', Icon: ShieldCheck },
+  { to: '/deposits', key: 'nav.shortDeposits', Icon: ShieldCheck, feature: 'SECURITY_DEPOSITS' },
 ]
 
 export default function BottomNav() {
   const { t } = useLanguage()
+  const { has } = useFeatures()
+  const visible = items.filter((item) => !item.feature || has(item.feature))
   return (
     <nav
       aria-label={t('nav.main')}
       className="hidden max-mobile:flex fixed inset-x-0 bottom-0 z-30 items-stretch gap-1 border-t border-[#e3eae3] bg-[rgba(252,253,251,0.94)] px-1.5 pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-6px_24px_rgba(24,_53,_36,_0.09)] [backdrop-filter:blur(14px)]"
     >
-      {items.map(({ to, key, Icon, end }) => (
+      {visible.map(({ to, key, Icon, end }) => (
         <NavLink
           key={to}
           to={to}
