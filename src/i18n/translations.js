@@ -357,6 +357,7 @@ export const translations = {
 
     'empty.loadingResidents': 'Loading residents…',
     'empty.loadingRooms': 'Loading rooms and beds…',
+    'empty.balancesUnavailable': 'Balances could not be loaded.',
     'empty.loadingBalances': 'Loading balances…',
     'empty.loadingRentRecords': 'Loading rent records…',
     'empty.loadingPayments': 'Loading payments…',
@@ -738,6 +739,7 @@ export const translations = {
     'empty.loadingResidents': 'రెసిడెంట్స్ లోడ్ అవుతున్నారు…',
     'empty.loadingRooms': 'రూమ్స్ మరియు బెడ్స్ లోడ్ అవుతున్నాయి…',
     'empty.loadingBalances': 'బ్యాలెన్సులు లోడ్ అవుతున్నాయి…',
+    'empty.balancesUnavailable': 'బ్యాలెన్స్‌లు లోడ్ కాలేదు.',
     'empty.loadingRentRecords': 'ఫీజు రికార్డులు లోడ్ అవుతున్నాయి…',
     'empty.loadingPayments': 'పేమెంట్స్ లోడ్ అవుతున్నాయి…',
     'empty.loadingDeposits': 'రెసిడెంట్స్ లోడ్ అవుతున్నారు…',
