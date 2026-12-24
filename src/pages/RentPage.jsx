@@ -1,5 +1,6 @@
 import { BalanceCard, PaymentCard } from '../components/RentCards.jsx'
 import { formatMoney as money } from '../utils/formatters.js'
+import { fuzzyMatch } from '../utils/search.js'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Icon } from '../components/Icon.jsx'
 import ResidentPicker from '../components/ResidentPicker.jsx'
@@ -145,7 +146,7 @@ export default function RentPage() {
         // the filter runs in the query; filtering again here emptied the list
         return (
           !query ||
-          `${balance.residentName} ${balance.phoneNumber}`.toLowerCase().includes(query)
+          fuzzyMatch(`${balance.residentName} ${balance.phoneNumber}`, query)
         )
       })
   }, [balances, balanceSearch])

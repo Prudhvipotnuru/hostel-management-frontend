@@ -1,3 +1,4 @@
+import { fuzzyMatch } from '../utils/search.js'
 import { useMemo, useState } from 'react'
 import { Icon } from './Icon.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
@@ -20,7 +21,7 @@ export default function ResidentPicker({
     return residents.filter(
       (resident) =>
         !query ||
-        `${resident.fullName} ${resident.phoneNumber}`.toLowerCase().includes(query),
+        fuzzyMatch(`${resident.fullName} ${resident.phoneNumber}`, query),
     )
   }, [residents, search])
 
