@@ -6,6 +6,7 @@ import ResidentDetailPage from './pages/ResidentDetailPage.jsx'
 import RoomsPage from './pages/RoomsPage.jsx'
 import RentPage from './pages/RentPage.jsx'
 import DepositsPage from './pages/DepositsPage.jsx'
+import { RequireFeature } from './components/RequireFeature.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import CreateHostelPage from './pages/CreateHostelPage.jsx'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
@@ -52,7 +53,14 @@ const router = createBrowserRouter([
       { path: 'residents/:residentId', element: <ResidentDetailPage /> },
       { path: 'rooms', element: <RoomsPage /> },
       { path: 'rent', element: <RentPage /> },
-      { path: 'deposits', element: <DepositsPage /> },
+      {
+        path: 'deposits',
+        element: (
+          <RequireFeature feature="SECURITY_DEPOSITS">
+            <DepositsPage />
+          </RequireFeature>
+        ),
+      },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
