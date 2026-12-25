@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BedMeter } from './BedMeter.jsx'
 import { BedDouble, ChevronRight, Settings, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
@@ -48,11 +49,18 @@ export default function RoomCard({
               {t('rooms.room')} {room.roomNumber}
             </strong>
             <span className="block text-[15px] text-[#7a857b]">
-              {room.floorLabel ? `${t('rooms.floor')} ${room.floorLabel} · ` : ''}
-              {t('rooms.bedsDetail', { beds: room.bedCount, occupied: room.occupiedBeds })}
-              {' · '}
-              {freeBeds === 0 ? t('form.roomFull') : t('form.roomFree').replace('{count}', freeBeds)}
+              {room.floorLabel
+                ? /floor/i.test(room.floorLabel)
+                  ? room.floorLabel
+                  : `${t('rooms.floor')} ${room.floorLabel}`
+                : ''}
             </span>
+            <BedMeter
+              total={room.bedCount}
+              occupied={room.occupiedBeds}
+              maintenance={roomBeds.filter((bed) => bed.status === 'MAINTENANCE').length}
+              className="mt-[5px]"
+            />
           </span>
         </button>
         <button
