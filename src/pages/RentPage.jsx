@@ -1,5 +1,6 @@
 import { BalanceCard, PaymentCard } from '../components/RentCards.jsx'
 import { formatMoney as money } from '../utils/formatters.js'
+import { fuzzyMatch } from '../utils/search.js'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Icon } from '../components/Icon.jsx'
 import ResidentPicker from '../components/ResidentPicker.jsx'
@@ -51,6 +52,8 @@ export default function RentPage() {
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [saving, setSaving] = useState(false)
+  // one key per filled form: a retry or a double tap resolves to the same payment
+  const [paymentKey, setPaymentKey] = useState(() => newPaymentKey())
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [balanceFilter, setBalanceFilter] = useState('DUE')
@@ -111,12 +114,13 @@ export default function RentPage() {
       const result = await api.post(
         '/payments',
         { ...form, amount: Number(form.amount) },
-        { hostelId },
+        { hostelId, headers: { 'Idempotency-Key': paymentKey } },
       )
       setSuccess(
         `Payment recorded. ${money(result.amountDue)} due · ${money(result.rentCredit)} rent credit.`,
       )
       setShowForm(false)
+      setPaymentKey(newPaymentKey())
       setForm({
         residentId: '',
         amount: '',
@@ -142,7 +146,7 @@ export default function RentPage() {
         // the filter runs in the query; filtering again here emptied the list
         return (
           !query ||
-          `${balance.residentName} ${balance.phoneNumber}`.toLowerCase().includes(query)
+          fuzzyMatch(`${balance.residentName} ${balance.phoneNumber}`, query)
         )
       })
   }, [balances, balanceSearch])
@@ -215,7 +219,12 @@ export default function RentPage() {
             <ResidentPicker
               residents={residents}
               value={form.residentId}
-              onChange={(residentId) => setForm({ ...form, residentId })}
+              onChange={(residentId) => {
+                // the amount is almost always what he owes - type only to change it
+                const due = balances.find((b) => b.residentId === residentId)
+                const owed = due ? Number(due.amountDue) : 0
+                setForm({ ...form, residentId, amount: owed > 0 ? String(owed) : form.amount })
+              }}
               balances={balances}
             />
             <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[13px] max-mobile:grid-cols-[1fr] [.mobile-first-page_&]:grid-cols-[1fr] [.mobile-first-page_&]:gap-3 compact:[.mobile-first-page_&]:grid-cols-[repeat(2,_minmax(0,_1fr))]">
@@ -469,4 +478,9 @@ export default function RentPage() {
 
     </div>
   )
+}
+
+function newPaymentKey() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`
 }

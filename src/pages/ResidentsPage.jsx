@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../components/Icon.jsx'
+import { fuzzyMatch } from '../utils/search.js'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
@@ -259,9 +260,7 @@ export default function ResidentsPage() {
   }
 
   const visible = residents.filter((resident) =>
-    `${resident.fullName} ${resident.phoneNumber}`
-      .toLowerCase()
-      .includes(search.toLowerCase()),
+    fuzzyMatch(`${resident.fullName} ${resident.phoneNumber}`, search),
   )
   const availableBeds = beds.filter(
     (bed) => !bed.residentId && bed.status === 'AVAILABLE',
