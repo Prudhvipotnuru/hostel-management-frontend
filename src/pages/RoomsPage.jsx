@@ -27,6 +27,7 @@ export default function RoomsPage() {
   const [bedCountDraft, setBedCountDraft] = useState('')
   const [roomRentDraft, setRoomRentDraft] = useState('')
   const [roomRateDraft, setRoomRateDraft] = useState('')
+  const [roomNoteDraft, setRoomNoteDraft] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [updatingBeds, setUpdatingBeds] = useState(false)
@@ -98,6 +99,7 @@ export default function RoomsPage() {
     setEditingRoomId(room.id)
     setBedCountDraft(String(room.bedCount))
     setRoomRentDraft(room.monthlyRent == null ? '' : String(room.monthlyRent))
+    setRoomNoteDraft(room.note || '')
     setRoomRateDraft(room.dailyRate == null ? '' : String(room.dailyRate))
     setError('')
   }
@@ -137,6 +139,11 @@ export default function RoomsPage() {
       await api.patch(
         `/rooms/${room.id}/beds`,
         { bedCount: Number(bedCountDraft) },
+        { hostelId: selectedHostel.id },
+      )
+      await api.patch(
+        `/rooms/${room.id}/note`,
+        { note: roomNoteDraft.trim() || null },
         { hostelId: selectedHostel.id },
       )
       await api.patch(
@@ -341,6 +348,8 @@ export default function RoomsPage() {
                 editBedCount={editBedCount}
                 bedCountDraft={bedCountDraft}
                 setBedCountDraft={setBedCountDraft}
+                roomNoteDraft={roomNoteDraft}
+                setRoomNoteDraft={setRoomNoteDraft}
                 roomRentDraft={roomRentDraft}
                 setRoomRentDraft={setRoomRentDraft}
                 roomRateDraft={roomRateDraft}

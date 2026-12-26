@@ -12,6 +12,8 @@ export default function RoomCard({
   editBedCount,
   bedCountDraft,
   setBedCountDraft,
+  roomNoteDraft,
+  setRoomNoteDraft,
   roomRentDraft,
   setRoomRentDraft,
   roomRateDraft,
@@ -107,6 +109,15 @@ export default function RoomCard({
             deactivated and restored later.
           </p>
           <label>
+            {t('form.roomNote')}{' '}
+            <span className="text-[#8a948b] font-normal">{t('form.optional')}</span>
+            <input
+              value={roomNoteDraft ?? ''}
+              onChange={(event) => setRoomNoteDraft?.(event.target.value)}
+              placeholder={t('form.roomNotePlaceholder')}
+            />
+          </label>
+          <label>
             {t('form.monthlyRent')}{' '}
             <span className="text-[#8a948b] font-normal">{t('form.optional')}</span>
             <input
@@ -131,27 +142,30 @@ export default function RoomCard({
             />
           </label>
           <p>{t('form.roomRentHelp')}</p>
-          <label
-            className={`flex items-start gap-3 rounded-[10px] border p-3 cursor-pointer [transition:background_0.15s_ease,border-color_0.15s_ease] ${
+          <div
+            className={`flex items-start gap-3 rounded-[10px] border p-3 [transition:background_0.15s_ease,border-color_0.15s_ease] ${
               applyRentToResidents
                 ? 'border-[#9dc7a8] bg-mint-soft'
                 : 'border-[#e0e9df] bg-surface'
             }`}
           >
             <input
+              id={`apply-rent-${room.id}`}
               type="checkbox"
               className="mt-[2px] flex-none cursor-pointer accent-[#2f7a4a]"
               style={{ width: 20, height: 20 }}
               checked={Boolean(applyRentToResidents)}
               onChange={(event) => setApplyRentToResidents?.(event.target.checked)}
             />
-            <span className="text-[16px] font-[650] text-[#2b4033] leading-[1.4]">
-              {t('rooms.applyToResidents')}
-              <span className="block text-[15px] font-normal text-[#7c877c] mt-[2px]">
+            <label htmlFor={`apply-rent-${room.id}`} className="cursor-pointer !grid gap-0">
+              <span className="text-[16px] font-[650] text-[#2b4033] leading-[1.4]">
+                {t('rooms.applyToResidents')}
+              </span>
+              <span className="text-[15px] font-normal text-[#7c877c] mt-[2px]">
                 {t('rooms.applyToResidentsHint')}
               </span>
-            </span>
-          </label>
+            </label>
+          </div>
           <button
             type="button"
             onClick={() => deleteRoom?.(room)}
