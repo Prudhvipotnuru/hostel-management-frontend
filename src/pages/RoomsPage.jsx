@@ -430,10 +430,11 @@ export default function RoomsPage() {
         title={t('rooms.confirmRentTitle').replace('{room}', confirmRent?.roomNumber || '')}
         message={
           <div className="text-[16px] leading-[1.55] text-text-subtle">
-            {t('rooms.confirmRentBody')
-              .replace('{count}', String(confirmRent?.occupiedBeds || 0))
-              .replace('{from}', '₹' + Number(confirmRent?.monthlyRent || 0).toLocaleString('en-IN'))
-              .replace('{to}', '₹' + Number(roomRentDraft || 0).toLocaleString('en-IN'))}
+            {(Number(confirmRent?.monthlyRent) > 0
+              ? t('rooms.confirmRentBodyFrom')
+                  .replace('{from}', '₹' + Number(confirmRent.monthlyRent).toLocaleString('en-IN'))
+              : t('rooms.confirmRentBodyTo')
+            ).replace('{to}', '₹' + Number(roomRentDraft || 0).toLocaleString('en-IN'))}
             <span className="block mt-2 text-[#2b4033] font-[650]">
               {rentChange === 'SPLIT' ? t('rooms.confirmRentSplit') : t('rooms.confirmRentNextCycle')}
             </span>
