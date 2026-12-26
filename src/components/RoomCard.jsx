@@ -23,6 +23,8 @@ export default function RoomCard({
   deleteRoom,
   applyRentToResidents,
   setApplyRentToResidents,
+  rentChange,
+  setRentChange,
 }) {
   const { t } = useLanguage()
   const [open, setOpen] = useState(false)
@@ -166,6 +168,35 @@ export default function RoomCard({
               </span>
             </label>
           </div>
+          {applyRentToResidents && (
+            <div className="grid gap-2">
+              <span className="text-[15px] font-[650] text-[#556256]">{t('res.rentChangeWhen')}</span>
+              {[
+                ['NEXT_CYCLE', t('res.rentChangeNextCycle'), t('res.rentChangeNextCycleHint')],
+                ['SPLIT', t('res.rentChangeSplit'), t('res.rentChangeSplitHint')],
+              ].map(([value, label, hint]) => (
+                <label
+                  key={value}
+                  className={`flex items-start gap-2.5 rounded-[9px] border p-2.5 cursor-pointer !grid !grid-cols-[auto_1fr] ${
+                    rentChange === value ? 'border-[#9dc7a8] bg-mint-soft' : 'border-[#e0e9df] bg-surface'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={`rent-change-${room.id}`}
+                    className="mt-[3px] flex-none accent-[#2f7a4a]"
+                    style={{ width: 18, height: 18 }}
+                    checked={rentChange === value}
+                    onChange={() => setRentChange?.(value)}
+                  />
+                  <span className="text-[16px] font-[650] text-[#2b4033] leading-[1.35]">
+                    {label}
+                    <span className="block text-[14px] font-normal text-[#7c877c]">{hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          )}
           <div className="flex flex-col items-center gap-[6px] pt-1">
             <button
               type="button"

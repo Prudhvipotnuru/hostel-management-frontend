@@ -20,6 +20,8 @@ export default function RoomsPage() {
   const [form, setForm] = useState({ roomNumber: '', floorLabel: '', note: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
   const [editingRoomId, setEditingRoomId] = useState('')
   const [applyRentToResidents, setApplyRentToResidents] = useState(false)
+  const [rentChange, setRentChange] = useState('NEXT_CYCLE')
+  const [confirmRent, setConfirmRent] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [archivedRooms, setArchivedRooms] = useState([])
@@ -132,6 +134,14 @@ export default function RoomsPage() {
 
   async function saveBedCount(event, room) {
     event.preventDefault()
+    if (applyRentToResidents && Number(roomRentDraft) > 0 && Number(room.occupiedBeds) > 0) {
+      setConfirmRent(room)
+      return
+    }
+    await persistRoom(room)
+  }
+
+  async function persistRoom(room) {
     setUpdatingBeds(true)
     setError('')
     setSuccess('')
@@ -152,11 +162,14 @@ export default function RoomsPage() {
           monthlyRent: roomRentDraft === '' ? null : Number(roomRentDraft),
           dailyRate: roomRateDraft === '' ? null : Number(roomRateDraft),
           applyToResidents: applyRentToResidents,
+          rentChange,
         },
         { hostelId: selectedHostel.id },
       )
       setEditingRoomId('')
       setApplyRentToResidents(false)
+      setRentChange('NEXT_CYCLE')
+      setConfirmRent(null)
       setSuccess(t('rooms.settingsSaved').replace('{room}', room.roomNumber))
       await load()
     } catch (err) {
@@ -358,6 +371,8 @@ export default function RoomsPage() {
                 deleteRoom={(room) => setDeleteTarget(room)}
                 applyRentToResidents={applyRentToResidents}
                 setApplyRentToResidents={setApplyRentToResidents}
+                rentChange={rentChange}
+                setRentChange={setRentChange}
                 updatingBeds={updatingBeds}
               />
             )
@@ -409,6 +424,27 @@ export default function RoomsPage() {
           size={PAGE_SIZE}
           onChange={setPage}
         />
+
+      <ConfirmDialog
+        open={Boolean(confirmRent)}
+        title={t('rooms.confirmRentTitle').replace('{room}', confirmRent?.roomNumber || '')}
+        message={
+          <div className="text-[16px] leading-[1.55] text-text-subtle">
+            {t('rooms.confirmRentBody')
+              .replace('{count}', String(confirmRent?.occupiedBeds || 0))
+              .replace('{from}', '₹' + Number(confirmRent?.monthlyRent || 0).toLocaleString('en-IN'))
+              .replace('{to}', '₹' + Number(roomRentDraft || 0).toLocaleString('en-IN'))}
+            <span className="block mt-2 text-[#2b4033] font-[650]">
+              {rentChange === 'SPLIT' ? t('rooms.confirmRentSplit') : t('rooms.confirmRentNextCycle')}
+            </span>
+          </div>
+        }
+        confirmLabel={t('rooms.confirmRentButton')}
+        cancelLabel={t('common.cancel')}
+        busy={updatingBeds}
+        onConfirm={() => persistRoom(confirmRent)}
+        onCancel={() => setConfirmRent(null)}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
