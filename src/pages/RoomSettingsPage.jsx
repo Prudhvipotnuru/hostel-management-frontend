@@ -361,6 +361,14 @@ export default function RoomSettingsPage() {
                             </span>
                           </div>
                         ))}
+                        <div className="flex items-center justify-between gap-3 rounded-[10px] bg-[#eef7ef] border border-[#cfe3d3] px-3 py-2.5">
+                          <span className="text-[16px] font-[650] text-[#2b4033]">
+                            {t('rooms.previewTotal')}
+                          </span>
+                          <span className="text-[18px] font-[650] text-[#2b4033] tabular-nums">
+                            {inr(preview.reduce((sum, row) => sum + row.oldAmount + row.newAmount, 0))}
+                          </span>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -372,15 +380,35 @@ export default function RoomSettingsPage() {
 
         <section className="rounded-[15px] border border-[#f0d9d2] bg-[#fffaf8] p-6 mb-[15px] max-mobile:p-[17px]">
           <div className="flex flex-col items-start gap-[6px]">
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="h-[42px] rounded-[10px] py-0 px-4 inline-flex items-center justify-center gap-[8px] text-[16px] font-[650] border border-[#e3c2b8] bg-[#fdf1ee] text-[#a34430] cursor-pointer hover:bg-[#fbe6e0]"
-            >
-              <Trash2 size={17} strokeWidth={2.2} />
-              {t('rooms.deleteRoom')}
-            </button>
-            <p className="text-[15px] text-[#7c877c] max-w-[420px] m-0">{t('rooms.deleteRoomHint')}</p>
+            {occupied.length > 0 ? (
+              <>
+                <button
+                  type="button"
+                  disabled
+                  className="h-[42px] rounded-[10px] py-0 px-4 inline-flex items-center justify-center gap-[8px] text-[16px] font-[650] border border-[#e6dcd8] bg-[#f6f1ef] text-[#b3a39d] cursor-not-allowed"
+                >
+                  <Trash2 size={17} strokeWidth={2.2} />
+                  {t('rooms.deleteRoom')}
+                </button>
+                <p className="text-[15px] text-[#7c877c] max-w-[460px] m-0">
+                  {t('rooms.deleteBlocked')}
+                </p>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="h-[42px] rounded-[10px] py-0 px-4 inline-flex items-center justify-center gap-[8px] text-[16px] font-[650] border border-[#e3c2b8] bg-[#fdf1ee] text-[#a34430] cursor-pointer hover:bg-[#fbe6e0]"
+                >
+                  <Trash2 size={17} strokeWidth={2.2} />
+                  {room.hadResidents ? t('rooms.deactivateRoom') : t('rooms.deleteRoom')}
+                </button>
+                <p className="text-[15px] text-[#7c877c] max-w-[460px] m-0">
+                  {room.hadResidents ? t('rooms.deactivateHint') : t('rooms.deleteRoomHint')}
+                </p>
+              </>
+            )}
           </div>
         </section>
 
@@ -424,9 +452,9 @@ export default function RoomSettingsPage() {
 
       <ConfirmDialog
         open={confirmDelete}
-        title={t('rooms.deleteRoom')}
-        message={t('rooms.deleteRoomHint')}
-        confirmLabel={t('rooms.deleteRoom')}
+        title={room.hadResidents ? t('rooms.deactivateTitle') : t('rooms.deleteTitle')}
+        message={room.hadResidents ? t('rooms.deactivateHint') : t('rooms.deleteRoomHint')}
+        confirmLabel={room.hadResidents ? t('rooms.deactivateRoom') : t('rooms.deleteRoom')}
         cancelLabel={t('common.cancel')}
         tone="danger"
         busy={deleting}
