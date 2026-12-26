@@ -18,7 +18,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label={t('nav.main')}
-      className="hidden max-mobile:flex fixed inset-x-0 bottom-0 z-30 items-stretch gap-1 border-t border-[#e3eae3] bg-[rgba(252,253,251,0.94)] px-1.5 pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-6px_24px_rgba(24,_53,_36,_0.09)] [backdrop-filter:blur(14px)]"
+      className="hidden max-mobile:flex fixed left-3 right-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 items-center gap-[3px] rounded-[26px] border border-[rgba(255,255,255,0.75)] bg-[rgba(255,255,255,0.72)] px-1.5 py-2 shadow-[0_12px_34px_rgba(20,_45,_28,0.18),0_2px_6px_rgba(20,_45,_28,0.08)] [backdrop-filter:blur(22px)_saturate(180%)]"
     >
       {visible.map(({ to, key, Icon, end }) => (
         <NavLink
@@ -26,24 +26,18 @@ export default function BottomNav() {
           to={to}
           end={end}
           className={({ isActive }) =>
-            `relative flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-[13px] px-0.5 py-1.5 [text-decoration:none] [transition:background_0.16s,_color_0.16s] ${
+            `flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-[20px] px-0.5 py-2 [text-decoration:none] [transition:background_0.18s_ease,color_0.18s_ease,transform_0.18s_ease] ${
               isActive
-                ? 'bg-[linear-gradient(160deg,_rgba(122,_197,_137,0.24),_rgba(122,_197,_137,0.1))] text-forest'
-                : 'text-[#71806f] hover:bg-[rgba(35,_100,_66,0.06)]'
+                ? 'bg-[rgba(47,_122,_74,0.13)] text-[#1f5a37]'
+                : 'text-[#6d7b6e] active:scale-[0.96]'
             }`
           }
         >
           {({ isActive }) => (
             <>
+              <Icon size={22} strokeWidth={isActive ? 2.5 : 1.9} />
               <span
-                aria-hidden="true"
-                className={`absolute top-0 h-[3px] w-7 rounded-b-full [transition:opacity_0.16s] ${
-                  isActive ? 'bg-[#3f8b58] opacity-100' : 'opacity-0'
-                }`}
-              />
-              <Icon size={21} strokeWidth={isActive ? 2.4 : 1.9} />
-              <span
-                className={`w-full truncate text-center text-[13px] leading-[1.15] ${
+                className={`w-full truncate text-center text-[11.5px] leading-[1.15] tracking-[-0.1px] ${
                   isActive ? 'font-[750]' : 'font-[600]'
                 }`}
               >

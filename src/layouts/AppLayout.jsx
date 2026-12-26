@@ -197,7 +197,7 @@ export default function AppLayout() {
         />
       )}
 
-      <main className="w-[calc(100%_-_264px)] ml-66 min-h-[100vh] flex flex-col max-mobile:pb-[72px] max-tablet:w-[calc(100%_-_230px)] max-tablet:ml-57.5 max-mobile:w-full max-mobile:ml-0 wide:w-[calc(100%_-_276px)] wide:ml-69">
+      <main className="w-[calc(100%_-_264px)] ml-66 min-h-[100vh] flex flex-col max-mobile:pb-[92px] max-tablet:w-[calc(100%_-_230px)] max-tablet:ml-57.5 max-mobile:w-full max-mobile:ml-0 wide:w-[calc(100%_-_276px)] wide:ml-69">
         <header className="h-17 [border-bottom:1px_solid_rgba(222,_232,_224,_0.9)] bg-[rgba(249,_251,_248,_0.82)] flex items-center justify-between py-0 px-[clamp(20px,_4vw,_54px)] sticky [top:0] z-10 [backdrop-filter:blur(16px)] max-tablet:py-0 max-tablet:px-[25px] max-mobile:h-15 max-mobile:py-0 max-mobile:px-[15px] max-mobile:justify-start max-mobile:gap-[13px] shadow-[0_3px_16px_rgba(34,_54,_41,_0.025)]">
           <button
             className="hidden max-mobile:block max-mobile:border-0 max-mobile:[background:none] max-mobile:text-[#526153] max-mobile:text-[24px] max-mobile:p-1"
