@@ -70,6 +70,7 @@ export default function ResidentDetailPage() {
   const [freeRooms, setFreeRooms] = useState([])
   const [pickedRoom, setPickedRoom] = useState('')
   const [moveRent, setMoveRent] = useState('')
+  const [moveRentChange, setMoveRentChange] = useState('NEXT_CYCLE')
   const [moving, setMoving] = useState(false)
   const [moveError, setMoveError] = useState('')
   const [movedTo, setMovedTo] = useState('')
@@ -222,6 +223,7 @@ export default function ResidentDetailPage() {
     setMoveError('')
     setPickedRoom('')
     setMoveRent('')
+    setMoveRentChange('NEXT_CYCLE')
     try {
       const rows = await api.get('/beds', { hostelId: selectedHostel.id })
       setFreeRooms(roomsFrom(rows || []))
@@ -240,7 +242,10 @@ export default function ResidentDetailPage() {
     setMoveError('')
     try {
       const payload = { bedId: bed.id }
-      if (Number(moveRent) > 0) payload.newMonthlyRent = Number(moveRent)
+      if (Number(moveRent) > 0) {
+        payload.newMonthlyRent = Number(moveRent)
+        payload.rentChange = moveRentChange
+      }
       await api.post(`/residents/${residentId}/room-changes`, payload, {
         hostelId: selectedHostel.id,
       })
@@ -640,6 +645,38 @@ export default function ResidentDetailPage() {
                 {t('res.newRentHint')}
               </span>
             </label>
+
+            {Number(moveRent) > 0 && (
+              <div className="mt-3 grid gap-2">
+                <span className="text-[15px] font-[650] text-[#556256]">
+                  {t('res.rentChangeWhen')}
+                </span>
+                {[
+                  ['NEXT_CYCLE', t('res.rentChangeNextCycle'), t('res.rentChangeNextCycleHint')],
+                  ['SPLIT', t('res.rentChangeSplit'), t('res.rentChangeSplitHint')],
+                ].map(([value, label, hint]) => (
+                  <label
+                    key={value}
+                    className={`flex items-start gap-2.5 rounded-[9px] border p-2.5 cursor-pointer ${
+                      moveRentChange === value ? 'border-[#9dc7a8] bg-mint-soft' : 'border-[#e0e9df] bg-surface'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="rentChange"
+                      className="mt-[3px] flex-none accent-[#2f7a4a]"
+                      style={{ width: 18, height: 18 }}
+                      checked={moveRentChange === value}
+                      onChange={() => setMoveRentChange(value)}
+                    />
+                    <span className="text-[16px] font-[650] text-[#2b4033] leading-[1.35]">
+                      {label}
+                      <span className="block text-[14px] font-normal text-[#7c877c]">{hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
 
             {moveError && (
               <p className="text-[16px] font-[650] text-[#a1442f] mt-3 mb-0">{moveError}</p>
