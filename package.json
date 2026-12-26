@@ -11,7 +11,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "format": "prettier --write src",
-    "format:check": "prettier --check src"
+    "format:check": "prettier --check src",
+    "test": "node --test src/**/*.test.js"
   },
   "dependencies": {
     "lucide-react": "^1.93.0",
