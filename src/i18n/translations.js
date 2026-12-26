@@ -155,7 +155,7 @@ export const translations = {
     'res.rentChangeSplit': 'From the move date',
     'res.rentChangeSplitHint': 'This month is split - old rent for the days before the move, new rent after.',
     'res.newRentOptional': 'New monthly rent (optional)',
-    'res.newRentHint': 'Leave empty to keep the same rent. A change starts from the next cycle, never mid-month.',
+    'res.newRentHint': 'Leave empty to keep the same rent.',
     'res.confirmCheckInTitle': 'Check in {name}?',
     'res.confirmCheckInButton': 'Yes, check in',
     'res.summaryWhere': 'Room and bed',
