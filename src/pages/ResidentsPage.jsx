@@ -41,6 +41,7 @@ export default function ResidentsPage() {
   const [showForm, setShowForm] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [hostelDailyRate, setHostelDailyRate] = useState('')
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [checkoutResident, setCheckoutResident] = useState(null)
@@ -52,6 +53,8 @@ export default function ResidentsPage() {
     cycleDay: '1',
     monthlyRent: '',
     dailyRate: '',
+    billingMode: 'MONTHLY',
+    stayDays: '',
   })
   const [rentPreview, setRentPreview] = useState(null)
   const [rentSaving, setRentSaving] = useState(false)
@@ -103,10 +106,17 @@ export default function ResidentsPage() {
       .then(([, hostels]) => {
         if (!active) return
         const current = hostels.find((item) => item.id === selectedHostel.id)
+        setHostelDailyRate(current?.defaultDailyRate ?? '')
         setForm((prev) => ({
           ...prev,
           monthlyRent: current?.defaultMonthlyRent ?? '',
-          dailyRate: current?.defaultDailyRate ?? '',
+          // the per-day figure for a part month: the hostel's proration rate,
+          // or the monthly fee divided by 30
+          dailyRate:
+            current?.defaultProrationRate ??
+            (Number(current?.defaultMonthlyRent) > 0
+              ? (Number(current.defaultMonthlyRent) / 30).toFixed(2)
+              : ''),
         }))
         setError('')
       })
@@ -135,6 +145,11 @@ export default function ResidentsPage() {
       monthlyRent: Number(form.monthlyRent),
       dailyRate: Number(form.dailyRate),
       cycleDay: form.billingMethod === 'CUSTOM_DAY' ? Number(form.cycleDay) : null,
+      stayDays: form.billingMode === 'DAILY' ? Number(form.stayDays) : null,
+      prorationAmount:
+        form.prorationAmount === null || form.prorationAmount === undefined || form.prorationAmount === ''
+          ? null
+          : Number(form.prorationAmount),
     }
     try {
       await api.post('/residents', payload, { hostelId: selectedHostel.id })
@@ -312,6 +327,7 @@ export default function ResidentsPage() {
           pickRoom={pickRoom}
           saving={saving}
           onSubmit={checkIn}
+          hostelDailyRate={hostelDailyRate}
         />
       )}
       <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 min-h-0 max-mobile:min-h-97.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden max-mobile:rounded-[13px]">
@@ -404,7 +420,9 @@ export default function ResidentsPage() {
                           : `${t('res.joiningDate')} · ${resident.cycleDay}`}
                     </td>
                     <td className="font-[650] text-[#39453b]">
-                      ₹{Number(resident.monthlyRent || 0).toLocaleString('en-IN')}
+                      {resident.billingMode === 'DAILY'
+                        ? `₹${Number(resident.dailyRate || 0).toLocaleString('en-IN')}/day`
+                        : `₹${Number(resident.monthlyRent || 0).toLocaleString('en-IN')}`}
                     </td>
                     <td>
                       <span

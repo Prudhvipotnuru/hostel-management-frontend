@@ -65,6 +65,7 @@ export default function ResidentDetailPage() {
   const [moveOpen, setMoveOpen] = useState(false)
   const [freeRooms, setFreeRooms] = useState([])
   const [pickedRoom, setPickedRoom] = useState('')
+  const [moveRent, setMoveRent] = useState('')
   const [moving, setMoving] = useState(false)
   const [moveError, setMoveError] = useState('')
   const [movedTo, setMovedTo] = useState('')
@@ -201,6 +202,7 @@ export default function ResidentDetailPage() {
   async function openMove() {
     setMoveError('')
     setPickedRoom('')
+    setMoveRent('')
     try {
       const rows = await api.get('/beds', { hostelId: selectedHostel.id })
       setFreeRooms(roomsFrom(rows || []))
@@ -218,11 +220,11 @@ export default function ResidentDetailPage() {
     setMoving(true)
     setMoveError('')
     try {
-      await api.post(
-        `/residents/${residentId}/room-changes`,
-        { bedId: bed.id },
-        { hostelId: selectedHostel.id },
-      )
+      const payload = { bedId: bed.id }
+      if (Number(moveRent) > 0) payload.newMonthlyRent = Number(moveRent)
+      await api.post(`/residents/${residentId}/room-changes`, payload, {
+        hostelId: selectedHostel.id,
+      })
       setMoveOpen(false)
       setMovedTo(`${room.roomNumber} · ${bed.bedLabel}`)
       await load()
@@ -418,11 +420,13 @@ export default function ResidentDetailPage() {
                         onChange={(e) => setTerms({ ...terms, cycleDay: e.target.value })} />
                     </label>
                   )}
-                  <label className="grid gap-1">
-                    <span className={LABEL}>{t('form.monthlyRent')}</span>
-                    <input className={INPUT} type="number" min="0" step="0.01" value={terms.monthlyRent}
-                      onChange={(e) => setTerms({ ...terms, monthlyRent: e.target.value })} />
-                  </label>
+                  {detail.billingMode !== 'DAILY' && (
+                    <label className="grid gap-1">
+                      <span className={LABEL}>{t('form.monthlyRent')}</span>
+                      <input className={INPUT} type="number" min="0" step="0.01" value={terms.monthlyRent}
+                        onChange={(e) => setTerms({ ...terms, monthlyRent: e.target.value })} />
+                    </label>
+                  )}
                   <label className="grid gap-1">
                     <span className={LABEL}>{t('form.dailyRate')}</span>
                     <input className={INPUT} type="number" min="0" step="0.01" value={terms.dailyRate}
@@ -442,7 +446,13 @@ export default function ResidentDetailPage() {
                         : t('res.noDue')}
                   </Field>
                   <Field label={t('res.amountDue')}>{money(detail.amountDue)}</Field>
-                  <Field label={t('form.monthlyRent')}>{money(detail.monthlyRent)}</Field>
+                  {detail.billingMode === 'DAILY' ? (
+                    <Field label={t('res.dailyRateLabel')}>
+                      {money(detail.dailyRate)} / {t('res.perDay')}
+                    </Field>
+                  ) : (
+                    <Field label={t('form.monthlyRent')}>{money(detail.monthlyRent)}</Field>
+                  )}
                   <Field label={t('res.rentCreditLabel')}>{money(detail.rentCredit)}</Field>
                   <Field label={t('res.totalRent')}>{money(detail.totalRent)}</Field>
                   <Field label={t('res.totalPaid')}>{money(detail.totalPaid)}</Field>
@@ -543,6 +553,22 @@ export default function ResidentDetailPage() {
                 ))}
               </div>
             )}
+
+            <label className="block mt-4 text-[16px] font-[650] text-[#556256]">
+              {t('res.newRentOptional')}
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={moveRent}
+                onChange={(event) => setMoveRent(event.target.value)}
+                placeholder={String(terms.monthlyRent || '')}
+                className="block w-full mt-[5px] min-h-11 py-2 px-2.5 border border-[#dce5da] rounded-[7px] text-[18px] font-normal"
+              />
+              <span className="block text-[15px] font-normal text-[#7c877c] mt-[4px]">
+                {t('res.newRentHint')}
+              </span>
+            </label>
 
             {moveError && (
               <p className="text-[16px] font-[650] text-[#a1442f] mt-3 mb-0">{moveError}</p>

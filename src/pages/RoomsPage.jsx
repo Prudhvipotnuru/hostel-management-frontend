@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Icon } from '../components/Icon.jsx'
 import RoomCard from '../components/RoomCard.jsx'
+import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
@@ -16,8 +17,13 @@ export default function RoomsPage() {
   const [rooms, setRooms] = useState([])
   const [beds, setBeds] = useState([])
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ roomNumber: '', floorLabel: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
+  const [form, setForm] = useState({ roomNumber: '', floorLabel: '', note: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
   const [editingRoomId, setEditingRoomId] = useState('')
+  const [applyRentToResidents, setApplyRentToResidents] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+  const [archivedRooms, setArchivedRooms] = useState([])
+  const [showArchived, setShowArchived] = useState(false)
   const [bedCountDraft, setBedCountDraft] = useState('')
   const [roomRentDraft, setRoomRentDraft] = useState('')
   const [roomRateDraft, setRoomRateDraft] = useState('')
@@ -28,13 +34,15 @@ export default function RoomsPage() {
   const [success, setSuccess] = useState('')
 
   const load = useCallback(async () => {
-    const [roomPage, bedList] = await Promise.all([
+    const [roomPage, bedList, archivedPage] = await Promise.all([
       api.get(`/rooms?page=${page}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
       api.get('/beds', { hostelId: selectedHostel.id }),
+      api.get('/rooms?archived=true&size=50', { hostelId: selectedHostel.id }),
     ])
     setRooms(roomPage.content || [])
     setRoomPage(roomPage)
     setBeds(bedList)
+    setArchivedRooms(archivedPage?.content || [])
   }, [selectedHostel, page, PAGE_SIZE])
 
   useEffect(() => {
@@ -68,13 +76,14 @@ export default function RoomsPage() {
         {
           roomNumber: form.roomNumber,
           floorLabel: form.floorLabel,
+          note: form.note,
           bedCount: Number(form.bedCount),
           monthlyRent: form.monthlyRent === '' ? null : Number(form.monthlyRent),
           dailyRate: form.dailyRate === '' ? null : Number(form.dailyRate),
         },
         { hostelId: selectedHostel.id },
       )
-      setForm({ roomNumber: '', floorLabel: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
+      setForm({ roomNumber: '', floorLabel: '', note: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
       setShowForm(false)
       setSuccess(t('empty.roomCreated'))
       await load()
@@ -93,6 +102,32 @@ export default function RoomsPage() {
     setError('')
   }
 
+  async function restoreRoom(room) {
+    try {
+      await api.patch(`/rooms/${room.id}/restore`, {}, { hostelId: selectedHostel.id })
+      setSuccess(t('rooms.restored').replace('{room}', room.roomNumber))
+      await load()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  async function confirmDeleteRoom() {
+    const room = deleteTarget
+    if (!room) return
+    setDeleting(true)
+    try {
+      const result = await api.delete(`/rooms/${room.id}`, { hostelId: selectedHostel.id })
+      setSuccess(result?.archived ? t('rooms.archived') : t('rooms.deleted'))
+      setDeleteTarget(null)
+      await load()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   async function saveBedCount(event, room) {
     event.preventDefault()
     setUpdatingBeds(true)
@@ -109,10 +144,12 @@ export default function RoomsPage() {
         {
           monthlyRent: roomRentDraft === '' ? null : Number(roomRentDraft),
           dailyRate: roomRateDraft === '' ? null : Number(roomRateDraft),
+          applyToResidents: applyRentToResidents,
         },
         { hostelId: selectedHostel.id },
       )
       setEditingRoomId('')
+      setApplyRentToResidents(false)
       setSuccess(t('rooms.settingsSaved').replace('{room}', room.roomNumber))
       await load()
     } catch (err) {
@@ -126,6 +163,9 @@ export default function RoomsPage() {
   const availableBeds = beds.filter(
     (bed) => !bed.residentId && bed.status === 'AVAILABLE',
   ).length
+
+  const blocked = deleteTarget && Number(deleteTarget.occupiedBeds) > 0
+  const archived = deleteTarget && !blocked && Boolean(deleteTarget.hadResidents)
 
   return (
     <div className="page-content feature-page mobile-first-page w-[min(1320px,_100%)] my-0 mx-auto pt-9.5 px-[clamp(20px,_4vw,_54px)] pb-12 flex-1 max-tablet:pl-[25px] max-tablet:pr-[25px] max-mobile:pt-[23px] max-mobile:px-[15px] max-mobile:pb-8.5 compact:pt-7.5 compact:px-7 compact:pb-10.5 wide:pl-14 wide:pr-14">
@@ -195,6 +235,16 @@ export default function RoomsPage() {
                     setForm({ ...form, floorLabel: event.target.value })
                   }
                   placeholder={t('form.floorPlaceholder')}
+                />
+              </label>
+              <label>
+                {t('form.roomNote')}{' '}
+                <span className="text-text-ghost font-normal ml-[3px]">{t('form.optional')}</span>
+                <input
+                  value={form.note}
+                  onChange={(event) => setForm({ ...form, note: event.target.value })}
+                  placeholder={t('form.roomNotePlaceholder')}
+                  maxLength={120}
                 />
               </label>
             </div>
@@ -296,12 +346,53 @@ export default function RoomsPage() {
                 roomRateDraft={roomRateDraft}
                 setRoomRateDraft={setRoomRateDraft}
                 saveBedCount={saveBedCount}
+                deleteRoom={(room) => setDeleteTarget(room)}
+                applyRentToResidents={applyRentToResidents}
+                setApplyRentToResidents={setApplyRentToResidents}
                 updatingBeds={updatingBeds}
               />
             )
           })}
         </div>
       )}
+        {archivedRooms.length > 0 && (
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={() => setShowArchived((v) => !v)}
+              className="text-[16px] font-[650] text-[#556256] bg-transparent border-0 p-0 cursor-pointer underline"
+            >
+              {showArchived
+                ? t('rooms.hideDeactivated')
+                : t('rooms.showDeactivated').replace('{count}', String(archivedRooms.length))}
+            </button>
+            {showArchived && (
+              <div className="grid gap-2 mt-3">
+                {archivedRooms.map((room) => (
+                  <div
+                    key={room.id}
+                    className="flex items-center justify-between gap-3 rounded-[11px] border border-line-soft bg-[#f7f9f7] px-4 py-3"
+                  >
+                    <span className="text-[17px] font-[650] text-[#556256]">
+                      {t('rooms.room')} {room.roomNumber}
+                      <span className="block text-[15px] font-normal text-[#7c877c]">
+                        {t('rooms.deactivatedHint')}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => restoreRoom(room)}
+                      className="h-[38px] rounded-[9px] px-4 text-[16px] font-[650] border border-[#caddcc] bg-[#f6faf6] text-[#2a6940] cursor-pointer"
+                    >
+                      {t('rooms.restore')}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         <Pager
           page={roomPage?.page ?? 0}
           totalPages={roomPage?.totalPages ?? 0}
@@ -309,6 +400,30 @@ export default function RoomsPage() {
           size={PAGE_SIZE}
           onChange={setPage}
         />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={
+          blocked
+            ? t('rooms.cannotDeleteTitle')
+            : archived
+              ? t('rooms.deactivateTitle')
+              : t('rooms.deleteTitle')
+        }
+        message={
+          blocked
+            ? t('rooms.cannotDeleteMessage').replace('{room}', deleteTarget?.roomNumber || '')
+            : archived
+              ? t('rooms.deactivateMessage').replace('{room}', deleteTarget?.roomNumber || '')
+              : t('rooms.deleteMessage').replace('{room}', deleteTarget?.roomNumber || '')
+        }
+        confirmLabel={archived ? t('rooms.deactivate') : t('rooms.delete')}
+        cancelLabel={blocked ? t('common.close') : t('common.cancel')}
+        tone={blocked ? 'default' : 'danger'}
+        busy={deleting}
+        onConfirm={blocked ? undefined : confirmDeleteRoom}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }
