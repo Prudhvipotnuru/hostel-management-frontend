@@ -93,7 +93,7 @@ export default function RoomSettingsPage() {
           .filter(
             (r) =>
               String(r.residentId) === String(bed.residentId) &&
-              r.recordType === 'CYCLE_RENT' &&
+              (r.recordType === 'CYCLE_RENT' || r.recordType === 'PRORATION') &&
               r.periodStart <= today &&
               today < r.periodEnd,
           )
@@ -101,7 +101,13 @@ export default function RoomSettingsPage() {
         if (!cycle) return null
         const oldDays = daysBetween(cycle.periodStart, today)
         const newDays = daysBetween(today, cycle.periodEnd)
-        const oldMonthly = Number(cycle.amount) || 0
+        // a PRORATION record is a part of a month, so its amount is not the
+        // monthly rent - scale it back up before dividing by 30
+        const periodDays = daysBetween(cycle.periodStart, cycle.periodEnd)
+        const oldMonthly =
+          cycle.recordType === 'PRORATION' && periodDays > 0
+            ? (Number(cycle.amount) / periodDays) * 30
+            : Number(cycle.amount) || 0
         return {
           name: bed.residentName || bed.bedLabel,
           oldDays,
@@ -253,22 +259,26 @@ export default function RoomSettingsPage() {
             <input
               id="apply-rent"
               type="checkbox"
-              className="mt-[2px] flex-none cursor-pointer accent-[#2f7a4a]"
+              disabled={occupied.length === 0}
+              className={`mt-[2px] flex-none accent-[#2f7a4a] ${occupied.length === 0 ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
               style={{ width: 20, height: 20 }}
-              checked={applyRent}
+              checked={applyRent && occupied.length > 0}
               onChange={(e) => setApplyRent(e.target.checked)}
             />
-            <label htmlFor="apply-rent" className="cursor-pointer !grid gap-0">
-              <span className="text-[16px] font-[650] text-[#2b4033] leading-[1.4]">
+            <label
+              htmlFor="apply-rent"
+              className={`!grid gap-0 ${occupied.length === 0 ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+            >
+              <span className={`text-[16px] font-[650] leading-[1.4] ${occupied.length === 0 ? 'text-[#8d998e]' : 'text-[#2b4033]'}`}>
                 {t('rooms.applyToResidents')}
               </span>
               <span className="text-[15px] font-normal text-[#7c877c] mt-[2px]">
-                {t('rooms.applyToResidentsHint')}
+                {occupied.length === 0 ? t('rooms.applyNoResidents') : t('rooms.applyToResidentsHint')}
               </span>
             </label>
           </div>
 
-          {applyRent && (
+          {applyRent && occupied.length > 0 && (
             <div className="grid gap-2 mt-3 max-w-[560px]">
               <span className="text-[15px] font-[650] text-[#556256]">{t('res.rentChangeWhen')}</span>
               {[
@@ -298,7 +308,7 @@ export default function RoomSettingsPage() {
             </div>
           )}
 
-          {applyRent && rentChange === 'SPLIT' && (
+          {applyRent && occupied.length > 0 && rentChange === 'SPLIT' && (
             <div className="mt-3 max-w-[560px]">
               <button
                 type="button"
