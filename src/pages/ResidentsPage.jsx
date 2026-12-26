@@ -7,7 +7,8 @@ import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import Pager from '../components/Pager.jsx'
 import { usePageSize } from '../hooks/usePageSize.js'
-import CheckInForm, { billFor } from '../components/CheckInForm.jsx'
+import CheckInForm from '../components/CheckInForm.jsx'
+import { billFor } from '../utils/billing.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -194,6 +195,28 @@ export default function ResidentsPage() {
       setSaving(false)
     }
   }
+
+  // what the checkout date does to the period he is in, before he commits
+  const checkoutSettlement = (() => {
+    if (!checkoutResident || !checkoutDate) return null
+    const rows = rentRecords.filter((r) => r.residentId === checkoutResident.id)
+    const covering = rows
+      .filter((r) => r.periodStart <= checkoutDate && checkoutDate < r.periodEnd)
+      .sort((a, b) => String(b.periodStart).localeCompare(String(a.periodStart)))[0]
+    if (!covering) return null
+    const days = Math.round(
+      (new Date(checkoutDate + 'T00:00:00') - new Date(covering.periodStart + 'T00:00:00')) / 86400000,
+    )
+    if (days <= 0) return null
+    const rate = checkoutResident.billingMode === 'DAILY'
+      ? Number(checkoutResident.dailyRate) || 0
+      : (Number(checkoutResident.monthlyRent) || 0) / 30
+    const now = Math.round(days * rate * 100) / 100
+    const was = Number(covering.amount) || 0
+    if (Math.abs(now - was) < 0.005) return null
+    const inr = (n) => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })
+    return { days, was: inr(was), now: inr(now), diff: Math.round((was - now) * 100) / 100 }
+  })()
 
   async function confirmCheckout() {
     if (!checkoutResident) return
@@ -431,11 +454,13 @@ export default function ResidentsPage() {
                       )}
                     </td>
                     <td>
-                      {resident.billingMethod === 'CUSTOM_DAY'
-                        ? `Every ${resident.cycleDay}`
-                        : resident.billingMethod === 'FIRST_OF_MONTH'
-                          ? '1st of month'
-                          : `${t('res.joiningDate')} · ${resident.cycleDay}`}
+                      {resident.billingMode === 'DAILY'
+                        ? t('res.dailyStay')
+                        : resident.billingMethod === 'CUSTOM_DAY'
+                          ? `Every ${resident.cycleDay}`
+                          : resident.billingMethod === 'FIRST_OF_MONTH'
+                            ? '1st of month'
+                            : `${t('res.joiningDate')} · ${resident.cycleDay}`}
                     </td>
                     <td className="font-[650] text-[#39453b]">
                       {resident.billingMode === 'DAILY'
@@ -524,6 +549,19 @@ export default function ResidentsPage() {
                 onChange={(e) => setCheckoutDate(e.target.value)}
               />
             </label>
+            {checkoutSettlement && (
+              <div className="my-3 mx-0 py-3 px-[13px] bg-[#eef7ef] border border-[#cfe3d3] rounded-[11px] text-[16px] text-[#2b4033] leading-[1.5]">
+                {t('res.checkoutSettle')
+                  .replace('{days}', String(checkoutSettlement.days))
+                  .replace('{was}', checkoutSettlement.was)
+                  .replace('{now}', checkoutSettlement.now)}
+                {checkoutSettlement.diff > 0 && (
+                  <span className="block text-[15px] text-[#3f5a45] mt-[4px]">
+                    {t('res.checkoutSettleCredit').replace('{amount}', checkoutSettlement.diff)}
+                  </span>
+                )}
+              </div>
+            )}
             <div className="my-4 mx-0 py-3 px-[13px] bg-[#f5f8f3] border border-[#e7eee4] rounded-[11px] [&_span]:block [&_strong]:block [&_small]:block [&_span]:text-[14px] [&_span]:text-[#7f8b80] [&_strong]:text-[19px] [&_strong]:text-[#3a493c] [&_strong]:my-[5px] [&_strong]:mx-0 [&_small]:text-[14px] [&_small]:text-[#8b958b] [&_small]:leading-[1.5]">
               <span>{t('residents.outstandingRecords')}</span>
               <strong>
