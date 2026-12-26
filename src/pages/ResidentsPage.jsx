@@ -7,7 +7,8 @@ import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import Pager from '../components/Pager.jsx'
 import { usePageSize } from '../hooks/usePageSize.js'
-import CheckInForm from '../components/CheckInForm.jsx'
+import CheckInForm, { billFor } from '../components/CheckInForm.jsx'
+import ConfirmDialog from '../components/ConfirmDialog.jsx'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -42,6 +43,7 @@ export default function ResidentsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [hostelDailyRate, setHostelDailyRate] = useState('')
+  const [pendingCheckIn, setPendingCheckIn] = useState(null)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [checkoutResident, setCheckoutResident] = useState(null)
@@ -131,10 +133,8 @@ export default function ResidentsPage() {
     }
   }, [load, selectedHostel])
 
-  async function checkIn(event) {
+  function checkIn(event) {
     event.preventDefault()
-    setSaving(true)
-    setError('')
     const payload = {
       ...form,
       bedId: form.bedId || null,
@@ -151,8 +151,22 @@ export default function ResidentsPage() {
           ? null
           : Number(form.prorationAmount),
     }
+    const pickedRoom = rooms.find((room) => room.roomId === form.roomId)
+    const pickedBed = pickedRoom?.free.find((bed) => bed.id === form.bedId)
+    const where = pickedRoom
+      ? `${t('res.roomLabel')} ${pickedRoom.roomNumber}${pickedBed ? ` · ${pickedBed.bedLabel}` : ''}`
+      : ''
+    setPendingCheckIn({ payload, where })
+  }
+
+  async function confirmCheckIn() {
+    const payload = pendingCheckIn?.payload
+    if (!payload) return
+    setSaving(true)
+    setError('')
     try {
       await api.post('/residents', payload, { hostelId: selectedHostel.id })
+      setPendingCheckIn(null)
       setShowForm(false)
       setForm((prev) => ({
         fullName: '',
@@ -166,6 +180,10 @@ export default function ResidentsPage() {
         bedId: '',
         billingMethod: 'JOINING_DATE',
         cycleDay: '1',
+        billingMode: 'MONTHLY',
+        stayDays: '',
+        prorationAmount: null,
+        previewed: false,
         monthlyRent: prev.monthlyRent,
         dailyRate: prev.dailyRate,
       }))
@@ -743,6 +761,63 @@ export default function ResidentsPage() {
             </form>
           </section>
         </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(pendingCheckIn)}
+        title={t('res.confirmCheckInTitle').replace('{name}', pendingCheckIn?.payload?.fullName || '')}
+        message={<CheckInSummary form={form} where={pendingCheckIn?.where} />}
+        confirmLabel={t('res.confirmCheckInButton')}
+        cancelLabel={t('common.cancel')}
+        busy={saving}
+        onConfirm={confirmCheckIn}
+        onCancel={() => setPendingCheckIn(null)}
+      />
+    </div>
+  )
+}
+
+/** What the check-in is about to write: who, where, and what the first bill costs. */
+function CheckInSummary({ form, where }) {
+  const { t } = useLanguage()
+  const daily = form.billingMode === 'DAILY'
+  const days = Number(form.stayDays) || 0
+  const rate = Number(form.dailyRate) || 0
+  const bill = daily ? null : billFor(form, form.billingMethod, Number(form.cycleDay) || 1)
+  const proration = form.prorationAmount === null || form.prorationAmount === undefined || form.prorationAmount === ''
+    ? (bill?.proration ?? 0)
+    : Number(form.prorationAmount)
+  const total = daily ? days * rate : proration + (bill?.monthly ?? 0)
+  const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+
+  const Row = ({ label, value }) => (
+    <div className="flex justify-between gap-3 text-[16px] py-[3px]">
+      <span className="text-text-muted">{label}</span>
+      <span className="font-[650] text-[#2b4033] text-right">{value}</span>
+    </div>
+  )
+
+  return (
+    <div className="mt-1">
+      <Row label={t('res.summaryWhere')} value={where || t('res.summaryNoBed')} />
+      <Row label={t('res.summaryJoined')} value={form.joinedOn} />
+      {daily ? (
+        <>
+          <Row label={t('res.summaryBilling')} value={`${t('form.modeDaily')} · ${days} ${t('res.summaryDays')}`} />
+          <Row label={t('res.summaryTotal')} value={`${money(rate)} × ${days} = ${money(total)}`} />
+        </>
+      ) : (
+        <>
+          <Row label={t('res.summaryBilling')} value={t('form.modeMonthly')} />
+          {proration > 0 && <Row label={t('res.summaryProration')} value={money(proration)} />}
+          <Row label={t('form.firstMonth')} value={money(bill?.monthly ?? 0)} />
+          <Row label={t('res.summaryTotal')} value={money(total)} />
+        </>
+      )}
+      {!daily && !form.previewed && (
+        <p className="mt-2.5 mb-0 text-[15px] text-[#8a5a10] bg-[#fdf3dd] rounded-[9px] px-3 py-2">
+          {t('res.summaryPreviewHint')}
+        </p>
       )}
     </div>
   )
