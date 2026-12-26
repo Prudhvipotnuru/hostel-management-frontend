@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Trash2 } from 'lucide-react'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { formatDate, formatMoney as money } from '../utils/formatters.js'
+import ConfirmDialog from '../components/ConfirmDialog.jsx'
 
 const CARD =
   'rounded-[15px] border border-line-soft bg-[rgba(255,_255,_255,0.94)] p-4 shadow-[0_3px_12px_rgba(31,_60,_41,0.04)]'
@@ -19,6 +20,10 @@ const BTN_GHOST =
   'min-h-12 rounded-[10px] px-4 text-[16px] font-[650] border border-line bg-surface text-ink'
 
 function Field({ label, children }) {
+  const hasMoney = detail
+    ? Number(detail.totalPaid) > 0 || Number(detail.depositBalance) > 0
+    : false
+
   return (
     <div>
       <span className={LABEL}>{label}</span>
@@ -145,6 +150,21 @@ export default function ResidentDetailPage() {
   }, [statement])
 
   const navigate = useNavigate()
+  async function removeResident() {
+    setDeleting(true)
+    try {
+      await api.delete(`/residents/${residentId}`, { hostelId: selectedHostel.id })
+      navigate('/residents')
+    } catch (error) {
+      setNotice(error.message || String(error))
+      setDeleteOpen(false)
+    } finally {
+      setDeleting(false)
+    }
+  }
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteName, setDeleteName] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const hostelId = selectedHostel?.id
 
   // Switching hostel changes whose resident this is. The id in the URL belongs
@@ -467,6 +487,58 @@ export default function ResidentDetailPage() {
                 <Field label={t('res.deposit')}>{money(detail.depositBalance)}</Field>
               </div>
             </section>
+
+            {/* Deleting a resident created by mistake */}
+            <section className={CARD}>
+              <h2 className="mb-2 font-serif text-[22px] font-medium text-deep-green m-0">
+                {t('res.deleteHeading')}
+              </h2>
+              <p className="text-[16px] text-text-subtle leading-[1.55] mt-0 mb-3">
+                {hasMoney
+                  ? t('res.deleteBlocked').replace('{name}', detail.fullName)
+                  : t('res.deleteExplain').replace('{name}', detail.fullName)}
+              </p>
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  disabled={hasMoney}
+                  onClick={() => {
+                    setDeleteName('')
+                    setDeleteOpen(true)
+                  }}
+                  className="h-[44px] rounded-[10px] py-0 px-4 inline-flex items-center justify-center gap-[8px] text-[16px] font-[650] border border-[#e3c2b8] bg-[#fdf1ee] text-[#a34430] cursor-pointer hover:bg-[#fbe6e0] disabled:opacity-[0.5] disabled:[cursor:not-allowed]"
+                >
+                  <Trash2 size={17} strokeWidth={2.2} />
+                  {t('res.deleteButton')}
+                </button>
+              </div>
+            </section>
+
+            <ConfirmDialog
+              open={deleteOpen}
+              title={t('res.deleteTitle').replace('{name}', detail.fullName)}
+              message={
+                <div>
+                  <p className="text-[16px] leading-[1.55] text-text-subtle mt-0 mb-3">
+                    {t('res.deleteConfirmBody').replace('{name}', detail.fullName)}
+                  </p>
+                  <input
+                    value={deleteName}
+                    onChange={(event) => setDeleteName(event.target.value)}
+                    placeholder={detail.fullName}
+                    className="w-full h-[44px] rounded-[9px] border border-line px-3 text-[17px]"
+                    autoFocus
+                  />
+                </div>
+              }
+              confirmLabel={t('res.deleteButton')}
+              cancelLabel={t('common.cancel')}
+              tone="danger"
+              busy={deleting}
+              confirmDisabled={deleteName.trim().toLowerCase() !== String(detail.fullName || '').trim().toLowerCase()}
+              onConfirm={removeResident}
+              onCancel={() => setDeleteOpen(false)}
+            />
 
             {/* Ledger */}
             <section className={CARD}>
