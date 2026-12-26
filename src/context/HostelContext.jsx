@@ -48,6 +48,12 @@ export function HostelProvider({ children }) {
     }
   }, [owner])
 
+  async function refresh() {
+    const items = await api.get('/hostels')
+    setHostels(items)
+    setSelectedHostel((prev) => items.find((h) => h.id === prev?.id) ?? prev)
+  }
+
   function selectHostel(hostel) {
     setSelectedHostel(hostel)
     if (owner && hostel)
@@ -70,6 +76,7 @@ export function HostelProvider({ children }) {
       selectedHostel,
       selectHostel,
       createHostel,
+      refresh,
       loading: isLoading,
       error,
     }),

@@ -18,6 +18,9 @@ export default function RoomCard({
   setRoomRateDraft,
   saveBedCount,
   updatingBeds,
+  deleteRoom,
+  applyRentToResidents,
+  setApplyRentToResidents,
 }) {
   const { t } = useLanguage()
   const [open, setOpen] = useState(false)
@@ -45,8 +48,13 @@ export default function RoomCard({
             className={`flex-none text-[#7f8c80] [transition:transform_0.16s_ease] ${expanded ? 'rotate-90' : ''}`}
           />
           <span className="min-w-0">
-            <strong className="block font-serif text-[20px] font-medium text-heading">
+            <strong className="flex items-center gap-[7px] font-serif text-[20px] font-medium text-heading">
               {t('rooms.room')} {room.roomNumber}
+              {room.note && (
+                <span className="font-sans text-[13px] font-[650] py-[2px] px-[7px] rounded-[6px] bg-[#eef4ee] text-[#4c6b52] whitespace-nowrap">
+                  {room.note}
+                </span>
+              )}
             </strong>
             <span className="block text-[15px] text-[#7a857b]">
               {room.floorLabel
@@ -123,6 +131,37 @@ export default function RoomCard({
             />
           </label>
           <p>{t('form.roomRentHelp')}</p>
+          <label
+            className={`flex items-start gap-3 rounded-[10px] border p-3 cursor-pointer [transition:background_0.15s_ease,border-color_0.15s_ease] ${
+              applyRentToResidents
+                ? 'border-[#9dc7a8] bg-mint-soft'
+                : 'border-[#e0e9df] bg-surface'
+            }`}
+          >
+            <input
+              type="checkbox"
+              className="mt-[2px] flex-none cursor-pointer accent-[#2f7a4a]"
+              style={{ width: 20, height: 20 }}
+              checked={Boolean(applyRentToResidents)}
+              onChange={(event) => setApplyRentToResidents?.(event.target.checked)}
+            />
+            <span className="text-[16px] font-[650] text-[#2b4033] leading-[1.4]">
+              {t('rooms.applyToResidents')}
+              <span className="block text-[15px] font-normal text-[#7c877c] mt-[2px]">
+                {t('rooms.applyToResidentsHint')}
+              </span>
+            </span>
+          </label>
+          <button
+            type="button"
+            onClick={() => deleteRoom?.(room)}
+            className="justify-self-start h-[40px] rounded-[10px] py-0 px-3.5 inline-flex items-center text-[16px] font-[650] border border-[#e3c2b8] bg-[#fdf1ee] text-[#a34430] cursor-pointer hover:bg-[#fbe6e0]"
+          >
+            {t('rooms.deleteRoom')}
+          </button>
+          <p className="text-[15px] text-[#7c877c]">
+            {t('rooms.deleteRoomHint')}
+          </p>
           <button
             className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
             disabled={updatingBeds}

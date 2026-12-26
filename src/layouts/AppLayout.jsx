@@ -18,6 +18,7 @@ const navigation = [
 
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [profileMenu, setProfileMenu] = useState(false)
   const { owner, logout } = useAuth()
   const { hostels, selectedHostel, selectHostel } = useHostels()
   const { has } = useFeatures()
@@ -150,20 +151,42 @@ export default function AppLayout() {
             </div>
             <Icon name="arrow" size={15} />
           </div>
-          <button
-            className="w-full border-0 border-t border-t-[#edf0ec] bg-transparent pt-3.5 px-[5px] pb-0.5 flex items-center text-left gap-[9px] [&>svg]:text-[#a7bcae] border-[rgba(231,_247,_235,_0.15)] text-[#f2f7f1] pt-[15px]"
-            onClick={signOut}
-            title={t('common.signOut')}
-          >
+          <div className="relative w-full border-t border-t-[#edf0ec] border-[rgba(231,_247,_235,_0.15)] pt-[15px] flex items-center text-left gap-[9px] text-[#f2f7f1]">
             <span className="w-8 h-8 rounded-[50%] bg-[#d9ebdd] text-[#27563a] grid place-items-center text-[19px] font-bold">
               {owner?.fullName?.[0]?.toUpperCase() || 'O'}
             </span>
-            <span className="flex-1 [&_strong]:block [&_small]:block [&_strong]:text-[18px] [&_strong]:font-[650] [&_small]:text-[#a7bcae] [&_small]:text-[18px] [&_small]:mt-[3px]">
+            <span className="flex-1 min-w-0 [&_strong]:block [&_strong]:truncate [&_small]:block [&_small]:truncate [&_strong]:text-[18px] [&_strong]:font-[650] [&_small]:text-[#a7bcae] [&_small]:text-[18px] [&_small]:mt-[3px]">
               <strong>{owner?.fullName || t('nav.owner')}</strong>
-              <small>{t('common.signOut')}</small>
+              <small>{owner?.email || ''}</small>
             </span>
-            <Icon name="dots" size={18} />
-          </button>
+            <button
+              type="button"
+              className="flex-none border-0 bg-transparent p-1 cursor-pointer text-[#a7bcae]"
+              onClick={() => setProfileMenu((v) => !v)}
+              aria-label={t('nav.settings')}
+              aria-expanded={profileMenu}
+            >
+              <Icon name="dots" size={18} />
+            </button>
+            {profileMenu && (
+              <div className="absolute bottom-full right-0 mb-2 min-w-[190px] rounded-[12px] border border-[#dfe7dd] bg-surface shadow-[0_10px_30px_rgba(24,_53,_36,_0.18)] py-1.5 z-40">
+                <Link
+                  to="/settings"
+                  onClick={() => setProfileMenu(false)}
+                  className="block px-3.5 py-2.5 text-[17px] text-[#203629] no-underline hover:bg-mint-soft"
+                >
+                  {t('nav.settings')}
+                </Link>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="w-full text-left border-0 bg-transparent px-3.5 py-2.5 text-[17px] text-[#a34430] cursor-pointer hover:bg-[#fdf1ee]"
+                >
+                  {t('common.signOut')}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </aside>
       {menuOpen && (
