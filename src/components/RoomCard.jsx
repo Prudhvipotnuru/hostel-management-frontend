@@ -11,7 +11,7 @@ export default function RoomCard({ room, beds }) {
 
   return (
     <article className="room-group-mobile-first p-3.5 border-b border-b-[#eef1ed] last:border-b-0 m-0 border border-line-soft rounded-[15px] bg-[rgba(255,_255,_255,_0.94)] shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease] max-mobile:rounded-[13px]">
-      <div className="flex justify-between items-center mb-3 gap-2">
+      <div className="flex flex-col items-start gap-2 mb-3">
         <button
           type="button"
           aria-expanded={open}
@@ -50,7 +50,7 @@ export default function RoomCard({ room, beds }) {
         </button>
         <Link
           to={`/rooms/${room.id}/settings`}
-          className="flex-none flex items-center gap-[5px] min-h-10 py-0 px-2.5 border border-[#dfe7dd] rounded-[9px] bg-[#f6faf6] text-[#2a6940] text-[16px] font-[650] [text-decoration:none] hover:bg-mint-soft hover:border-[#caddcc]"
+          className="flex items-center gap-[5px] min-h-10 py-0 px-2.5 border border-[#dfe7dd] rounded-[9px] bg-[#f6faf6] text-[#2a6940] text-[16px] font-[650] [text-decoration:none] hover:bg-mint-soft hover:border-[#caddcc]"
         >
           <Settings size={15} strokeWidth={1.7} aria-hidden="true" />
           {t('rooms.roomSettings')}

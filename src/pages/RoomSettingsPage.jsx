@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Trash2 } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
+import Toast from '../components/Toast.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
@@ -43,6 +44,7 @@ export default function RoomSettingsPage() {
   const [showPreview, setShowPreview] = useState(false)
   const [confirmRent, setConfirmRent] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [toast, setToast] = useState('')
   const [deleting, setDeleting] = useState(false)
 
   const load = useCallback(async () => {
@@ -70,6 +72,12 @@ export default function RoomSettingsPage() {
       active = false
     }
   }, [load])
+
+  // changing the rent, the timing or the checkbox hides the preview - the owner
+  // clicks Preview bill again to see the new numbers
+  useEffect(() => {
+    setShowPreview(false)
+  }, [rentDraft, rateDraft, rentChange, applyRent])
 
   const today = isoDay(new Date())
   const occupied = beds.filter((b) => b.residentId)
@@ -130,7 +138,7 @@ export default function RoomSettingsPage() {
       setApplyRent(false)
       setRentChange('NEXT_CYCLE')
       setProrationRate('')
-      setSuccess(t('rooms.settingsSaved').replace('{room}', room.roomNumber))
+      setToast(t('rooms.settingsSaved').replace('{room}', room.roomNumber))
       await load()
     } catch (err) {
       setError(err.message)
@@ -153,7 +161,9 @@ export default function RoomSettingsPage() {
     setError('')
     try {
       await api.delete(`/rooms/${id}`, { hostelId: selectedHostel.id })
-      navigate('/rooms')
+      navigate('/rooms', {
+        state: { flash: room.hadResidents ? t('rooms.archived') : t('rooms.deleted') },
+      })
     } catch (err) {
       setError(err.message)
       setConfirmDelete(false)
@@ -359,16 +369,12 @@ export default function RoomSettingsPage() {
                               {shortDay(today)} → {shortDay(row.cycleTo)} · {row.newDays} × {inr(row.newRate)} ={' '}
                               <strong>{inr(row.newAmount)}</strong>
                             </span>
+                            <span className="flex items-center justify-between gap-3 mt-2 pt-2 border-t border-[#e6eee5] text-[15px] text-[#2b4033] font-[650]">
+                              {t('rooms.residentTotal')}
+                              <span className="tabular-nums">{inr(row.oldAmount + row.newAmount)}</span>
+                            </span>
                           </div>
                         ))}
-                        <div className="flex items-center justify-between gap-3 rounded-[10px] bg-[#eef7ef] border border-[#cfe3d3] px-3 py-2.5">
-                          <span className="text-[16px] font-[650] text-[#2b4033]">
-                            {t('rooms.previewTotal')}
-                          </span>
-                          <span className="text-[18px] font-[650] text-[#2b4033] tabular-nums">
-                            {inr(preview.reduce((sum, row) => sum + row.oldAmount + row.newAmount, 0))}
-                          </span>
-                        </div>
                       </div>
                     )}
                   </div>
@@ -428,6 +434,8 @@ export default function RoomSettingsPage() {
           </Link>
         </div>
       </form>
+
+      <Toast message={toast} onDone={() => setToast('')} />
 
       <ConfirmDialog
         open={confirmRent}
