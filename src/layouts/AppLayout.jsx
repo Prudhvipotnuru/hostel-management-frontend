@@ -50,7 +50,7 @@ export default function AppLayout() {
     <div className="min-h-screen bg-[#f6f7f5] text-[#202a24] flex min-h-[100vh] bg-[radial-gradient(ellipse_at_85%_2%,_rgba(215,_236,_218,_0.42),_transparent_31%),_#f4f7f3]">
       <aside
         id="owner-navigation"
-        className={`sidebar fixed inset-y-0 left-0 right-auto w-66 bg-[linear-gradient(165deg,_#173d2c_0%,_#123424_64%,_#102d21_100%)] border-r border-r-[#e9ece8] flex flex-col pt-6 px-4 pb-4 z-20 max-mobile:z-40 max-tablet:w-57.5 max-mobile:w-[min(310px,_86vw)] max-mobile:transition-transform max-mobile:duration-200 border-0 text-[#f2f7f1] shadow-[10px_0_35px_rgba(19,_51,_34,_0.08)] max-mobile:pt-5.5 max-mobile:px-4 max-mobile:pb-[92px] wide:w-69 ${menuOpen ? 'max-mobile:translate-x-0' : 'max-mobile:-translate-x-full'}`}
+        className={`sidebar fixed inset-y-0 left-0 right-auto w-66 bg-[linear-gradient(165deg,_#173d2c_0%,_#123424_64%,_#102d21_100%)] border-r border-r-[#e9ece8] flex flex-col pt-6 px-4 pb-4 z-20 max-mobile:z-40 max-tablet:w-57.5 max-mobile:w-[min(310px,_86vw)] max-mobile:transition-transform max-mobile:duration-[380ms] max-mobile:ease-[cubic-bezier(0.32,0.72,0,1)] max-mobile:will-change-transform motion-reduce:max-mobile:transition-none border-0 text-[#f2f7f1] shadow-[10px_0_35px_rgba(19,_51,_34,_0.08)] max-mobile:pt-5.5 max-mobile:px-4 max-mobile:pb-[92px] wide:w-69 ${menuOpen ? 'max-mobile:translate-x-0' : 'max-mobile:-translate-x-full'}`}
       >
         <div className="h-[43px] flex items-center gap-2.5 py-0 px-[7px] mb-7.5">
           <div className="h-[39px] w-[39px] rounded-[13px] bg-[linear-gradient(145deg,_#79c489,_#338054)] text-on-accent grid place-items-center font-serif text-[33px] font-semibold italic leading-[1] shadow-[0_5px_14px_rgba(16,_37,_25,_0.22)]">
@@ -200,13 +200,15 @@ export default function AppLayout() {
           </div>
         </div>
       </aside>
-      {menuOpen && (
-        <button
-          className="hidden max-mobile:block max-mobile:fixed max-mobile:inset-0 max-mobile:border-0 max-mobile:bg-[#17221955] max-mobile:z-[35] bg-[rgba(14,_35,_23,_0.55)] [backdrop-filter:blur(3px)]"
-          onClick={() => setMenuOpen(false)}
-          aria-label={t('nav.closeOverlay')}
-        />
-      )}
+      <button
+        type="button"
+        aria-label={t('nav.closeOverlay')}
+        tabIndex={menuOpen ? 0 : -1}
+        onClick={() => setMenuOpen(false)}
+        className={`hidden max-mobile:block max-mobile:fixed max-mobile:inset-0 max-mobile:border-0 max-mobile:bg-[#17221955] max-mobile:z-[35] bg-[rgba(14,_35,_23,_0.55)] [backdrop-filter:blur(3px)] [transition:opacity_380ms_cubic-bezier(0.32,0.72,0,1),visibility_380ms] motion-reduce:[transition:none] ${
+          menuOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+        }`}
+      />
 
       <main className="w-[calc(100%_-_264px)] ml-66 min-h-[100vh] flex flex-col max-mobile:pb-[92px] max-tablet:w-[calc(100%_-_230px)] max-tablet:ml-57.5 max-mobile:w-full max-mobile:ml-0 wide:w-[calc(100%_-_276px)] wide:ml-69">
         <header className="h-17 [border-bottom:1px_solid_rgba(222,_232,_224,_0.9)] bg-[rgba(249,_251,_248,_0.82)] flex items-center justify-between py-0 px-[clamp(20px,_4vw,_54px)] sticky [top:0] z-10 [backdrop-filter:blur(16px)] max-tablet:py-0 max-tablet:px-[25px] max-mobile:h-15 max-mobile:py-0 max-mobile:px-[15px] max-mobile:justify-start max-mobile:gap-[13px] shadow-[0_3px_16px_rgba(34,_54,_41,_0.025)]">
