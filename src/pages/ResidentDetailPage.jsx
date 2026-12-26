@@ -20,10 +20,6 @@ const BTN_GHOST =
   'min-h-12 rounded-[10px] px-4 text-[16px] font-[650] border border-line bg-surface text-ink'
 
 function Field({ label, children }) {
-  const hasMoney = detail
-    ? Number(detail.totalPaid) > 0 || Number(detail.depositBalance) > 0
-    : false
-
   return (
     <div>
       <span className={LABEL}>{label}</span>
@@ -55,6 +51,9 @@ export default function ResidentDetailPage() {
   const { t } = useLanguage()
 
   const [detail, setDetail] = useState(null)
+  const hasMoney = detail
+    ? Number(detail.totalPaid) > 0 || Number(detail.depositBalance) > 0
+    : false
   const [payments, setPayments] = useState([])
   const [statement, setStatement] = useState([])
   const [allLedger, setAllLedger] = useState(false)
