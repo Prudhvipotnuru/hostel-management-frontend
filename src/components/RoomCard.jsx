@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BedMeter } from './BedMeter.jsx'
-import { BedDouble, ChevronRight, Settings, X } from 'lucide-react'
+import { BedDouble, ChevronRight, Settings, Trash2, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 
@@ -12,6 +12,8 @@ export default function RoomCard({
   editBedCount,
   bedCountDraft,
   setBedCountDraft,
+  roomNoteDraft,
+  setRoomNoteDraft,
   roomRentDraft,
   setRoomRentDraft,
   roomRateDraft,
@@ -107,6 +109,15 @@ export default function RoomCard({
             deactivated and restored later.
           </p>
           <label>
+            {t('form.roomNote')}{' '}
+            <span className="text-[#8a948b] font-normal">{t('form.optional')}</span>
+            <input
+              value={roomNoteDraft ?? ''}
+              onChange={(event) => setRoomNoteDraft?.(event.target.value)}
+              placeholder={t('form.roomNotePlaceholder')}
+            />
+          </label>
+          <label>
             {t('form.monthlyRent')}{' '}
             <span className="text-[#8a948b] font-normal">{t('form.optional')}</span>
             <input
@@ -131,37 +142,43 @@ export default function RoomCard({
             />
           </label>
           <p>{t('form.roomRentHelp')}</p>
-          <label
-            className={`flex items-start gap-3 rounded-[10px] border p-3 cursor-pointer [transition:background_0.15s_ease,border-color_0.15s_ease] ${
+          <div
+            className={`flex items-start gap-3 rounded-[10px] border p-3 [transition:background_0.15s_ease,border-color_0.15s_ease] ${
               applyRentToResidents
                 ? 'border-[#9dc7a8] bg-mint-soft'
                 : 'border-[#e0e9df] bg-surface'
             }`}
           >
             <input
+              id={`apply-rent-${room.id}`}
               type="checkbox"
               className="mt-[2px] flex-none cursor-pointer accent-[#2f7a4a]"
               style={{ width: 20, height: 20 }}
               checked={Boolean(applyRentToResidents)}
               onChange={(event) => setApplyRentToResidents?.(event.target.checked)}
             />
-            <span className="text-[16px] font-[650] text-[#2b4033] leading-[1.4]">
-              {t('rooms.applyToResidents')}
-              <span className="block text-[15px] font-normal text-[#7c877c] mt-[2px]">
+            <label htmlFor={`apply-rent-${room.id}`} className="cursor-pointer !grid gap-0">
+              <span className="text-[16px] font-[650] text-[#2b4033] leading-[1.4]">
+                {t('rooms.applyToResidents')}
+              </span>
+              <span className="text-[15px] font-normal text-[#7c877c] mt-[2px]">
                 {t('rooms.applyToResidentsHint')}
               </span>
-            </span>
-          </label>
-          <button
-            type="button"
-            onClick={() => deleteRoom?.(room)}
-            className="justify-self-start h-[40px] rounded-[10px] py-0 px-3.5 inline-flex items-center text-[16px] font-[650] border border-[#e3c2b8] bg-[#fdf1ee] text-[#a34430] cursor-pointer hover:bg-[#fbe6e0]"
-          >
-            {t('rooms.deleteRoom')}
-          </button>
-          <p className="text-[15px] text-[#7c877c]">
-            {t('rooms.deleteRoomHint')}
-          </p>
+            </label>
+          </div>
+          <div className="flex flex-col items-center gap-[6px] pt-1">
+            <button
+              type="button"
+              onClick={() => deleteRoom?.(room)}
+              className="h-[42px] rounded-[10px] py-0 px-4 inline-flex items-center justify-center gap-[8px] text-[16px] font-[650] border border-[#e3c2b8] bg-[#fdf1ee] text-[#a34430] cursor-pointer hover:bg-[#fbe6e0]"
+            >
+              <Trash2 size={17} strokeWidth={2.2} />
+              {t('rooms.deleteRoom')}
+            </button>
+            <p className="text-[15px] text-[#7c877c] text-center max-w-[380px] m-0">
+              {t('rooms.deleteRoomHint')}
+            </p>
+          </div>
           <button
             className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
             disabled={updatingBeds}

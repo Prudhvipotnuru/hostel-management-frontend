@@ -16,6 +16,7 @@ export default function ConfirmDialog({
   cancelLabel,
   tone = 'default',
   busy = false,
+  confirmDisabled = false,
   onConfirm,
   onCancel,
 }) {
@@ -63,7 +64,7 @@ export default function ConfirmDialog({
                   : 'border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)]'
               }`}
               onClick={onConfirm}
-              disabled={busy}
+              disabled={busy || confirmDisabled}
             >
               {confirmLabel}
             </button>

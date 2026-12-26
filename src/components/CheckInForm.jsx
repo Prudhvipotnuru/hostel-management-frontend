@@ -33,7 +33,7 @@ function cycleDayOf(form, start) {
 
 
 /** The first bill under one billing approach - proration, then the first full month. */
-function billFor(form, method, cycleDay) {
+export function billFor(form, method, cycleDay) {
   const start = form.billingStartOn || form.joinedOn
   const monthly = Number(form.monthlyRent) || 0
   const rate = Number(form.dailyRate) || 0
@@ -96,6 +96,12 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
   // the rate follows the monthly fee until the owner types his own
   const [rateTouched, setRateTouched] = useState(false)
   const isMonthly = (form.billingMode || 'MONTHLY') !== 'DAILY'
+  const cycleDayValue = Number(form.cycleDay)
+  const cycleDayInvalid =
+    isMonthly &&
+    form.billingMethod === 'CUSTOM_DAY' &&
+    (!Number.isInteger(cycleDayValue) || cycleDayValue < 1 || cycleDayValue > 31)
+
   const previewKey = JSON.stringify([form.joinedOn, form.billingStartOn, form.billingMethod,
     form.cycleDay, form.monthlyRent, form.dailyRate])
   const [shownKey, setShownKey] = useState(null)
@@ -104,7 +110,9 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
     Number(form.monthlyRent) > 0 ? (Number(form.monthlyRent) / 30).toFixed(2) : null
   const days = proratedDays(form)
   const rate = Number(form.dailyRate) || 0
-  const selectedBill = billFor(form, form.billingMethod, Number(form.cycleDay) || 1)
+  const selectedBill = cycleDayInvalid
+    ? null
+    : billFor(form, form.billingMethod, Number(form.cycleDay) || 1)
   const approachLabel =
     form.billingMethod === 'FIRST_OF_MONTH'
       ? t('form.approachFirstOfMonth')
@@ -259,7 +267,13 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
                     max="31"
                     value={form.cycleDay}
                     onChange={(e) => setForm({ ...form, cycleDay: e.target.value })}
+                    aria-invalid={cycleDayInvalid}
                   />
+                  {cycleDayInvalid && (
+                    <span className="text-[15px] font-[650] text-[#a34430] mt-[4px]">
+                      {t('form.cycleDayInvalid')}
+                    </span>
+                  )}
                 </label>
               )}
             </>
@@ -376,10 +390,11 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
         <div className="mt-[-2px]">
           <button
             type="button"
+            disabled={cycleDayInvalid}
             onClick={() => {
               setShowPreview((v) => !v)
               setShownKey(previewKey)
-              setForm({ ...form, prorationAmount: null })
+              setForm({ ...form, prorationAmount: null, previewed: true })
             }}
             className="h-[38px] px-4 rounded-[9px] border border-[#caddcc] bg-[#f6faf6] text-[#2a6940] text-[16px] font-[650] cursor-pointer"
           >
@@ -461,7 +476,7 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
         <div className="form-actions flex justify-end pt-[3px]">
           <button
             className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
-            disabled={saving}
+            disabled={saving || cycleDayInvalid}
           >
             {saving ? 'Saving check-in…' : 'Confirm check-in'}
           </button>
