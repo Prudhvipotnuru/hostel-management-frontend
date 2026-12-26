@@ -11,12 +11,12 @@ export default function RoomCard({ room, beds }) {
 
   return (
     <article className="room-group-mobile-first p-3.5 border-b border-b-[#eef1ed] last:border-b-0 m-0 border border-line-soft rounded-[15px] bg-[rgba(255,_255,_255,_0.94)] shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease] max-mobile:rounded-[13px]">
-      <div className="flex flex-col items-start gap-2 mb-3">
+      <div className="flex flex-col gap-2 mb-3">
         <button
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="flex flex-1 items-center gap-2 min-w-0 min-h-12 rounded-[10px] border-0 bg-transparent p-0 text-left"
+          className="flex items-center gap-2 min-w-0 min-h-12 rounded-[10px] border-0 bg-transparent p-0 text-left"
         >
           <ChevronRight
             size={20}
@@ -25,7 +25,7 @@ export default function RoomCard({ room, beds }) {
             className={`flex-none text-[#7f8c80] [transition:transform_0.16s_ease] ${open ? 'rotate-90' : ''}`}
           />
           <span className="min-w-0">
-            <strong className="flex items-center gap-[7px] font-serif text-[20px] font-medium text-heading">
+            <strong className="flex flex-wrap items-center gap-[7px] font-serif text-[20px] font-medium text-heading">
               {t('rooms.room')} {room.roomNumber}
               {room.note && (
                 <span className="font-sans text-[13px] font-[650] py-[2px] px-[7px] rounded-[6px] bg-[#eef4ee] text-[#4c6b52] whitespace-nowrap">
@@ -40,21 +40,22 @@ export default function RoomCard({ room, beds }) {
                   : `${t('rooms.floor')} ${room.floorLabel}`
                 : ''}
             </span>
-            <BedMeter
-              total={room.bedCount}
-              occupied={room.occupiedBeds}
-              maintenance={roomBeds.filter((bed) => bed.status === 'MAINTENANCE').length}
-              className="mt-[5px]"
-            />
           </span>
         </button>
-        <Link
-          to={`/rooms/${room.id}/settings`}
-          className="flex items-center gap-[5px] min-h-10 py-0 px-2.5 border border-[#dfe7dd] rounded-[9px] bg-[#f6faf6] text-[#2a6940] text-[16px] font-[650] [text-decoration:none] hover:bg-mint-soft hover:border-[#caddcc]"
-        >
-          <Settings size={15} strokeWidth={1.7} aria-hidden="true" />
-          {t('rooms.roomSettings')}
-        </Link>
+        <div className="flex items-center justify-between gap-2 pl-[28px]">
+          <BedMeter
+            total={room.bedCount}
+            occupied={room.occupiedBeds}
+            maintenance={roomBeds.filter((bed) => bed.status === 'MAINTENANCE').length}
+          />
+          <Link
+            to={`/rooms/${room.id}/settings`}
+            className="flex-none flex items-center gap-[5px] min-h-10 py-0 px-2.5 border border-[#dfe7dd] rounded-[9px] bg-[#f6faf6] text-[#2a6940] text-[16px] font-[650] [text-decoration:none] hover:bg-mint-soft hover:border-[#caddcc]"
+          >
+            <Settings size={15} strokeWidth={1.7} aria-hidden="true" />
+            {t('rooms.roomSettings')}
+          </Link>
+        </div>
       </div>
 
       {open && (
