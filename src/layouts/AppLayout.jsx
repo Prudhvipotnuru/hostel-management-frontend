@@ -13,6 +13,7 @@ const navigation = [
   { to: '/residents', key: 'nav.residents', icon: 'people' },
   { to: '/rooms', key: 'nav.rooms', icon: 'bed' },
   { to: '/rent', key: 'nav.rent', icon: 'receipt' },
+  { to: '/reports', key: 'nav.reports', icon: 'chart' },
   { to: '/deposits', key: 'nav.deposits', icon: 'safe', feature: 'SECURITY_DEPOSITS' },
 ]
 

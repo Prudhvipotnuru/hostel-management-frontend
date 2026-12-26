@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  BarChart3,
   BedDouble,
   Bell,
   ChevronDown,
@@ -18,6 +19,7 @@ const WHATSAPP_PATH =
 
 const icons = {
   arrow: ArrowRight,
+  chart: BarChart3,
   bed: BedDouble,
   chat: MessageCircle,
   bell: Bell,
