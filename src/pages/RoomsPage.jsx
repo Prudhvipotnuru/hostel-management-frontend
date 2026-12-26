@@ -18,21 +18,12 @@ export default function RoomsPage() {
   const [beds, setBeds] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ roomNumber: '', floorLabel: '', note: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
-  const [editingRoomId, setEditingRoomId] = useState('')
-  const [applyRentToResidents, setApplyRentToResidents] = useState(false)
-  const [rentChange, setRentChange] = useState('NEXT_CYCLE')
-  const [confirmRent, setConfirmRent] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [archivedRooms, setArchivedRooms] = useState([])
   const [showArchived, setShowArchived] = useState(false)
-  const [bedCountDraft, setBedCountDraft] = useState('')
-  const [roomRentDraft, setRoomRentDraft] = useState('')
-  const [roomRateDraft, setRoomRateDraft] = useState('')
-  const [roomNoteDraft, setRoomNoteDraft] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [updatingBeds, setUpdatingBeds] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -97,15 +88,6 @@ export default function RoomsPage() {
     }
   }
 
-  function editBedCount(room) {
-    setEditingRoomId(room.id)
-    setBedCountDraft(String(room.bedCount))
-    setRoomRentDraft(room.monthlyRent == null ? '' : String(room.monthlyRent))
-    setRoomNoteDraft(room.note || '')
-    setRoomRateDraft(room.dailyRate == null ? '' : String(room.dailyRate))
-    setError('')
-  }
-
   async function restoreRoom(room) {
     try {
       await api.patch(`/rooms/${room.id}/restore`, {}, { hostelId: selectedHostel.id })
@@ -129,53 +111,6 @@ export default function RoomsPage() {
       setError(err.message)
     } finally {
       setDeleting(false)
-    }
-  }
-
-  async function saveBedCount(event, room) {
-    event.preventDefault()
-    if (applyRentToResidents && Number(roomRentDraft) > 0 && Number(room.occupiedBeds) > 0) {
-      setConfirmRent(room)
-      return
-    }
-    await persistRoom(room)
-  }
-
-  async function persistRoom(room) {
-    setUpdatingBeds(true)
-    setError('')
-    setSuccess('')
-    try {
-      await api.patch(
-        `/rooms/${room.id}/beds`,
-        { bedCount: Number(bedCountDraft) },
-        { hostelId: selectedHostel.id },
-      )
-      await api.patch(
-        `/rooms/${room.id}/note`,
-        { note: roomNoteDraft.trim() || null },
-        { hostelId: selectedHostel.id },
-      )
-      await api.patch(
-        `/rooms/${room.id}/rates`,
-        {
-          monthlyRent: roomRentDraft === '' ? null : Number(roomRentDraft),
-          dailyRate: roomRateDraft === '' ? null : Number(roomRateDraft),
-          applyToResidents: applyRentToResidents,
-          rentChange,
-        },
-        { hostelId: selectedHostel.id },
-      )
-      setEditingRoomId('')
-      setApplyRentToResidents(false)
-      setRentChange('NEXT_CYCLE')
-      setConfirmRent(null)
-      setSuccess(t('rooms.settingsSaved').replace('{room}', room.roomNumber))
-      await load()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setUpdatingBeds(false)
     }
   }
 
@@ -352,29 +287,7 @@ export default function RoomsPage() {
         <div className="p-0 grid items-start gap-2.5 compact:grid-cols-[repeat(auto-fill,_minmax(310px,_1fr))]">
           {rooms.map((room) => {
             return (
-              <RoomCard
-                key={room.id}
-                room={room}
-                beds={beds}
-                editingRoomId={editingRoomId}
-                setEditingRoomId={setEditingRoomId}
-                editBedCount={editBedCount}
-                bedCountDraft={bedCountDraft}
-                setBedCountDraft={setBedCountDraft}
-                roomNoteDraft={roomNoteDraft}
-                setRoomNoteDraft={setRoomNoteDraft}
-                roomRentDraft={roomRentDraft}
-                setRoomRentDraft={setRoomRentDraft}
-                roomRateDraft={roomRateDraft}
-                setRoomRateDraft={setRoomRateDraft}
-                saveBedCount={saveBedCount}
-                deleteRoom={(room) => setDeleteTarget(room)}
-                applyRentToResidents={applyRentToResidents}
-                setApplyRentToResidents={setApplyRentToResidents}
-                rentChange={rentChange}
-                setRentChange={setRentChange}
-                updatingBeds={updatingBeds}
-              />
+              <RoomCard room={room} beds={beds} />
             )
           })}
         </div>
@@ -425,27 +338,6 @@ export default function RoomsPage() {
           onChange={setPage}
         />
 
-      <ConfirmDialog
-        open={Boolean(confirmRent)}
-        title={t('rooms.confirmRentTitle').replace('{room}', confirmRent?.roomNumber || '')}
-        message={
-          <div className="text-[16px] leading-[1.55] text-text-subtle">
-            {(Number(confirmRent?.monthlyRent) > 0
-              ? t('rooms.confirmRentBodyFrom')
-                  .replace('{from}', '₹' + Number(confirmRent.monthlyRent).toLocaleString('en-IN'))
-              : t('rooms.confirmRentBodyTo')
-            ).replace('{to}', '₹' + Number(roomRentDraft || 0).toLocaleString('en-IN'))}
-            <span className="block mt-2 text-[#2b4033] font-[650]">
-              {rentChange === 'SPLIT' ? t('rooms.confirmRentSplit') : t('rooms.confirmRentNextCycle')}
-            </span>
-          </div>
-        }
-        confirmLabel={t('rooms.confirmRentButton')}
-        cancelLabel={t('common.cancel')}
-        busy={updatingBeds}
-        onConfirm={() => persistRoom(confirmRent)}
-        onCancel={() => setConfirmRent(null)}
-      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

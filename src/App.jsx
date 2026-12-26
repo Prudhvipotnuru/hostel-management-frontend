@@ -4,6 +4,7 @@ import DashboardPage from './pages/DashboardPage.jsx'
 import ResidentsPage from './pages/ResidentsPage.jsx'
 import ResidentDetailPage from './pages/ResidentDetailPage.jsx'
 import RoomsPage from './pages/RoomsPage.jsx'
+import RoomSettingsPage from './pages/RoomSettingsPage.jsx'
 import RentPage from './pages/RentPage.jsx'
 import DepositsPage from './pages/DepositsPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
@@ -54,6 +55,7 @@ const router = createBrowserRouter([
       { path: 'residents', element: <ResidentsPage /> },
       { path: 'residents/:residentId', element: <ResidentDetailPage /> },
       { path: 'rooms', element: <RoomsPage /> },
+      { path: 'rooms/:id/settings', element: <RoomSettingsPage /> },
       { path: 'rent', element: <RentPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'reports', element: <ReportsPage /> },
