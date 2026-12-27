@@ -9,28 +9,6 @@ import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { isoDay, shortDay } from '../utils/billing.js'
 import { lastDayOf } from '../utils/formatters.js'
 
-const daysInCycleMonth = (cycleDay, onIso) => {
-  const day = Number(cycleDay) || 0
-  if (!day) return 30
-  const on = new Date(onIso + 'T00:00:00')
-  const dim = (y, m) => new Date(y, m + 1, 0).getDate()
-  let y = on.getFullYear()
-  let m = on.getMonth()
-  let boundary = new Date(y, m, Math.min(day, dim(y, m)))
-  if (boundary > on) {
-    m -= 1
-    if (m < 0) {
-      m = 11
-      y -= 1
-    }
-    boundary = new Date(y, m, Math.min(day, dim(y, m)))
-  }
-  const ny = m === 11 ? y + 1 : y
-  const nm = m === 11 ? 0 : m + 1
-  const next = new Date(ny, nm, Math.min(day, dim(ny, nm)))
-  return Math.round((next - boundary) / 86400000)
-}
-
 const roundTo = (value, step, up) =>
   up ? Math.ceil(value / step) * step : Math.floor(value / step) * step
 
@@ -135,18 +113,12 @@ export default function RoomSettingsPage() {
         const newDays = daysBetween(today, cycle.periodEnd)
         const periodDays = daysBetween(cycle.periodStart, cycle.periodEnd)
         const billed = Number(cycle.amount) || 0
-        // a full cycle is a whole month and is divided over the days that month
-        // actually has; a prorated first bill is part of a month at its own rate
+        // 30 is the standard for a monthly rent, whatever the month's length -
+        // the same base the check-in proration and the checkout use. A prorated
+        // first bill keeps the per-day rate it was raised at.
         const isProration = cycle.recordType === 'PRORATION'
-        const monthDays = isProration ? periodDays : daysInCycleMonth(resident?.cycleDay, cycle.periodStart)
-        const derivedOldRate = periodDays > 0 ? billed / (isProration ? periodDays : monthDays) : 0
-        const derivedNewRate = isDaily
-          ? newDailyFromRoom
-          : isProration
-            ? newMonthly / 30
-            : monthDays > 0
-              ? newMonthly / monthDays
-              : newMonthly / 30
+        const derivedOldRate = isProration && periodDays > 0 ? billed / periodDays : billed / 30
+        const derivedNewRate = isDaily ? newDailyFromRoom : newMonthly / 30
         const oldRate = Number(oldRates[bed.residentId] ?? '') > 0
           ? Number(oldRates[bed.residentId])
           : derivedOldRate
