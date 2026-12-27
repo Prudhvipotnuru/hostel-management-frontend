@@ -8,10 +8,33 @@ import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { isoDay, shortDay } from '../utils/billing.js'
 
+const daysInCycleMonth = (cycleDay, onIso) => {
+  const day = Number(cycleDay) || 0
+  if (!day) return 30
+  const on = new Date(onIso + 'T00:00:00')
+  const dim = (y, m) => new Date(y, m + 1, 0).getDate()
+  let y = on.getFullYear()
+  let m = on.getMonth()
+  let boundary = new Date(y, m, Math.min(day, dim(y, m)))
+  if (boundary > on) {
+    m -= 1
+    if (m < 0) {
+      m = 11
+      y -= 1
+    }
+    boundary = new Date(y, m, Math.min(day, dim(y, m)))
+  }
+  const ny = m === 11 ? y + 1 : y
+  const nm = m === 11 ? 0 : m + 1
+  const next = new Date(ny, nm, Math.min(day, dim(ny, nm)))
+  return Math.round((next - boundary) / 86400000)
+}
+
 const roundTo = (value, step, up) =>
   up ? Math.ceil(value / step) * step : Math.floor(value / step) * step
 
 const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
+const round2 = (n) => Math.round(n * 100) / 100
 const daysBetween = (from, to) => Math.round((new Date(to + 'T00:00:00') - new Date(from + 'T00:00:00')) / 86400000)
 
 const CARD =
@@ -91,7 +114,6 @@ export default function RoomSettingsPage() {
     if (!room) return []
     const newMonthly = Number(rentDraft || 0)
     const newDailyFromRoom = Number(rateDraft || 0)
-    const monthlyNewRate = Number(prorationRate || 0) || newMonthly / 30
 
     return occupied
       .map((bed) => {
@@ -112,17 +134,25 @@ export default function RoomSettingsPage() {
         const newDays = daysBetween(today, cycle.periodEnd)
         const periodDays = daysBetween(cycle.periodStart, cycle.periodEnd)
         const billed = Number(cycle.amount) || 0
-        // the per-day rate the period was billed at - a part-month bill carries
-        // the owner's own rate (its amount over its own days), a full cycle is
-        // monthly / 30, never the cycle's 31 days
-        const derivedOldRate =
-          cycle.recordType === 'PRORATION' && periodDays > 0 ? billed / periodDays : billed / 30
+        // a full cycle is a whole month and is divided over the days that month
+        // actually has; a prorated first bill is part of a month at its own rate
+        const isProration = cycle.recordType === 'PRORATION'
+        const monthDays = isProration ? periodDays : daysInCycleMonth(resident?.cycleDay, cycle.periodStart)
+        const derivedOldRate = periodDays > 0 ? billed / (isProration ? periodDays : monthDays) : 0
+        const derivedNewRate = isDaily
+          ? newDailyFromRoom
+          : isProration
+            ? newMonthly / 30
+            : monthDays > 0
+              ? newMonthly / monthDays
+              : newMonthly / 30
         const oldRate = Number(oldRates[bed.residentId] ?? '') > 0
           ? Number(oldRates[bed.residentId])
           : derivedOldRate
-        const newRate = isDaily ? newDailyFromRoom : monthlyNewRate
-        const oldAmount = oldRate * oldDays
-        const newAmount = newRate * newDays
+        const newRate = Number(prorationRate || 0) > 0 ? Number(prorationRate) : derivedNewRate
+        // round each half the way the backend stores it, so the totals agree
+        const oldAmount = round2(oldRate * oldDays)
+        const newAmount = round2(newRate * newDays)
         return {
           id: bed.residentId,
           name: bed.residentName || bed.bedLabel,
@@ -141,6 +171,11 @@ export default function RoomSettingsPage() {
       })
       .filter(Boolean)
   }, [room, rentDraft, rateDraft, prorationRate, oldRates, records, residents, occupied, today])
+
+  // the rate the round buttons work from - the first monthly resident's own
+  // per-day rate (monthly rent / the days in their month), or monthly / 30
+  const sampleNewRate =
+    preview.find((row) => !row.isDaily)?.newRate ?? Number(rentDraft || 0) / 30
 
   const billedBefore = preview.reduce((sum, row) => sum + row.billed, 0)
   const billedAfter = preview.reduce((sum, row) => sum + row.total, 0)
@@ -353,7 +388,7 @@ export default function RoomSettingsPage() {
                       <span className="text-[17px] font-[650] text-[#2b4033]">
                         {t('rooms.newPerDay')}
                         <span className="block text-[14px] font-normal text-text-muted mt-[2px]">
-                          {inr(Number(rentDraft || 0) / 30)} {t('rooms.perDay')}
+                          {t('rooms.newPerDayHint')}
                         </span>
                       </span>
                       <input
@@ -361,7 +396,7 @@ export default function RoomSettingsPage() {
                         min="0"
                         step="0.01"
                         value={prorationRate}
-                        placeholder={(Number(rentDraft || 0) / 30).toFixed(2)}
+                        placeholder={sampleNewRate.toFixed(2)}
                         onChange={(e) => setProrationRate(e.target.value)}
                         className="w-[132px] h-[44px] rounded-[9px] border border-line px-2.5 text-[18px] font-[650] text-right tabular-nums"
                       />
@@ -369,14 +404,14 @@ export default function RoomSettingsPage() {
                     <div className="flex flex-wrap gap-2 mt-2.5">
                       <button
                         type="button"
-                        onClick={() => setProrationRate(roundTo(Number(rentDraft || 0) / 30, 10, false))}
+                        onClick={() => setProrationRate(roundTo(sampleNewRate, 10, false))}
                         className="h-[40px] whitespace-nowrap px-3.5 rounded-[9px] border border-[#caddcc] bg-[#eef7ef] text-[16px] font-[650] text-[#2a6940] cursor-pointer"
                       >
                         {t('form.roundDown')}
                       </button>
                       <button
                         type="button"
-                        onClick={() => setProrationRate(roundTo(Number(rentDraft || 0) / 30, 10, true))}
+                        onClick={() => setProrationRate(roundTo(sampleNewRate, 10, true))}
                         className="h-[40px] whitespace-nowrap px-3.5 rounded-[9px] border border-[#caddcc] bg-[#eef7ef] text-[16px] font-[650] text-[#2a6940] cursor-pointer"
                       >
                         {t('form.roundUp')}
