@@ -405,10 +405,20 @@ export default function RoomSettingsPage() {
                               )}
                             </strong>
 
-                            <div className="flex items-center justify-between gap-2 mt-2">
+                            {/* the days before today, at the rate that was billed */}
+                            <div className="flex items-baseline justify-between gap-3 mt-2">
                               <span className="text-[15px] text-text-muted">
-                                {shortDay(row.cycleFrom)} → {shortDay(today)} · {row.oldDays} ×
+                                {shortDay(row.cycleFrom)} → {shortDay(today)}
+                                <span className="block text-[13px]">
+                                  {row.oldDays} {row.oldDays === 1 ? t('rooms.day') : t('rooms.days')}
+                                </span>
                               </span>
+                              <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                                {inr(row.oldAmount)}
+                              </span>
+                            </div>
+                            <label className="flex items-center justify-between gap-2 mt-1.5">
+                              <span className="text-[14px] text-text-muted">{t('rooms.oldPerDay')}</span>
                               <input
                                 type="number"
                                 min="0"
@@ -416,37 +426,40 @@ export default function RoomSettingsPage() {
                                 aria-label={t('rooms.oldPerDay')}
                                 value={oldRates[row.id] ?? row.oldRate.toFixed(2)}
                                 onChange={(e) => setOldRates({ ...oldRates, [row.id]: e.target.value })}
-                                className="w-[110px] h-[38px] rounded-[8px] border border-line px-2 text-[16px] font-[650] text-right tabular-nums"
+                                className="w-[104px] h-[38px] rounded-[8px] border border-line px-2 text-[16px] font-[650] text-right tabular-nums"
                               />
-                              <span className="text-[15px] font-[650] text-[#2b4033] tabular-nums">
-                                = {inr(row.oldAmount)}
+                            </label>
+
+                            {/* today onwards, at the new rate */}
+                            <div className="flex items-baseline justify-between gap-3 mt-3 pt-3 border-t border-[#eef2ee]">
+                              <span className="text-[15px] text-text-muted">
+                                {shortDay(today)} → {shortDay(row.cycleTo)}
+                                <span className="block text-[13px]">
+                                  {row.newDays} {row.newDays === 1 ? t('rooms.day') : t('rooms.days')} × {inr(row.newRate)}
+                                </span>
+                              </span>
+                              <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                                {inr(row.newAmount)}
                               </span>
                             </div>
 
-                            <div className="flex items-center justify-between gap-2 mt-1.5 text-[15px] text-text-muted">
-                              <span>
-                                {shortDay(today)} → {shortDay(row.cycleTo)} · {row.newDays} × {inr(row.newRate)}
-                              </span>
-                              <span className="font-[650] text-[#2b4033] tabular-nums">= {inr(row.newAmount)}</span>
-                            </div>
-
-                            <div className="flex items-center justify-between gap-3 mt-2 pt-2 border-t border-[#e6eee5] text-[15px] text-[#2b4033] font-[650]">
+                            <div className="flex items-baseline justify-between gap-3 mt-2 pt-2 border-t border-[#e6eee5] text-[15px] text-[#2b4033] font-[650]">
                               <span>
                                 {t('rooms.residentTotal')}
                                 <span className="block text-[13px] font-normal text-text-muted">
                                   {t('rooms.wasBilled')} {inr(row.billed)}
                                 </span>
                               </span>
-                              <span className="tabular-nums">{inr(row.total)}</span>
+                              <span className="tabular-nums whitespace-nowrap">{inr(row.total)}</span>
                             </div>
                           </div>
                         ))}
 
-                        <div className="flex items-center justify-between gap-3 rounded-[10px] bg-[#eef7ef] border border-[#cfe3d3] px-3 py-2.5 text-[15px] text-[#2b4033]">
-                          <span className="font-[650]">
+                        <div className="flex flex-col gap-1 max-mobile:items-start max-mobile:gap-0.5 rounded-[10px] bg-[#eef7ef] border border-[#cfe3d3] px-3 py-2.5 text-[15px] text-[#2b4033] sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                          <span className="font-[650] whitespace-nowrap">
                             {t('rooms.billedBefore')} {inr(billedBefore)}
                           </span>
-                          <span className="font-[650] tabular-nums">
+                          <span className="font-[650] tabular-nums whitespace-nowrap">
                             → {inr(billedAfter)}
                             {billedAfter !== billedBefore && (
                               <span className="ml-1">
