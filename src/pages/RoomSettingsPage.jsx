@@ -29,6 +29,7 @@ export default function RoomSettingsPage() {
   const [room, setRoom] = useState(null)
   const [beds, setBeds] = useState([])
   const [records, setRecords] = useState([])
+  const [residents, setResidents] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -41,6 +42,7 @@ export default function RoomSettingsPage() {
   const [applyRent, setApplyRent] = useState(false)
   const [rentChange, setRentChange] = useState('NEXT_CYCLE')
   const [prorationRate, setProrationRate] = useState('')
+  const [oldRates, setOldRates] = useState({})
   const [showPreview, setShowPreview] = useState(false)
   const [confirmRent, setConfirmRent] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -48,12 +50,14 @@ export default function RoomSettingsPage() {
   const [deleting, setDeleting] = useState(false)
 
   const load = useCallback(async () => {
-    const [one, bedList, recs] = await Promise.all([
+    const [one, bedList, recs, resList] = await Promise.all([
       api.get(`/rooms/${id}`, { hostelId: selectedHostel.id }),
       api.get('/beds', { hostelId: selectedHostel.id }),
       api.get('/rent-records', { hostelId: selectedHostel.id }),
+      api.get('/residents?size=200', { hostelId: selectedHostel.id }),
     ])
     setRoom(one)
+    setResidents(resList?.content || resList || [])
     setBeds(bedList.filter((b) => String(b.roomId) === String(id)))
     setRecords(recs || [])
     setBedCountDraft(String(one.bedCount ?? ''))
@@ -86,9 +90,13 @@ export default function RoomSettingsPage() {
   const preview = useMemo(() => {
     if (!room) return []
     const newMonthly = Number(rentDraft || 0)
-    const newRate = Number(prorationRate || 0) || newMonthly / 30
+    const newDailyFromRoom = Number(rateDraft || 0)
+    const monthlyNewRate = Number(prorationRate || 0) || newMonthly / 30
+
     return occupied
       .map((bed) => {
+        const resident = residents.find((r) => String(r.id) === String(bed.residentId))
+        const isDaily = (resident?.billingMode || 'MONTHLY') === 'DAILY'
         const cycle = records
           .filter(
             (r) =>
@@ -99,30 +107,43 @@ export default function RoomSettingsPage() {
           )
           .sort((a, b) => String(b.periodStart).localeCompare(String(a.periodStart)))[0]
         if (!cycle) return null
+
         const oldDays = daysBetween(cycle.periodStart, today)
         const newDays = daysBetween(today, cycle.periodEnd)
-        // a PRORATION record is a part of a month, so its amount is not the
-        // monthly rent - scale it back up before dividing by 30
         const periodDays = daysBetween(cycle.periodStart, cycle.periodEnd)
-        const oldMonthly =
-          cycle.recordType === 'PRORATION' && periodDays > 0
-            ? (Number(cycle.amount) / periodDays) * 30
-            : Number(cycle.amount) || 0
+        const billed = Number(cycle.amount) || 0
+        // the per-day rate the period was billed at - a part-month bill carries
+        // the owner's own rate (its amount over its own days), a full cycle is
+        // monthly / 30, never the cycle's 31 days
+        const derivedOldRate =
+          cycle.recordType === 'PRORATION' && periodDays > 0 ? billed / periodDays : billed / 30
+        const oldRate = Number(oldRates[bed.residentId] ?? '') > 0
+          ? Number(oldRates[bed.residentId])
+          : derivedOldRate
+        const newRate = isDaily ? newDailyFromRoom : monthlyNewRate
+        const oldAmount = oldRate * oldDays
+        const newAmount = newRate * newDays
         return {
+          id: bed.residentId,
           name: bed.residentName || bed.bedLabel,
+          isDaily,
           oldDays,
           newDays,
-          oldMonthly,
-          oldAmount: (oldMonthly / 30) * oldDays,
+          oldRate,
           newRate,
-          newAmount: newRate * newDays,
+          billed,
+          oldAmount,
+          newAmount,
+          total: oldAmount + newAmount,
           cycleFrom: cycle.periodStart,
           cycleTo: cycle.periodEnd,
         }
       })
       .filter(Boolean)
-  }, [room, rentDraft, prorationRate, records, occupied, today])
+  }, [room, rentDraft, rateDraft, prorationRate, oldRates, records, residents, occupied, today])
 
+  const billedBefore = preview.reduce((sum, row) => sum + row.billed, 0)
+  const billedAfter = preview.reduce((sum, row) => sum + row.total, 0)
   async function persist() {
     setSaving(true)
     setError('')
@@ -136,14 +157,19 @@ export default function RoomSettingsPage() {
         applyToResidents: applyRent,
         rentChange,
       }
-      if (applyRent && rentChange === 'SPLIT' && Number(prorationRate) > 0) {
-        payload.prorationRate = Number(prorationRate)
+      if (applyRent && rentChange === 'SPLIT') {
+        if (Number(prorationRate) > 0) payload.prorationRate = Number(prorationRate)
+        const edited = Object.fromEntries(
+          Object.entries(oldRates).filter(([, value]) => Number(value) > 0).map(([id, value]) => [id, Number(value)]),
+        )
+        if (Object.keys(edited).length) payload.oldRates = edited
       }
       await api.patch(`/rooms/${id}/rates`, payload, { hostelId: selectedHostel.id })
       setConfirmRent(false)
       setApplyRent(false)
       setRentChange('NEXT_CYCLE')
       setProrationRate('')
+      setOldRates({})
       setToast(t('rooms.settingsSaved').replace('{room}', room.roomNumber))
       await load()
     } catch (err) {
@@ -308,7 +334,7 @@ export default function RoomSettingsPage() {
             </div>
           )}
 
-          {applyRent && occupied.length > 0 && rentChange === 'SPLIT' && (
+          {applyRent && occupied.length > 0 && (rentChange === 'SPLIT' || preview.some((r) => r.isDaily)) && (
             <div className="mt-3 max-w-[560px]">
               <button
                 type="button"
@@ -369,22 +395,67 @@ export default function RoomSettingsPage() {
                     ) : (
                       <div className="grid gap-2 mt-3">
                         {preview.map((row) => (
-                          <div key={row.name} className="rounded-[10px] border border-[#dbe7dc] bg-surface p-3">
-                            <strong className="block text-[16px] text-[#2b4033]">{row.name}</strong>
-                            <span className="block text-[15px] text-text-muted mt-[2px]">
-                              {shortDay(row.cycleFrom)} → {shortDay(today)} · {row.oldDays} ×{' '}
-                              {inr(row.oldMonthly / 30)} = <strong>{inr(row.oldAmount)}</strong>
-                            </span>
-                            <span className="block text-[15px] text-text-muted">
-                              {shortDay(today)} → {shortDay(row.cycleTo)} · {row.newDays} × {inr(row.newRate)} ={' '}
-                              <strong>{inr(row.newAmount)}</strong>
-                            </span>
-                            <span className="flex items-center justify-between gap-3 mt-2 pt-2 border-t border-[#e6eee5] text-[15px] text-[#2b4033] font-[650]">
-                              {t('rooms.residentTotal')}
-                              <span className="tabular-nums">{inr(row.oldAmount + row.newAmount)}</span>
-                            </span>
+                          <div key={row.id} className="rounded-[10px] border border-[#dbe7dc] bg-surface p-3">
+                            <strong className="block text-[16px] text-[#2b4033]">
+                              {row.name}
+                              {row.isDaily && (
+                                <span className="ml-2 text-[13px] font-[650] text-[#7c877c]">
+                                  {t('rooms.dailyStayTag')}
+                                </span>
+                              )}
+                            </strong>
+
+                            <div className="flex items-center justify-between gap-2 mt-2">
+                              <span className="text-[15px] text-text-muted">
+                                {shortDay(row.cycleFrom)} → {shortDay(today)} · {row.oldDays} ×
+                              </span>
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                aria-label={t('rooms.oldPerDay')}
+                                value={oldRates[row.id] ?? row.oldRate.toFixed(2)}
+                                onChange={(e) => setOldRates({ ...oldRates, [row.id]: e.target.value })}
+                                className="w-[110px] h-[38px] rounded-[8px] border border-line px-2 text-[16px] font-[650] text-right tabular-nums"
+                              />
+                              <span className="text-[15px] font-[650] text-[#2b4033] tabular-nums">
+                                = {inr(row.oldAmount)}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 mt-1.5 text-[15px] text-text-muted">
+                              <span>
+                                {shortDay(today)} → {shortDay(row.cycleTo)} · {row.newDays} × {inr(row.newRate)}
+                              </span>
+                              <span className="font-[650] text-[#2b4033] tabular-nums">= {inr(row.newAmount)}</span>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-3 mt-2 pt-2 border-t border-[#e6eee5] text-[15px] text-[#2b4033] font-[650]">
+                              <span>
+                                {t('rooms.residentTotal')}
+                                <span className="block text-[13px] font-normal text-text-muted">
+                                  {t('rooms.wasBilled')} {inr(row.billed)}
+                                </span>
+                              </span>
+                              <span className="tabular-nums">{inr(row.total)}</span>
+                            </div>
                           </div>
                         ))}
+
+                        <div className="flex items-center justify-between gap-3 rounded-[10px] bg-[#eef7ef] border border-[#cfe3d3] px-3 py-2.5 text-[15px] text-[#2b4033]">
+                          <span className="font-[650]">
+                            {t('rooms.billedBefore')} {inr(billedBefore)}
+                          </span>
+                          <span className="font-[650] tabular-nums">
+                            → {inr(billedAfter)}
+                            {billedAfter !== billedBefore && (
+                              <span className="ml-1">
+                                ({billedAfter > billedBefore ? '+' : '−'}
+                                {inr(Math.abs(billedAfter - billedBefore))})
+                              </span>
+                            )}
+                          </span>
+                        </div>
                       </div>
                     )}
                   </div>
