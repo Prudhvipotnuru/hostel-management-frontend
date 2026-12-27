@@ -252,7 +252,11 @@ export default function ResidentDetailPage() {
     setShowFullRooms(false)
     try {
       const rows = await api.get('/beds', { hostelId: selectedHostel.id })
-      setFreeRooms(roomsFrom(rows || []))
+      // "Move to another room": the room he is in now is not a destination
+      const myBed = (rows || []).find((bed) => String(bed.id) === String(detail?.bedId))
+      setFreeRooms(
+        roomsFrom(rows || []).filter((room) => String(room.roomId) !== String(myBed?.roomId)),
+      )
       setMoveOpen(true)
     } catch (error) {
       setMoveError(error.message || String(error))
