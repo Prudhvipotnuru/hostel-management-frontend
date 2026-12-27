@@ -88,6 +88,8 @@ export default function ResidentDetailPage() {
   const [moveRent, setMoveRent] = useState('')
   const [moveRentChange, setMoveRentChange] = useState('NEXT_CYCLE')
   const [movePreviewOpen, setMovePreviewOpen] = useState(false)
+  const [roomQuery, setRoomQuery] = useState('')
+  const [showFullRooms, setShowFullRooms] = useState(false)
   const [moveOldRate, setMoveOldRate] = useState('')
   const [moveNewRate, setMoveNewRate] = useState('')
   const [moving, setMoving] = useState(false)
@@ -246,6 +248,8 @@ export default function ResidentDetailPage() {
     setMovePreviewOpen(false)
     setMoveOldRate('')
     setMoveNewRate('')
+    setRoomQuery('')
+    setShowFullRooms(false)
     try {
       const rows = await api.get('/beds', { hostelId: selectedHostel.id })
       setFreeRooms(roomsFrom(rows || []))
@@ -690,29 +694,82 @@ export default function ResidentDetailPage() {
 
             {freeRooms.every((room) => room.free.length === 0) ? (
               <p className="text-[17px] text-[#6d7a70]">{t('res.noFreeBeds')}</p>
-            ) : (
-              <div className="grid gap-2 max-h-[46vh] overflow-auto">
-                {freeRooms.map((room) => (
-                  <button
-                    key={room.roomId}
-                    type="button"
-                    disabled={room.free.length === 0}
-                    onClick={() => pickMoveRoom(room)}
-                    className={`flex min-h-12 items-center justify-between rounded-[10px] border px-4 text-left text-[17px] font-[650] disabled:cursor-not-allowed disabled:opacity-50 ${
-                      pickedRoom === room.roomId
-                        ? 'border-accent-strong bg-mint-soft text-forest'
-                        : 'border-line bg-surface text-ink'
-                    }`}
-                  >
-                    <span>{room.roomNumber}</span>
-                    <span className="text-[15px] font-[600] text-text-muted">
-                      {room.free.length === 0
-                        ? t('form.roomFull')
-                        : t('form.roomFree').replace('{count}', room.free.length)}
-                    </span>
-                  </button>
-                ))}
+            ) : pickedRoom ? (
+              <div className="flex min-h-12 items-center justify-between gap-2 rounded-[10px] border border-accent-strong bg-mint-soft px-4">
+                <span className="text-[17px] font-[650] text-forest">
+                  {freeRooms.find((room) => room.roomId === pickedRoom)?.roomNumber}
+                  <span className="ml-2 text-[15px] font-[600] text-text-muted">
+                    {t('form.roomFree').replace(
+                      '{count}',
+                      freeRooms.find((room) => room.roomId === pickedRoom)?.free.length ?? 0,
+                    )}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPickedRoom('')
+                    setMoveRent('')
+                    setMovePreviewOpen(false)
+                    setMoveOldRate('')
+                    setMoveNewRate('')
+                  }}
+                  className="text-[15px] font-[650] text-[#2a6940] underline cursor-pointer"
+                >
+                  {t('res.change')}
+                </button>
               </div>
+            ) : (
+              <>
+                {freeRooms.length > 6 && (
+                  <input
+                    value={roomQuery}
+                    onChange={(event) => setRoomQuery(event.target.value)}
+                    placeholder={t('res.searchRoom')}
+                    aria-label={t('res.searchRoom')}
+                    className="w-full min-h-12 rounded-[10px] border border-line px-4 text-[17px] mb-2"
+                  />
+                )}
+                <div className="grid gap-2 max-h-[38vh] overflow-auto">
+                  {freeRooms
+                    .filter((room) => room.free.length > 0 || showFullRooms)
+                    .filter(
+                      (room) =>
+                        !roomQuery.trim() ||
+                        room.roomNumber.toLowerCase().includes(roomQuery.trim().toLowerCase()),
+                    )
+                    .map((room) => (
+                      <button
+                        key={room.roomId}
+                        type="button"
+                        disabled={room.free.length === 0}
+                        onClick={() => pickMoveRoom(room)}
+                        className="flex min-h-12 items-center justify-between rounded-[10px] border border-line bg-surface px-4 text-left text-[17px] font-[650] text-ink disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        <span>{room.roomNumber}</span>
+                        <span className="text-[15px] font-[600] text-text-muted">
+                          {room.free.length === 0
+                            ? t('form.roomFull')
+                            : t('form.roomFree').replace('{count}', room.free.length)}
+                        </span>
+                      </button>
+                    ))}
+                </div>
+                {freeRooms.some((room) => room.free.length === 0) && (
+                  <button
+                    type="button"
+                    onClick={() => setShowFullRooms((value) => !value)}
+                    className="mt-2 text-[15px] font-[650] text-text-muted underline cursor-pointer"
+                  >
+                    {showFullRooms
+                      ? t('res.hideFullRooms')
+                      : t('res.showFullRooms').replace(
+                          '{count}',
+                          freeRooms.filter((room) => room.free.length === 0).length,
+                        )}
+                  </button>
+                )}
+              </>
             )}
 
             <label className="block mt-4 text-[16px] font-[650] text-[#556256]">
