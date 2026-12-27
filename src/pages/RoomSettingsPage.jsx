@@ -7,6 +7,7 @@ import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { isoDay, shortDay } from '../utils/billing.js'
+import { lastDayOf } from '../utils/formatters.js'
 
 const daysInCycleMonth = (cycleDay, onIso) => {
   const day = Number(cycleDay) || 0
@@ -35,12 +36,6 @@ const roundTo = (value, step, up) =>
 
 const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
 const round2 = (n) => Math.round(n * 100) / 100
-// a period runs up to, not including, its end date - show the last day it covers
-const lastDayOf = (iso) => {
-  const d = new Date(iso + 'T00:00:00')
-  d.setDate(d.getDate() - 1)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
 const daysBetween = (from, to) => Math.round((new Date(to + 'T00:00:00') - new Date(from + 'T00:00:00')) / 86400000)
 
 const CARD =
@@ -462,7 +457,7 @@ export default function RoomSettingsPage() {
                             {/* the days before today, at the rate that was billed */}
                             <div className="flex items-baseline justify-between gap-3 mt-2">
                               <span className="text-[15px] text-text-muted">
-                                {shortDay(row.cycleFrom)} → {shortDay(lastDayOf(today))}
+                                {shortDay(row.cycleFrom)} → {shortDay(isoDay(lastDayOf(new Date(today + 'T00:00:00'))))}
                                 <span className="block text-[13px]">
                                   {row.oldDays} {row.oldDays === 1 ? t('rooms.day') : t('rooms.days')} × {inr(row.oldRate)}
                                 </span>
@@ -475,7 +470,7 @@ export default function RoomSettingsPage() {
                             {/* today onwards, at the new rate */}
                             <div className="flex items-baseline justify-between gap-3 mt-3 pt-3 border-t border-[#eef2ee]">
                               <span className="text-[15px] text-text-muted">
-                                {shortDay(today)} → {shortDay(lastDayOf(row.cycleTo))}
+                                {shortDay(today)} → {shortDay(isoDay(lastDayOf(new Date(row.cycleTo + 'T00:00:00'))))}
                                 <span className="block text-[13px]">
                                   {row.newDays} {row.newDays === 1 ? t('rooms.day') : t('rooms.days')} × {inr(row.newRate)}
                                 </span>

@@ -5,7 +5,7 @@ import { ArrowLeft, Trash2 } from 'lucide-react'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
-import { formatDate, formatMoney as money } from '../utils/formatters.js'
+import { formatDate, formatMoney as money, formatPeriod } from '../utils/formatters.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 
 const CARD =
@@ -111,7 +111,7 @@ export default function ResidentDetailPage() {
         label:
           record.recordType === 'OPENING_BALANCE'
             ? t('res.openingBalanceRow')
-            : `${formatDate(record.periodStart)} – ${formatDate(record.periodEnd)}`,
+            : formatPeriod(record.periodStart, record.periodEnd),
         amount: Number(record.amount),
       })),
       ...payments.map((payment) => ({
