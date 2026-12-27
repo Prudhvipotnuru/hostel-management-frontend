@@ -1,4 +1,4 @@
-import { formatDate, formatMoney as money } from '../utils/formatters.js'
+import { formatDate, formatMoney as money, formatPeriod } from '../utils/formatters.js'
 import { waLink } from '../utils/whatsapp.js'
 import { Icon } from './Icon.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
@@ -67,7 +67,7 @@ export function RentDueCard({ record }) {
         <div>
           <strong>{record.residentName}</strong>
           <small>
-            {formatDate(record.periodStart)} – {formatDate(record.periodEnd)}
+            {formatPeriod(record.periodStart, record.periodEnd)}
           </small>
         </div>
         <span

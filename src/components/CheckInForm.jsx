@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { billFor, periodRange } from '../utils/billing.js'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 
 /**
@@ -31,64 +32,6 @@ function cycleDayOf(form, start) {
   return start.getDate()
 }
 
-
-/** The first bill under one billing approach - proration, then the first full month. */
-export function billFor(form, method, cycleDay) {
-  const start = form.billingStartOn || form.joinedOn
-  const monthly = Number(form.monthlyRent) || 0
-  const rate = Number(form.dailyRate) || 0
-  if (!start || !monthly) return null
-
-  const s = new Date(`${start}T00:00:00`)
-  const day = method === 'FIRST_OF_MONTH' ? 1 : method === 'CUSTOM_DAY' ? cycleDay : s.getDate()
-  const dayOf = (y, m) => Math.min(day, new Date(y, m + 1, 0).getDate())
-  let y = s.getFullYear()
-  let m = s.getMonth()
-  let boundary = new Date(y, m, dayOf(y, m))
-  if (boundary < s) {
-    m += 1
-    if (m > 11) { m = 0; y += 1 }
-    boundary = new Date(y, m, dayOf(y, m))
-  }
-  const days = Math.round((boundary - s) / 86400000)
-  // the first full cycle starts where the proration ends and runs one month
-  const monthEnd = new Date(boundary.getFullYear(), boundary.getMonth() + 1,
-    dayOf(boundary.getFullYear(), boundary.getMonth() + 1))
-  return {
-    method,
-    days,
-    boundary: isoDay(boundary),
-    from: start,
-    to: isoDay(boundary),
-    monthFrom: isoDay(boundary),
-    monthTo: isoDay(monthEnd),
-    proration: days > 0 ? +(days * rate).toFixed(2) : 0,
-    monthly,
-  }
-}
-
-/** A date as YYYY-MM-DD in the owner's own timezone. toISOString() would use
- *  UTC and shift every date back a day in IST. */
-function isoDay(date) {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
-
-/** 25 Dec - 31 Dec, the way the ledger writes periods. */
-function shortDay(iso) {
-  if (!iso) return ''
-  return new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
-}
-
-function periodRange(from, to) {
-  if (!from || !to) return ''
-  // `to` is the day the next period starts, so the last day billed is the day before
-  const last = new Date(`${to}T00:00:00`)
-  last.setDate(last.getDate() - 1)
-  return `${shortDay(from)} – ${shortDay(isoDay(last))}`
-}
 
 export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, onSubmit, hostelDailyRate }) {
   const { t } = useLanguage()

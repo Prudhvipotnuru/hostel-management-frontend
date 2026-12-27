@@ -47,6 +47,23 @@ export function formatDate(value) {
   return dateFormatter(currentLocale).format(new Date(value))
 }
 
+/**
+ * A rent period runs up to, not including, its end date, so the last day it
+ * covers is the day before. Every period label in the app shows that day.
+ */
+export function lastDayOf(periodEnd) {
+  if (!periodEnd) return periodEnd
+  const date = new Date(periodEnd)
+  date.setDate(date.getDate() - 1)
+  return date
+}
+
+/** "18 Dec 2026 - 26 Dec 2026" for a period that ends on the 27th. */
+export function formatPeriod(start, end) {
+  if (!start || !end) return '-'
+  return `${formatDate(start)} – ${formatDate(lastDayOf(end))}`
+}
+
 export function formatLongDate(value) {
   return new Intl.DateTimeFormat(currentLocale, {
     weekday: 'long',

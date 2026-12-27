@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { Icon } from '../components/Icon.jsx'
 import RoomCard from '../components/RoomCard.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
+import Toast from '../components/Toast.jsx'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
@@ -18,21 +20,23 @@ export default function RoomsPage() {
   const [beds, setBeds] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ roomNumber: '', floorLabel: '', note: '', bedCount: 1, monthlyRent: '', dailyRate: '' })
-  const [editingRoomId, setEditingRoomId] = useState('')
-  const [applyRentToResidents, setApplyRentToResidents] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [archivedRooms, setArchivedRooms] = useState([])
   const [showArchived, setShowArchived] = useState(false)
-  const [bedCountDraft, setBedCountDraft] = useState('')
-  const [roomRentDraft, setRoomRentDraft] = useState('')
-  const [roomRateDraft, setRoomRateDraft] = useState('')
-  const [roomNoteDraft, setRoomNoteDraft] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [updatingBeds, setUpdatingBeds] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (location.state?.flash) {
+      setSuccess(location.state.flash)
+      navigate(location.pathname, { replace: true, state: {} })
+    }
+  }, [location.state, location.pathname, navigate])
 
   const load = useCallback(async () => {
     const [roomPage, bedList, archivedPage] = await Promise.all([
@@ -95,15 +99,6 @@ export default function RoomsPage() {
     }
   }
 
-  function editBedCount(room) {
-    setEditingRoomId(room.id)
-    setBedCountDraft(String(room.bedCount))
-    setRoomRentDraft(room.monthlyRent == null ? '' : String(room.monthlyRent))
-    setRoomNoteDraft(room.note || '')
-    setRoomRateDraft(room.dailyRate == null ? '' : String(room.dailyRate))
-    setError('')
-  }
-
   async function restoreRoom(room) {
     try {
       await api.patch(`/rooms/${room.id}/restore`, {}, { hostelId: selectedHostel.id })
@@ -127,42 +122,6 @@ export default function RoomsPage() {
       setError(err.message)
     } finally {
       setDeleting(false)
-    }
-  }
-
-  async function saveBedCount(event, room) {
-    event.preventDefault()
-    setUpdatingBeds(true)
-    setError('')
-    setSuccess('')
-    try {
-      await api.patch(
-        `/rooms/${room.id}/beds`,
-        { bedCount: Number(bedCountDraft) },
-        { hostelId: selectedHostel.id },
-      )
-      await api.patch(
-        `/rooms/${room.id}/note`,
-        { note: roomNoteDraft.trim() || null },
-        { hostelId: selectedHostel.id },
-      )
-      await api.patch(
-        `/rooms/${room.id}/rates`,
-        {
-          monthlyRent: roomRentDraft === '' ? null : Number(roomRentDraft),
-          dailyRate: roomRateDraft === '' ? null : Number(roomRateDraft),
-          applyToResidents: applyRentToResidents,
-        },
-        { hostelId: selectedHostel.id },
-      )
-      setEditingRoomId('')
-      setApplyRentToResidents(false)
-      setSuccess(t('rooms.settingsSaved').replace('{room}', room.roomNumber))
-      await load()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setUpdatingBeds(false)
     }
   }
 
@@ -205,15 +164,7 @@ export default function RoomsPage() {
           </button>
         </div>
       )}
-      {success && (
-        <div
-          className="flex items-center justify-between gap-3 border border-danger-line bg-[#f2faf3] text-[#357246] rounded-[10px] py-2.5 px-3 text-[17px] mb-[13px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-inherit [&_button]:text-[15px] [&_button]:[text-decoration:underline] border-[#d5ead8] [.page-content>&]:mb-4 [.page-content>&]:py-[13px] [.page-content>&]:px-[15px]"
-          role="status"
-        >
-          {success}
-          <button onClick={() => setSuccess('')}>{t('common.dismiss')}</button>
-        </div>
-      )}
+      <Toast message={success} onDone={() => setSuccess('')} />
       {showForm && (
         <section className="bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
           <form
@@ -339,27 +290,7 @@ export default function RoomsPage() {
         <div className="p-0 grid items-start gap-2.5 compact:grid-cols-[repeat(auto-fill,_minmax(310px,_1fr))]">
           {rooms.map((room) => {
             return (
-              <RoomCard
-                key={room.id}
-                room={room}
-                beds={beds}
-                editingRoomId={editingRoomId}
-                setEditingRoomId={setEditingRoomId}
-                editBedCount={editBedCount}
-                bedCountDraft={bedCountDraft}
-                setBedCountDraft={setBedCountDraft}
-                roomNoteDraft={roomNoteDraft}
-                setRoomNoteDraft={setRoomNoteDraft}
-                roomRentDraft={roomRentDraft}
-                setRoomRentDraft={setRoomRentDraft}
-                roomRateDraft={roomRateDraft}
-                setRoomRateDraft={setRoomRateDraft}
-                saveBedCount={saveBedCount}
-                deleteRoom={(room) => setDeleteTarget(room)}
-                applyRentToResidents={applyRentToResidents}
-                setApplyRentToResidents={setApplyRentToResidents}
-                updatingBeds={updatingBeds}
-              />
+              <RoomCard key={room.id} room={room} beds={beds} />
             )
           })}
         </div>
@@ -409,6 +340,7 @@ export default function RoomsPage() {
           size={PAGE_SIZE}
           onChange={setPage}
         />
+
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
