@@ -178,6 +178,8 @@ export const translations = {
     'res.rentChangeSplitHint': 'This month is split - old rent for the days before the move, new rent after.',
     'res.newDailyRateOptional': 'New daily rate (optional)',
     'res.newRentOptional': 'New monthly rent (optional)',
+    'res.roomChargesPerMonth': 'Room {room} charges {amount} a month.',
+    'res.roomChargesPerDay': 'Room {room} charges {amount} a day.',
     'res.newRentHint': 'Leave empty to keep the same rent.',
     'res.confirmCheckInTitle': 'Check in {name}?',
     'res.confirmCheckInButton': 'Yes, check in',
@@ -718,6 +720,8 @@ export const translations = {
     'res.rentChangeSplit': 'మారిన రోజు నుంచి',
     'res.rentChangeSplitHint': 'ఈ నెల రెండుగా విడిపోతుంది - మారే రోజులకు పాత ఫీజు, తర్వాత కొత్త ఫీజు.',
     'res.newRentHint': 'ఖాళీగా వదిలితే అదే ఫీజు. మార్పు తర్వాతి సైకిల్ నుంచి మాత్రమే.',
+    'res.roomChargesPerMonth': 'రూమ్ {room} ఫీజు నెలకు {amount}.',
+    'res.roomChargesPerDay': 'రూమ్ {room} ఫీజు రోజుకు {amount}.',
     'res.movedTo': '{place}కి మార్చారు',
 
     'res.back': 'రెసిడెంట్స్కు తిరిగి',

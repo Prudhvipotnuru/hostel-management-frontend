@@ -6,6 +6,7 @@ import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { formatDate, formatMoney as money, formatPeriod } from '../utils/formatters.js'
+import { isoDay, shortDay } from '../utils/billing.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 
 const CARD =
@@ -29,12 +30,27 @@ function Field({ label, children }) {
 }
 
 /** Every room with its free beds, so a full room can be shown rather than hidden. */
+const round2 = (n) => Math.round(n * 100) / 100
+const roundTo10 = (value, up) => (up ? Math.ceil(value / 10) * 10 : Math.floor(value / 10) * 10)
+const daysBetween = (from, to) => Math.round((new Date(`${to}T00:00:00`) - new Date(`${from}T00:00:00`)) / 86400000)
+const dayBefore = (iso) => {
+  const d = new Date(`${iso}T00:00:00`)
+  d.setDate(d.getDate() - 1)
+  return isoDay(d)
+}
+
 function roomsFrom(beds) {
   const byRoom = new Map()
   for (const bed of beds) {
     if (bed.status === 'MAINTENANCE') continue
     if (!byRoom.has(bed.roomId)) {
-      byRoom.set(bed.roomId, { roomId: bed.roomId, roomNumber: bed.roomNumber, free: [] })
+      byRoom.set(bed.roomId, {
+        roomId: bed.roomId,
+        roomNumber: bed.roomNumber,
+        monthlyRent: bed.monthlyRent,
+        dailyRate: bed.dailyRate,
+        free: [],
+      })
     }
     if (!bed.residentId && bed.status === 'AVAILABLE') byRoom.get(bed.roomId).free.push(bed)
   }
@@ -71,6 +87,9 @@ export default function ResidentDetailPage() {
   const [pickedRoom, setPickedRoom] = useState('')
   const [moveRent, setMoveRent] = useState('')
   const [moveRentChange, setMoveRentChange] = useState('NEXT_CYCLE')
+  const [movePreviewOpen, setMovePreviewOpen] = useState(false)
+  const [moveOldRate, setMoveOldRate] = useState('')
+  const [moveNewRate, setMoveNewRate] = useState('')
   const [moving, setMoving] = useState(false)
   const [moveError, setMoveError] = useState('')
   const [movedTo, setMovedTo] = useState('')
@@ -224,6 +243,9 @@ export default function ResidentDetailPage() {
     setPickedRoom('')
     setMoveRent('')
     setMoveRentChange('NEXT_CYCLE')
+    setMovePreviewOpen(false)
+    setMoveOldRate('')
+    setMoveNewRate('')
     try {
       const rows = await api.get('/beds', { hostelId: selectedHostel.id })
       setFreeRooms(roomsFrom(rows || []))
@@ -232,6 +254,63 @@ export default function ResidentDetailPage() {
       setMoveError(error.message || String(error))
     }
   }
+
+  function pickMoveRoom(room) {
+    setPickedRoom(room.roomId)
+    const rent = detail?.billingMode === 'DAILY' ? room.dailyRate : room.monthlyRent
+    setMoveRent(rent == null ? '' : String(rent))
+    setMovePreviewOpen(false)
+    setMoveOldRate('')
+    setMoveNewRate('')
+  }
+
+  // what the split would do to this resident's current cycle
+  const movePreview = useMemo(() => {
+    const today = isoDay(new Date())
+    const record = (statement || [])
+      .filter(
+        (r) =>
+          (r.recordType === 'CYCLE_RENT' || r.recordType === 'PRORATION') &&
+          r.periodStart <= today &&
+          today < r.periodEnd,
+      )
+      .sort((a, b) => String(b.periodStart).localeCompare(String(a.periodStart)))[0]
+    if (!record) return null
+    const oldDays = daysBetween(record.periodStart, today)
+    const newDays = daysBetween(today, record.periodEnd)
+    const periodDays = daysBetween(record.periodStart, record.periodEnd)
+    const billed = Number(record.amount) || 0
+    const isProration = record.recordType === 'PRORATION'
+    const isDaily = detail?.billingMode === 'DAILY'
+    const derivedOldRate = isProration && periodDays > 0 ? billed / periodDays : billed / 30
+    const derivedNewRate = isDaily ? Number(moveRent) || 0 : (Number(moveRent) || 0) / 30
+    const oldRate = Number(moveOldRate) > 0 ? Number(moveOldRate) : derivedOldRate
+    const newRate = Number(moveNewRate) > 0 ? Number(moveNewRate) : derivedNewRate
+    const oldAmount = round2(oldRate * oldDays)
+    const newAmount = round2(newRate * newDays)
+    return {
+      today,
+      from: record.periodStart,
+      to: record.periodEnd,
+      oldDays,
+      newDays,
+      billed,
+      derivedOldRate,
+      derivedNewRate,
+      oldRate,
+      newRate,
+      oldAmount,
+      newAmount,
+      total: oldAmount + newAmount,
+      canSplit: oldDays > 0,
+    }
+  }, [statement, detail, moveRent, moveOldRate, moveNewRate])
+
+  const moveRentChanged =
+    Number(moveRent) > 0 &&
+    (detail?.billingMode === 'DAILY'
+      ? Number(moveRent) !== Number(detail?.dailyRate || 0)
+      : Number(moveRent) !== Number(terms.monthlyRent || 0))
 
   async function confirmMove() {
     if (!pickedRoom) return
@@ -247,6 +326,10 @@ export default function ResidentDetailPage() {
         if (detail.billingMode === 'DAILY') payload.newDailyRate = Number(moveRent)
         else payload.newMonthlyRent = Number(moveRent)
         payload.rentChange = moveRentChange
+        if (moveRentChange === 'SPLIT' || detail.billingMode === 'DAILY') {
+          if (Number(moveNewRate) > 0) payload.prorationRate = Number(moveNewRate)
+          if (Number(moveOldRate) > 0) payload.oldRate = Number(moveOldRate)
+        }
       }
       await api.post(`/residents/${residentId}/room-changes`, payload, {
         hostelId: selectedHostel.id,
@@ -614,7 +697,7 @@ export default function ResidentDetailPage() {
                     key={room.roomId}
                     type="button"
                     disabled={room.free.length === 0}
-                    onClick={() => setPickedRoom(room.roomId)}
+                    onClick={() => pickMoveRoom(room)}
                     className={`flex min-h-12 items-center justify-between rounded-[10px] border px-4 text-left text-[17px] font-[650] disabled:cursor-not-allowed disabled:opacity-50 ${
                       pickedRoom === room.roomId
                         ? 'border-accent-strong bg-mint-soft text-forest'
@@ -644,7 +727,17 @@ export default function ResidentDetailPage() {
                 className="block w-full mt-[5px] min-h-11 py-2 px-2.5 border border-[#dce5da] rounded-[7px] text-[18px] font-normal"
               />
               <span className="block text-[15px] font-normal text-[#7c877c] mt-[4px]">
-                {t('res.newRentHint')}
+                {(() => {
+                  const room = freeRooms.find((row) => row.roomId === pickedRoom)
+                  const roomRent =
+                    detail.billingMode === 'DAILY' ? room?.dailyRate : room?.monthlyRent
+                  if (room && roomRent != null) {
+                    return t(detail.billingMode === 'DAILY' ? 'res.roomChargesPerDay' : 'res.roomChargesPerMonth')
+                      .replace('{room}', room.roomNumber)
+                      .replace('{amount}', money(roomRent))
+                  }
+                  return t('res.newRentHint')
+                })()}
               </span>
             </label>
 
@@ -677,6 +770,111 @@ export default function ResidentDetailPage() {
                     </span>
                   </label>
                 ))}
+              </div>
+            )}
+
+            {moveRentChanged && (detail.billingMode === 'DAILY' || moveRentChange === 'SPLIT') && movePreview && (
+              <div className="mt-3">
+                <button
+                  type="button"
+                  onClick={() => setMovePreviewOpen((value) => !value)}
+                  className="h-[38px] px-4 rounded-[9px] border border-[#caddcc] bg-[#f6faf6] text-[#2a6940] text-[16px] font-[650] cursor-pointer"
+                >
+                  {movePreviewOpen ? t('form.hidePreview') : t('form.previewBill')}
+                </button>
+
+                {movePreviewOpen && (
+                  <div className="mt-3 rounded-[12px] border border-[#dbe7dc] bg-surface p-3">
+                    {!movePreview.canSplit ? (
+                      <p className="text-[15px] text-text-muted m-0">{t('rooms.noCyclesToSplit')}</p>
+                    ) : (
+                      <>
+                        <div className="flex items-baseline justify-between gap-3">
+                          <span className="text-[15px] text-text-muted">
+                            {shortDay(movePreview.from)} → {shortDay(dayBefore(movePreview.today))}
+                            <span className="block text-[13px]">
+                              {movePreview.oldDays}{' '}
+                              {movePreview.oldDays === 1 ? t('rooms.day') : t('rooms.days')}
+                            </span>
+                          </span>
+                          <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                            {money(movePreview.oldAmount)}
+                          </span>
+                        </div>
+                        <label className="flex items-center justify-between gap-2 mt-1.5">
+                          <span className="text-[14px] text-text-muted">{t('rooms.oldPerDay')}</span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            aria-label={t('rooms.oldPerDay')}
+                            value={moveOldRate || movePreview.derivedOldRate.toFixed(2)}
+                            onChange={(event) => setMoveOldRate(event.target.value)}
+                            className="w-[104px] h-[38px] rounded-[8px] border border-line px-2 text-[16px] font-[650] text-right tabular-nums"
+                          />
+                        </label>
+
+                        <div className="flex items-baseline justify-between gap-3 mt-3 pt-3 border-t border-[#eef2ee]">
+                          <span className="text-[15px] text-text-muted">
+                            {shortDay(movePreview.today)} → {shortDay(dayBefore(movePreview.to))}
+                            <span className="block text-[13px]">
+                              {movePreview.newDays}{' '}
+                              {movePreview.newDays === 1 ? t('rooms.day') : t('rooms.days')}
+                            </span>
+                          </span>
+                          <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                            {money(movePreview.newAmount)}
+                          </span>
+                        </div>
+                        <label className="flex items-center justify-between gap-2 mt-1.5">
+                          <span className="text-[14px] text-text-muted">{t('rooms.newPerDay')}</span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            aria-label={t('rooms.newPerDay')}
+                            value={moveNewRate || movePreview.derivedNewRate.toFixed(2)}
+                            onChange={(event) => setMoveNewRate(event.target.value)}
+                            className="w-[104px] h-[38px] rounded-[8px] border border-line px-2 text-[16px] font-[650] text-right tabular-nums"
+                          />
+                        </label>
+                        <div className="flex gap-2 mt-2">
+                          <button
+                            type="button"
+                            onClick={() => setMoveNewRate(String(roundTo10(movePreview.derivedNewRate, false)))}
+                            className="h-[38px] whitespace-nowrap px-3 rounded-[9px] border border-[#caddcc] bg-[#f6faf6] text-[15px] font-[650] text-[#2a6940] cursor-pointer"
+                          >
+                            {t('form.roundDown')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setMoveNewRate(String(roundTo10(movePreview.derivedNewRate, true)))}
+                            className="h-[38px] whitespace-nowrap px-3 rounded-[9px] border border-[#caddcc] bg-[#f6faf6] text-[15px] font-[650] text-[#2a6940] cursor-pointer"
+                          >
+                            {t('form.roundUp')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setMoveNewRate('')}
+                            className="h-[38px] whitespace-nowrap px-3 rounded-[9px] border border-line bg-surface text-[15px] text-text-muted cursor-pointer"
+                          >
+                            {t('form.roundExact')}
+                          </button>
+                        </div>
+
+                        <div className="flex items-baseline justify-between gap-3 mt-2 pt-2 border-t border-[#e6eee5] text-[15px] text-[#2b4033] font-[650]">
+                          <span>
+                            {t('rooms.residentTotal')}
+                            <span className="block text-[13px] font-normal text-text-muted">
+                              {t('rooms.wasBilled')} {money(movePreview.billed)}
+                            </span>
+                          </span>
+                          <span className="tabular-nums whitespace-nowrap">{money(movePreview.total)}</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
