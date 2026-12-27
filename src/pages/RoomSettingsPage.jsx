@@ -250,7 +250,12 @@ export default function RoomSettingsPage() {
             </label>
             <label className="text-[17px] font-[650] text-[#556256]">
               {t('form.roomNote')}
-              <input value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} className={FIELD} />
+              <input
+                value={noteDraft}
+                maxLength={20}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                className={FIELD}
+              />
             </label>
           </div>
         </section>
