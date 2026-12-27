@@ -886,13 +886,28 @@ export default function ResidentDetailPage() {
                   </h2>
                   <span className="text-[14px] font-[650] text-text-muted">2 / 2</span>
                 </div>
-                <p className="text-[16px] text-[#6d7a70] mt-1 mb-2">
-                  {t('res.movingTo')
-                    .replace('{room}', freeRooms.find((room) => room.roomId === pickedRoom)?.roomNumber ?? '')
-                    .replace(
-                      '{count}',
-                      String(freeRooms.find((room) => room.roomId === pickedRoom)?.free.length ?? 0),
-                    )}
+                <p className="flex items-center justify-between gap-2 text-[16px] text-[#6d7a70] mt-1 mb-2">
+                  <span>
+                    {t('res.movingTo')
+                      .replace('{room}', freeRooms.find((room) => room.roomId === pickedRoom)?.roomNumber ?? '')
+                      .replace(
+                        '{count}',
+                        String(freeRooms.find((room) => room.roomId === pickedRoom)?.free.length ?? 0),
+                      )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMoveStep(1)
+                      setPickedRoom('')
+                      setMoveRent('')
+                      setMoveOldRate('')
+                      setMoveNewRate('')
+                    }}
+                    className="text-[15px] font-[650] text-[#2a6940] underline cursor-pointer whitespace-nowrap"
+                  >
+                    {t('res.change')}
+                  </button>
                 </p>
             <div className="mt-3 rounded-[12px] border border-[#dbe7dc] bg-surface p-3">
               <div className="flex items-baseline justify-between gap-3">
