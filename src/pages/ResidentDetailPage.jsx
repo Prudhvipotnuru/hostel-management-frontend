@@ -87,7 +87,7 @@ export default function ResidentDetailPage() {
   const [pickedRoom, setPickedRoom] = useState('')
   const [moveRent, setMoveRent] = useState('')
   const [moveRentChange, setMoveRentChange] = useState('NEXT_CYCLE')
-  const [movePreviewOpen, setMovePreviewOpen] = useState(false)
+  const [moveStep, setMoveStep] = useState(1)
   const [roomQuery, setRoomQuery] = useState('')
   const [showFullRooms, setShowFullRooms] = useState(false)
   const [moveOldRate, setMoveOldRate] = useState('')
@@ -245,7 +245,7 @@ export default function ResidentDetailPage() {
     setPickedRoom('')
     setMoveRent('')
     setMoveRentChange('NEXT_CYCLE')
-    setMovePreviewOpen(false)
+    setMoveStep(1)
     setMoveOldRate('')
     setMoveNewRate('')
     setRoomQuery('')
@@ -263,7 +263,7 @@ export default function ResidentDetailPage() {
     setPickedRoom(room.roomId)
     const rent = detail?.billingMode === 'DAILY' ? room.dailyRate : room.monthlyRent
     setMoveRent(rent == null ? '' : String(rent))
-    setMovePreviewOpen(false)
+    setMoveStep(1)
     setMoveOldRate('')
     setMoveNewRate('')
   }
@@ -309,6 +309,15 @@ export default function ResidentDetailPage() {
       canSplit: oldDays > 0,
     }
   }, [statement, detail, moveRent, moveOldRate, moveNewRate])
+
+  const needsReview =
+    Number(moveRent) > 0 &&
+    (detail?.billingMode === 'DAILY' || moveRentChange === 'SPLIT') &&
+    !!movePreview &&
+    movePreview.canSplit &&
+    (detail?.billingMode === 'DAILY'
+      ? Number(moveRent) !== Number(detail?.dailyRate || 0)
+      : Number(moveRent) !== Number(terms.monthlyRent || 0))
 
   const moveRentChanged =
     Number(moveRent) > 0 &&
@@ -687,10 +696,15 @@ export default function ResidentDetailPage() {
             aria-modal="true"
             aria-labelledby="move-title"
           >
-            <h2 id="move-title" className="font-serif text-[26px] font-medium text-deep-green m-0">
-              {t('res.changeRoomTitle')}
-            </h2>
-            <p className="text-[16px] text-[#6d7a70] mt-1 mb-4">{t('res.pickBed')}</p>
+            {moveStep === 1 ? (
+              <>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 id="move-title" className="font-serif text-[26px] font-medium text-deep-green m-0">
+                    {t('res.changeRoomTitle')}
+                  </h2>
+                  {needsReview && <span className="text-[14px] font-[650] text-text-muted">1 / 2</span>}
+                </div>
+                <p className="text-[16px] text-[#6d7a70] mt-1 mb-4">{t('res.pickBed')}</p>
 
             {freeRooms.every((room) => room.free.length === 0) ? (
               <p className="text-[17px] text-[#6d7a70]">{t('res.noFreeBeds')}</p>
@@ -710,7 +724,7 @@ export default function ResidentDetailPage() {
                   onClick={() => {
                     setPickedRoom('')
                     setMoveRent('')
-                    setMovePreviewOpen(false)
+                    setMoveStep(1)
                     setMoveOldRate('')
                     setMoveNewRate('')
                   }}
@@ -830,133 +844,163 @@ export default function ResidentDetailPage() {
               </div>
             )}
 
-            {moveRentChanged && (detail.billingMode === 'DAILY' || moveRentChange === 'SPLIT') && movePreview && (
-              <div className="mt-3">
-                <button
-                  type="button"
-                  onClick={() => setMovePreviewOpen((value) => !value)}
-                  className="h-[38px] px-4 rounded-[9px] border border-[#caddcc] bg-[#f6faf6] text-[#2a6940] text-[16px] font-[650] cursor-pointer"
-                >
-                  {movePreviewOpen ? t('form.hidePreview') : t('form.previewBill')}
-                </button>
-
-                {movePreviewOpen && (
-                  <div className="mt-3 rounded-[12px] border border-[#dbe7dc] bg-surface p-3">
-                    {!movePreview.canSplit ? (
-                      <p className="text-[15px] text-text-muted m-0">{t('rooms.noCyclesToSplit')}</p>
-                    ) : (
-                      <>
-                        <div className="flex items-baseline justify-between gap-3">
-                          <span className="text-[15px] text-text-muted">
-                            {shortDay(movePreview.from)} → {shortDay(dayBefore(movePreview.today))}
-                            <span className="block text-[13px]">
-                              {movePreview.oldDays}{' '}
-                              {movePreview.oldDays === 1 ? t('rooms.day') : t('rooms.days')}
-                            </span>
-                          </span>
-                          <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
-                            {money(movePreview.oldAmount)}
-                          </span>
-                        </div>
-                        <label className="flex items-center justify-between gap-2 mt-1.5">
-                          <span className="text-[14px] text-text-muted">{t('rooms.oldPerDay')}</span>
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            aria-label={t('rooms.oldPerDay')}
-                            value={moveOldRate || movePreview.derivedOldRate.toFixed(2)}
-                            onChange={(event) => setMoveOldRate(event.target.value)}
-                            className="w-[104px] h-[38px] rounded-[8px] border border-line px-2 text-[16px] font-[650] text-right tabular-nums"
-                          />
-                        </label>
-
-                        <div className="flex items-baseline justify-between gap-3 mt-3 pt-3 border-t border-[#eef2ee]">
-                          <span className="text-[15px] text-text-muted">
-                            {shortDay(movePreview.today)} → {shortDay(dayBefore(movePreview.to))}
-                            <span className="block text-[13px]">
-                              {movePreview.newDays}{' '}
-                              {movePreview.newDays === 1 ? t('rooms.day') : t('rooms.days')}
-                            </span>
-                          </span>
-                          <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
-                            {money(movePreview.newAmount)}
-                          </span>
-                        </div>
-                        <label className="flex items-center justify-between gap-2 mt-1.5">
-                          <span className="text-[14px] text-text-muted">{t('rooms.newPerDay')}</span>
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            aria-label={t('rooms.newPerDay')}
-                            value={moveNewRate || movePreview.derivedNewRate.toFixed(2)}
-                            onChange={(event) => setMoveNewRate(event.target.value)}
-                            className="w-[104px] h-[38px] rounded-[8px] border border-line px-2 text-[16px] font-[650] text-right tabular-nums"
-                          />
-                        </label>
-                        <div className="flex gap-2 mt-2">
-                          <button
-                            type="button"
-                            onClick={() => setMoveNewRate(String(roundTo10(movePreview.derivedNewRate, false)))}
-                            className="h-[38px] whitespace-nowrap px-3 rounded-[9px] border border-[#caddcc] bg-[#f6faf6] text-[15px] font-[650] text-[#2a6940] cursor-pointer"
-                          >
-                            {t('form.roundDown')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setMoveNewRate(String(roundTo10(movePreview.derivedNewRate, true)))}
-                            className="h-[38px] whitespace-nowrap px-3 rounded-[9px] border border-[#caddcc] bg-[#f6faf6] text-[15px] font-[650] text-[#2a6940] cursor-pointer"
-                          >
-                            {t('form.roundUp')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setMoveNewRate('')}
-                            className="h-[38px] whitespace-nowrap px-3 rounded-[9px] border border-line bg-surface text-[15px] text-text-muted cursor-pointer"
-                          >
-                            {t('form.roundExact')}
-                          </button>
-                        </div>
-
-                        <div className="flex items-baseline justify-between gap-3 mt-2 pt-2 border-t border-[#e6eee5] text-[15px] text-[#2b4033] font-[650]">
-                          <span>
-                            {t('rooms.residentTotal')}
-                            <span className="block text-[13px] font-normal text-text-muted">
-                              {t('rooms.wasBilled')} {money(movePreview.billed)}
-                            </span>
-                          </span>
-                          <span className="tabular-nums whitespace-nowrap">{money(movePreview.total)}</span>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
             {moveError && (
               <p className="text-[16px] font-[650] text-[#a1442f] mt-3 mb-0">{moveError}</p>
             )}
 
-            <div className="mt-5 flex gap-2">
-              <button
-                type="button"
-                className={`${BTN_GHOST} flex-1`}
-                onClick={() => setMoveOpen(false)}
-                disabled={moving}
-              >
-                {t('common.cancel')}
-              </button>
-              <button
-                type="button"
-                className={`${BTN} flex-1`}
-                onClick={confirmMove}
-                disabled={!pickedRoom || moving}
-              >
-                {t('res.confirmMove')}
-              </button>
+                <div className="mt-5 flex gap-2">
+                  <button
+                    type="button"
+                    className={`${BTN_GHOST} flex-1`}
+                    onClick={() => setMoveOpen(false)}
+                    disabled={moving}
+                  >
+                    {t('common.cancel')}
+                  </button>
+                  {needsReview ? (
+                    <button
+                      type="button"
+                      className={`${BTN} flex-1`}
+                      onClick={() => setMoveStep(2)}
+                      disabled={!pickedRoom || moving}
+                    >
+                      {t('res.reviewBill')}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`${BTN} flex-1`}
+                      onClick={confirmMove}
+                      disabled={!pickedRoom || moving}
+                    >
+                      {t('res.confirmMove')}
+                    </button>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 id="move-title" className="font-serif text-[26px] font-medium text-deep-green m-0">
+                    {t('res.reviewBillTitle')}
+                  </h2>
+                  <span className="text-[14px] font-[650] text-text-muted">2 / 2</span>
+                </div>
+                <p className="text-[16px] text-[#6d7a70] mt-1 mb-2">
+                  {t('res.movingTo')
+                    .replace('{room}', freeRooms.find((room) => room.roomId === pickedRoom)?.roomNumber ?? '')
+                    .replace(
+                      '{count}',
+                      String(freeRooms.find((room) => room.roomId === pickedRoom)?.free.length ?? 0),
+                    )}
+                </p>
+            <div className="mt-3 rounded-[12px] border border-[#dbe7dc] bg-surface p-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-[15px] text-text-muted">
+                  {shortDay(movePreview.from)} → {shortDay(dayBefore(movePreview.today))}
+                  <span className="block text-[13px]">
+                    {movePreview.oldDays} {movePreview.oldDays === 1 ? t('rooms.day') : t('rooms.days')}
+                  </span>
+                </span>
+                <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                  {money(movePreview.oldAmount)}
+                </span>
+              </div>
+              <label className="flex items-center justify-between gap-2 mt-1.5">
+                <span className="text-[14px] text-text-muted">{t('rooms.oldPerDay')}</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  aria-label={t('rooms.oldPerDay')}
+                  value={moveOldRate || movePreview.derivedOldRate.toFixed(2)}
+                  onChange={(event) => setMoveOldRate(event.target.value)}
+                  className="w-[104px] h-[38px] rounded-[8px] border border-line px-2 text-[16px] font-[650] text-right tabular-nums"
+                />
+              </label>
+
+              <div className="flex items-baseline justify-between gap-3 mt-3 pt-3 border-t border-[#eef2ee]">
+                <span className="text-[15px] text-text-muted">
+                  {shortDay(movePreview.today)} → {shortDay(dayBefore(movePreview.to))}
+                  <span className="block text-[13px]">
+                    {movePreview.newDays} {movePreview.newDays === 1 ? t('rooms.day') : t('rooms.days')}
+                  </span>
+                </span>
+                <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                  {money(movePreview.newAmount)}
+                </span>
+              </div>
+              <label className="flex items-center justify-between gap-2 mt-1.5">
+                <span className="text-[14px] text-text-muted">{t('rooms.newPerDay')}</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  aria-label={t('rooms.newPerDay')}
+                  value={moveNewRate || movePreview.derivedNewRate.toFixed(2)}
+                  onChange={(event) => setMoveNewRate(event.target.value)}
+                  className="w-[104px] h-[38px] rounded-[8px] border border-line px-2 text-[16px] font-[650] text-right tabular-nums"
+                />
+              </label>
+              <div className="flex gap-2 mt-2">
+                <button
+                  type="button"
+                  onClick={() => setMoveNewRate(String(roundTo10(movePreview.derivedNewRate, false)))}
+                  className="h-[38px] whitespace-nowrap px-3 rounded-[9px] border border-[#caddcc] bg-[#f6faf6] text-[15px] font-[650] text-[#2a6940] cursor-pointer"
+                >
+                  {t('form.roundDown')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMoveNewRate(String(roundTo10(movePreview.derivedNewRate, true)))}
+                  className="h-[38px] whitespace-nowrap px-3 rounded-[9px] border border-[#caddcc] bg-[#f6faf6] text-[15px] font-[650] text-[#2a6940] cursor-pointer"
+                >
+                  {t('form.roundUp')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMoveNewRate('')}
+                  className="h-[38px] whitespace-nowrap px-3 rounded-[9px] border border-line bg-surface text-[15px] text-text-muted cursor-pointer"
+                >
+                  {t('form.roundExact')}
+                </button>
+              </div>
+
+              <div className="flex items-baseline justify-between gap-3 mt-2 pt-2 border-t border-[#e6eee5] text-[15px] text-[#2b4033] font-[650]">
+                <span>
+                  {t('rooms.residentTotal')}
+                  <span className="block text-[13px] font-normal text-text-muted">
+                    {t('rooms.wasBilled')} {money(movePreview.billed)}
+                  </span>
+                </span>
+                <span className="tabular-nums whitespace-nowrap">{money(movePreview.total)}</span>
+              </div>
             </div>
+            {moveError && (
+              <p className="text-[16px] font-[650] text-[#a1442f] mt-3 mb-0">{moveError}</p>
+            )}
+
+                <div className="mt-5 flex gap-2">
+                  <button
+                    type="button"
+                    className={`${BTN_GHOST} flex-1`}
+                    onClick={() => setMoveStep(1)}
+                    disabled={moving}
+                  >
+                    {t('res.backStep')}
+                  </button>
+                  <button
+                    type="button"
+                    className={`${BTN} flex-1`}
+                    onClick={confirmMove}
+                    disabled={!pickedRoom || moving}
+                  >
+                    {t('res.confirmMove')}
+                  </button>
+                </div>
+              </>
+            )}
+
           </section>
         </div>
       )}
