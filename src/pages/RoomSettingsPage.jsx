@@ -405,18 +405,6 @@ export default function RoomSettingsPage() {
                               )}
                             </strong>
 
-                            {/* the days before today, at the rate that was billed */}
-                            <div className="flex items-baseline justify-between gap-3 mt-2">
-                              <span className="text-[15px] text-text-muted">
-                                {shortDay(row.cycleFrom)} → {shortDay(today)}
-                                <span className="block text-[13px]">
-                                  {row.oldDays} {row.oldDays === 1 ? t('rooms.day') : t('rooms.days')}
-                                </span>
-                              </span>
-                              <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
-                                {inr(row.oldAmount)}
-                              </span>
-                            </div>
                             <label className="flex items-center justify-between gap-2 mt-1.5">
                               <span className="text-[14px] text-text-muted">{t('rooms.oldPerDay')}</span>
                               <input
@@ -429,6 +417,19 @@ export default function RoomSettingsPage() {
                                 className="w-[104px] h-[38px] rounded-[8px] border border-line px-2 text-[16px] font-[650] text-right tabular-nums"
                               />
                             </label>
+
+                            {/* the days before today, at the rate that was billed */}
+                            <div className="flex items-baseline justify-between gap-3 mt-2">
+                              <span className="text-[15px] text-text-muted">
+                                {shortDay(row.cycleFrom)} → {shortDay(today)}
+                                <span className="block text-[13px]">
+                                  {row.oldDays} {row.oldDays === 1 ? t('rooms.day') : t('rooms.days')}× {inr(row.oldRate)}
+                                </span>
+                              </span>
+                              <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                                {inr(row.oldAmount)}
+                              </span>
+                            </div>
 
                             {/* today onwards, at the new rate */}
                             <div className="flex items-baseline justify-between gap-3 mt-3 pt-3 border-t border-[#eef2ee]">
