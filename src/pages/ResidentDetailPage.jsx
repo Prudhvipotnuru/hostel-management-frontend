@@ -243,7 +243,9 @@ export default function ResidentDetailPage() {
     try {
       const payload = { bedId: bed.id }
       if (Number(moveRent) > 0) {
-        payload.newMonthlyRent = Number(moveRent)
+        // a daily stay moves on a daily rate - the backend refuses a monthly rent for it
+        if (detail.billingMode === 'DAILY') payload.newDailyRate = Number(moveRent)
+        else payload.newMonthlyRent = Number(moveRent)
         payload.rentChange = moveRentChange
       }
       await api.post(`/residents/${residentId}/room-changes`, payload, {
@@ -631,14 +633,14 @@ export default function ResidentDetailPage() {
             )}
 
             <label className="block mt-4 text-[16px] font-[650] text-[#556256]">
-              {t('res.newRentOptional')}
+              {detail.billingMode === 'DAILY' ? t('res.newDailyRateOptional') : t('res.newRentOptional')}
               <input
                 type="number"
                 min="0"
                 step="0.01"
                 value={moveRent}
                 onChange={(event) => setMoveRent(event.target.value)}
-                placeholder={String(terms.monthlyRent || '')}
+                placeholder={String((detail.billingMode === 'DAILY' ? detail.dailyRate : terms.monthlyRent) || '')}
                 className="block w-full mt-[5px] min-h-11 py-2 px-2.5 border border-[#dce5da] rounded-[7px] text-[18px] font-normal"
               />
               <span className="block text-[15px] font-normal text-[#7c877c] mt-[4px]">
