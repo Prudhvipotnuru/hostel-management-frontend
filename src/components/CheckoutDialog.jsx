@@ -32,6 +32,9 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
   const [useDeposit, setUseDeposit] = useState(false)
   const [deductAmount, setDeductAmount] = useState('')
   const [deductReason, setDeductReason] = useState('')
+  // what the owner decides to charge for the stay; '' = the days he stayed
+  const [charge, setCharge] = useState('')
+  const [depositTouched, setDepositTouched] = useState(false)
 
   useEffect(() => {
     if (!date) return
@@ -39,24 +42,35 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
     setLoading(true)
     setError('')
     api
-      .get(`/residents/${resident.id}/checkout-preview?on=${date}`, { hostelId })
+      .get(
+        `/residents/${resident.id}/checkout-preview?on=${date}${
+          Number(charge) > 0 ? `&charge=${charge}` : ''
+        }`,
+        { hostelId },
+      )
       .then((rows) => {
         if (!active) return
         setPreview(rows)
         setRefundAmount('')
+        // owes money and has a deposit: clear the dues with it unless the
+        // owner says otherwise - a refund while he still owes makes no sense
+        if (!depositTouched) {
+          setUseDeposit(Number(rows.amountDue) > 0 && Number(rows.depositHeld) > 0)
+        }
       })
       .catch((err) => active && setError(err.message))
       .finally(() => active && setLoading(false))
     return () => {
       active = false
     }
-  }, [resident.id, hostelId, date])
+  }, [resident.id, hostelId, date, charge, depositTouched])
 
   const due = Number(preview?.amountDue || 0)
   const unused = Number(preview?.unusedRent || 0)
   const depositHeld = Number(preview?.depositHeld || 0)
 
   const usedForDues = useDeposit && due > 0 && depositHeld > 0 ? round2(Math.min(due, depositHeld)) : 0
+  const remainingDue = round2(due - usedForDues)
   const heldAfterDues = round2(depositHeld - usedForDues)
   const deducted = Math.min(Math.max(Number(deductAmount) || 0, 0), heldAfterDues)
   const depositRefund = round2(heldAfterDues - deducted)
@@ -87,6 +101,7 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
           useDepositForDues: usedForDues > 0,
           deductAmount: deducted,
           deductReason: deductReason.trim() || null,
+          chargeAmount: Number(charge) > 0 ? Number(charge) : null,
         },
         { hostelId },
       )
@@ -135,11 +150,18 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                     {t('checkout.daysStayed').replace('{days}', String(preview.daysStayed || 0))}
                   </span>
                 </span>
-                <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
-                  {money(preview.rentBilled)}
-                </span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={charge === '' ? String(preview.nowCharged ?? '') : charge}
+                  onChange={(e) => setCharge(e.target.value)}
+                  aria-label={t('checkout.rentForStay')}
+                  className={FIELD}
+                />
               </div>
-              {Number(preview.wasCharged || 0) > Number(preview.rentBilled || 0) && (
+              <p className="text-[13px] text-text-muted mt-1.5 mb-0">{t('checkout.rentForStayHint')}</p>
+              {Number(preview.wasCharged || 0) > Number(preview.nowCharged || 0) && (
                 <div className={`${ROW} mt-1.5`}>
                   <span className="text-[14px] text-text-muted">{t('checkout.wasBilled')}</span>
                   <span className="text-[15px] text-text-muted tabular-nums line-through whitespace-nowrap">
@@ -161,12 +183,27 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
 
               {due > 0 && (
                 <div className={`${ROW} mt-1.5`}>
-                  <span className="text-[15px] text-[#a1442f] font-[650]">{t('checkout.stillOwes')}</span>
-                  <span className="text-[16px] font-[650] text-[#a1442f] tabular-nums">{money(due)}</span>
+                  <span className={`text-[15px] font-[650] ${remainingDue > 0 ? 'text-[#a1442f]' : 'text-[#2b4033]'}`}>
+                    {t('checkout.stillOwes')}
+                    {usedForDues > 0 && (
+                      <span className="block text-[13px] font-normal text-text-muted">
+                        {t('checkout.depositCovered')
+                          .replace('{amount}', money(usedForDues))
+                          .replace('{before}', money(due))}
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className={`text-[16px] font-[650] tabular-nums ${
+                      remainingDue > 0 ? 'text-[#a1442f]' : 'text-[#2b4033]'
+                    }`}
+                  >
+                    {money(remainingDue)}
+                  </span>
                 </div>
               )}
 
-              {due > 0 && (
+              {remainingDue > 0 && (
                 <p className="text-[14px] text-text-muted mt-1.5 mb-0">{t('checkout.duesWarning')}</p>
               )}
 
@@ -262,7 +299,10 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                     <input
                       type="checkbox"
                       checked={useDeposit}
-                      onChange={(e) => setUseDeposit(e.target.checked)}
+                      onChange={(e) => {
+                        setDepositTouched(true)
+                        setUseDeposit(e.target.checked)
+                      }}
                       className="h-[20px] w-[20px] accent-[#2f7a4a]"
                     />
                   </label>
