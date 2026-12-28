@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../services/apiClient.js'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { isoDay, shortDay } from '../utils/billing.js'
@@ -36,7 +36,7 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
   // what the owner decides to charge for the stay; '' = the days he stayed
   // null = the calculated amount, '' = the owner cleared the field
   const [charge, setCharge] = useState(null)
-  const [depositTouched, setDepositTouched] = useState(false)
+  const depositTouched = useRef(false)
 
   useEffect(() => {
     if (!date) return
@@ -46,7 +46,7 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
     api
       .get(
         `/residents/${resident.id}/checkout-preview?on=${date}${
-          Number(charge) > 0 ? `&charge=${charge}` : ''
+          charge !== null && charge !== '' && Number(charge) >= 0 ? `&charge=${charge}` : ''
         }`,
         { hostelId },
       )
@@ -56,16 +56,22 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
         setRefundAmount('')
         // owes money and has a deposit: clear the dues with it unless the
         // owner says otherwise - a refund while he still owes makes no sense
-        if (!depositTouched) {
+        if (!depositTouched.current) {
           setUseDeposit(Number(rows.amountDue) > 0 && Number(rows.depositHeld) > 0)
         }
       })
-      .catch((err) => active && setError(err.message))
+      .catch((err) => {
+        if (!active) return
+        setError(err.message)
+        // the numbers on screen belong to the date that worked: clear them so
+        // the button cannot send a date the server already refused
+        setPreview(null)
+      })
       .finally(() => active && setLoading(false))
     return () => {
       active = false
     }
-  }, [resident.id, hostelId, date, charge, depositTouched])
+  }, [resident.id, hostelId, date, charge])
 
   const due = Number(preview?.amountDue || 0)
   const unused = Number(preview?.unusedRent || 0)
@@ -106,7 +112,7 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
           useDepositForDues: usedForDues > 0,
           deductAmount: deducted,
           deductReason: deductReason.trim() || null,
-          chargeAmount: Number(charge) > 0 ? Number(charge) : null,
+          chargeAmount: charge === null || charge === '' ? null : Math.max(0, Number(charge)),
         },
         { hostelId },
       )
@@ -359,7 +365,7 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                       type="checkbox"
                       checked={useDeposit}
                       onChange={(e) => {
-                        setDepositTouched(true)
+                        depositTouched.current = true
                         setUseDeposit(e.target.checked)
                       }}
                       className="h-[20px] w-[20px] accent-[#2f7a4a]"
