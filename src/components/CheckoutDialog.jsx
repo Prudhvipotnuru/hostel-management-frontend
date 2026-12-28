@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api } from '../services/apiClient.js'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
-import { isoDay } from '../utils/billing.js'
+import { isoDay, shortDay } from '../utils/billing.js'
+import { lastDayOf } from '../utils/formatters.js'
 
 const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
 const round2 = (n) => Math.round(n * 100) / 100
@@ -144,22 +145,54 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
           <>
             <div className={`${CARD} mt-3`}>
               <div className={ROW}>
-                <span className="text-[15px] text-text-muted">
-                  {t('checkout.rentForStay')}
-                  <span className="block text-[13px]">
-                    {t('checkout.daysStayed').replace('{days}', String(preview.daysStayed || 0))}
-                  </span>
+                <span className="text-[15px] font-[650] text-[#2b4033]">{t('checkout.rentToSettle')}</span>
+                <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                  {money(
+                    (preview.lines || []).reduce(
+                      (sum, line) =>
+                        sum + (line.settled ? Number(preview.nowCharged ?? line.amount) : Number(line.amount)),
+                      0,
+                    ),
+                  )}
                 </span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={charge === '' ? String(preview.nowCharged ?? '') : charge}
-                  onChange={(e) => setCharge(e.target.value)}
-                  aria-label={t('checkout.rentForStay')}
-                  className={FIELD}
-                />
               </div>
+
+              {(preview.lines || []).map((line, index) => {
+                const days = Math.round(
+                  (new Date(`${line.to}T00:00:00`) - new Date(`${line.from}T00:00:00`)) / 86400000,
+                )
+                return (
+                  <div
+                    key={`${line.from}-${index}`}
+                    className={`${ROW} ${index === 0 ? 'mt-2' : 'mt-1.5'} ${
+                      line.settled ? '' : 'text-text-muted'
+                    }`}
+                  >
+                    <span className="text-[14px] text-text-muted">
+                      {shortDay(line.from)} → {shortDay(isoDay(lastDayOf(line.to)))}
+                      <span className="block text-[13px]">
+                        {days} {days === 1 ? t('rooms.day') : t('rooms.days')}
+                      </span>
+                    </span>
+                    {line.settled ? (
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={charge === '' ? String(preview.nowCharged ?? line.amount) : charge}
+                        onChange={(e) => setCharge(e.target.value)}
+                        aria-label={t('checkout.rentForStay')}
+                        className={FIELD}
+                      />
+                    ) : (
+                      <span className="text-[16px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                        {money(line.amount)}
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+
               <p className="text-[13px] text-text-muted mt-1.5 mb-0">{t('checkout.rentForStayHint')}</p>
               {Number(preview.wasCharged || 0) > Number(preview.nowCharged || 0) && (
                 <div className={`${ROW} mt-1.5`}>
