@@ -73,14 +73,9 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
 
   const usedForDues = useDeposit && due > 0 && depositHeld > 0 ? round2(Math.min(due, depositHeld)) : 0
   const remainingDue = round2(due - usedForDues)
-  const linesTotal = (preview?.lines || []).length
-    ? (preview.lines || []).reduce(
-        (sum, line) => sum + (line.settled ? Number(preview.nowCharged ?? line.amount) : Number(line.amount)),
-        0,
-      )
-    : Number(preview?.nowCharged || 0)
-  // what is billed beyond the lines shown is dues from earlier periods
-  const earlierDues = Math.max(0, round2(Number(preview?.rentBilled || 0) - linesTotal))
+  // what he still owes beyond the bill being settled: dues from earlier periods
+  const linesOwed = (preview?.lines || []).reduce((sum, line) => sum + Number(line.outstanding || 0), 0)
+  const earlierDues = Math.max(0, round2(Number(preview?.amountDue || 0) - linesOwed))
   const heldAfterDues = round2(depositHeld - usedForDues)
   const deducted = Math.min(Math.max(Number(deductAmount) || 0, 0), heldAfterDues)
   const depositRefund = round2(heldAfterDues - deducted)
