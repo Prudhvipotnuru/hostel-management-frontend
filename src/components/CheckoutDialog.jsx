@@ -156,13 +156,6 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
         {preview && (
           <>
             <div className={`${CARD} mt-3`}>
-              <div className={ROW}>
-                <span className="text-[15px] font-[650] text-[#2b4033]">{t('checkout.rentBilled')}</span>
-                <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
-                  {money(preview.rentBilled)}
-                </span>
-              </div>
-
               {(preview.lines || []).map((line, index) => {
                 const days = Math.round(
                   (new Date(`${line.to}T00:00:00`) - new Date(`${line.from}T00:00:00`)) / 86400000,
@@ -170,7 +163,7 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                 return (
                   <div
                     key={`${line.from}-${index}`}
-                    className={`${ROW} ${index === 0 ? 'mt-2' : 'mt-1.5'}`}
+                    className={`${ROW} ${index === 0 ? '' : 'mt-1.5'}`}
                   >
                     <span className="text-[14px] text-text-muted">
                       {shortDay(line.from)} → {shortDay(isoDay(lastDayOf(line.to)))}
@@ -236,13 +229,20 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                 </div>
               )}
 
-              <div className="mt-2.5 pt-2.5 border-t border-[#eef2ee]">
-                <div className={ROW}>
-                  <span className="text-[15px] text-text-muted">{t('checkout.paid')}</span>
-                  <span className="text-[16px] font-[650] text-[#2b4033] tabular-nums">
-                    {money(preview.totalPaid)}
-                  </span>
-                </div>
+            </div>
+
+            <div className={`${CARD} mt-2`}>
+              <div className={ROW}>
+                <span className="text-[15px] font-[650] text-[#2b4033]">{t('checkout.rentBilled')}</span>
+                <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                  {money(preview.rentBilled)}
+                </span>
+              </div>
+              <div className={`${ROW} mt-1.5`}>
+                <span className="text-[15px] text-text-muted">{t('checkout.paid')}</span>
+                <span className="text-[16px] font-[650] text-[#2b4033] tabular-nums">
+                  {money(preview.totalPaid)}
+                </span>
               </div>
 
               {due > 0 && (
