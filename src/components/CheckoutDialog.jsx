@@ -34,7 +34,8 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
   const [deductAmount, setDeductAmount] = useState('')
   const [deductReason, setDeductReason] = useState('')
   // what the owner decides to charge for the stay; '' = the days he stayed
-  const [charge, setCharge] = useState('')
+  // null = the calculated amount, '' = the owner cleared the field
+  const [charge, setCharge] = useState(null)
   const [depositTouched, setDepositTouched] = useState(false)
 
   useEffect(() => {
@@ -132,7 +133,10 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
             type="date"
             value={date}
             max={today}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => {
+              setDate(e.target.value)
+              setCharge(null)
+            }}
             className="block w-full mt-[5px] min-h-11 rounded-[9px] border border-line px-2.5 text-[17px]"
           />
         </label>
@@ -172,7 +176,7 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                     type="number"
                     min="0"
                     step="0.01"
-                    value={charge === '' ? String(preview.nowCharged ?? '') : charge}
+                    value={charge === null ? String(preview.nowCharged ?? '') : charge}
                     onChange={(e) => setCharge(e.target.value)}
                     aria-label={t('checkout.rentForStay')}
                     className={FIELD}
@@ -202,7 +206,7 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                         type="number"
                         min="0"
                         step="0.01"
-                        value={charge === '' ? String(preview.nowCharged ?? line.amount) : charge}
+                        value={charge === null ? String(preview.nowCharged ?? line.amount) : charge}
                         onChange={(e) => setCharge(e.target.value)}
                         aria-label={t('checkout.rentForStay')}
                         className={FIELD}
