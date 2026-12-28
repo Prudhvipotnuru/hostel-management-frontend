@@ -66,6 +66,13 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
       : 0
   const totalRefund = round2(depositRefund + unusedRefund)
 
+  // what is left of the deposit after the dues is all that can be deducted
+  useEffect(() => {
+    if (Number(deductAmount) > heldAfterDues) {
+      setDeductAmount(heldAfterDues > 0 ? String(heldAfterDues) : '')
+    }
+  }, [heldAfterDues, deductAmount])
+
   async function confirm() {
     setSaving(true)
     setError('')
@@ -262,15 +269,29 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                 )}
 
                 <label className="flex items-center justify-between gap-2 mt-2">
-                  <span className="text-[15px] text-text-muted">{t('checkout.deductFromDeposit')}</span>
+                  <span className="text-[15px] text-text-muted">
+                    {t('checkout.deductFromDeposit')}
+                    <span className="block text-[13px]">
+                      {heldAfterDues > 0
+                        ? t('checkout.deductUpTo').replace('{amount}', money(heldAfterDues))
+                        : t('checkout.nothingLeftAfterDues')}
+                    </span>
+                  </span>
                   <input
                     type="number"
                     min="0"
                     step="0.01"
+                    max={heldAfterDues}
+                    disabled={heldAfterDues <= 0}
                     value={deductAmount}
-                    onChange={(e) => setDeductAmount(e.target.value)}
+                    onChange={(e) => {
+                      const typed = Number(e.target.value) || 0
+                      setDeductAmount(
+                        heldAfterDues > 0 ? String(Math.min(typed, heldAfterDues)) : '',
+                      )
+                    }}
                     placeholder="0"
-                    className={FIELD}
+                    className={`${FIELD} disabled:opacity-45`}
                   />
                 </label>
                 {Number(deductAmount) > 0 && (
