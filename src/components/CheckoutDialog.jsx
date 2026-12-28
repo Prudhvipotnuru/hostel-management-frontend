@@ -73,6 +73,14 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
 
   const usedForDues = useDeposit && due > 0 && depositHeld > 0 ? round2(Math.min(due, depositHeld)) : 0
   const remainingDue = round2(due - usedForDues)
+  const linesTotal = (preview?.lines || []).length
+    ? (preview.lines || []).reduce(
+        (sum, line) => sum + (line.settled ? Number(preview.nowCharged ?? line.amount) : Number(line.amount)),
+        0,
+      )
+    : Number(preview?.nowCharged || 0)
+  // what is billed beyond the lines shown is dues from earlier periods
+  const earlierDues = Math.max(0, round2(Number(preview?.rentBilled || 0) - linesTotal))
   const heldAfterDues = round2(depositHeld - usedForDues)
   const deducted = Math.min(Math.max(Number(deductAmount) || 0, 0), heldAfterDues)
   const depositRefund = round2(heldAfterDues - deducted)
@@ -149,40 +157,11 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
           <>
             <div className={`${CARD} mt-3`}>
               <div className={ROW}>
-                <span className="text-[15px] font-[650] text-[#2b4033]">{t('checkout.rentToSettle')}</span>
+                <span className="text-[15px] font-[650] text-[#2b4033]">{t('checkout.rentBilled')}</span>
                 <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
-                  {money(
-                    (preview.lines || []).length > 0
-                      ? (preview.lines || []).reduce(
-                          (sum, line) =>
-                            sum +
-                            (line.settled ? Number(preview.nowCharged ?? line.amount) : Number(line.amount)),
-                          0,
-                        )
-                      : Number(preview.nowCharged || 0),
-                  )}
+                  {money(preview.rentBilled)}
                 </span>
               </div>
-
-              {(preview.lines || []).length === 0 && (
-                <div className={`${ROW} mt-2`}>
-                  <span className="text-[14px] text-text-muted">
-                    {t('checkout.rentForStay')}
-                    <span className="block text-[13px]">
-                      {t('checkout.daysStayed').replace('{days}', String(preview.daysStayed || 0))}
-                    </span>
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={charge === null ? String(preview.nowCharged ?? '') : charge}
-                    onChange={(e) => setCharge(e.target.value)}
-                    aria-label={t('checkout.rentForStay')}
-                    className={FIELD}
-                  />
-                </div>
-              )}
 
               {(preview.lines || []).map((line, index) => {
                 const days = Math.round(
@@ -191,9 +170,7 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                 return (
                   <div
                     key={`${line.from}-${index}`}
-                    className={`${ROW} ${index === 0 ? 'mt-2' : 'mt-1.5'} ${
-                      line.settled ? '' : 'text-text-muted'
-                    }`}
+                    className={`${ROW} ${index === 0 ? 'mt-2' : 'mt-1.5'}`}
                   >
                     <span className="text-[14px] text-text-muted">
                       {shortDay(line.from)} → {shortDay(isoDay(lastDayOf(line.to)))}
@@ -220,6 +197,35 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                 )
               })}
 
+              {(preview.lines || []).length === 0 && (
+                <div className={`${ROW} mt-2`}>
+                  <span className="text-[14px] text-text-muted">
+                    {t('checkout.rentForStay')}
+                    <span className="block text-[13px]">
+                      {t('checkout.daysStayed').replace('{days}', String(preview.daysStayed || 0))}
+                    </span>
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={charge === null ? String(preview.nowCharged ?? '') : charge}
+                    onChange={(e) => setCharge(e.target.value)}
+                    aria-label={t('checkout.rentForStay')}
+                    className={FIELD}
+                  />
+                </div>
+              )}
+
+              {earlierDues > 0 && (
+                <div className={`${ROW} mt-1.5`}>
+                  <span className="text-[14px] text-text-muted">{t('checkout.earlierDues')}</span>
+                  <span className="text-[16px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                    {money(earlierDues)}
+                  </span>
+                </div>
+              )}
+
               <p className="text-[13px] text-text-muted mt-1.5 mb-0">{t('checkout.rentForStayHint')}</p>
               {Number(preview.wasCharged || 0) > Number(preview.nowCharged || 0) && (
                 <div className={`${ROW} mt-1.5`}>
@@ -229,16 +235,14 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                   </span>
                 </div>
               )}
-            </div>
 
-            <div className={`${CARD} mt-2`}>
-              <div className={ROW}>
-                <span className="text-[15px] text-text-muted">{t('checkout.rentBilled')}</span>
-                <span className="text-[16px] font-[650] text-[#2b4033] tabular-nums">{money(preview.rentBilled)}</span>
-              </div>
-              <div className={`${ROW} mt-1.5`}>
-                <span className="text-[15px] text-text-muted">{t('checkout.paid')}</span>
-                <span className="text-[16px] font-[650] text-[#2b4033] tabular-nums">{money(preview.totalPaid)}</span>
+              <div className="mt-2.5 pt-2.5 border-t border-[#eef2ee]">
+                <div className={ROW}>
+                  <span className="text-[15px] text-text-muted">{t('checkout.paid')}</span>
+                  <span className="text-[16px] font-[650] text-[#2b4033] tabular-nums">
+                    {money(preview.totalPaid)}
+                  </span>
+                </div>
               </div>
 
               {due > 0 && (
