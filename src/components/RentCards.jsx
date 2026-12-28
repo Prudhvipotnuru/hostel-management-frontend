@@ -102,7 +102,8 @@ export function PaymentCard({ payment }) {
       <div className="min-w-0">
         <strong>{payment.residentName}</strong>
         <small>
-          {formatDate(payment.paymentDate)} · {payment.method}
+          {Number(payment.amount) < 0 ? `${t('res.refund')} · ` : ''}
+          {formatDate(payment.paymentDate)} · {t(`method.${payment.method}`)}
         </small>
       </div>
       <strong>{money(payment.amount)}</strong>
