@@ -133,7 +133,9 @@ export default function ResidentDetailPage() {
         label:
           record.recordType === 'OPENING_BALANCE'
             ? t('res.openingBalanceRow')
-            : formatPeriod(record.periodStart, record.periodEnd),
+            : record.kind === 'UNUSED_RENT_RETAINED'
+              ? t('res.unusedRentRetained')
+              : formatPeriod(record.periodStart, record.periodEnd),
         amount: Number(record.amount),
       })),
       ...payments.map((payment) => ({
@@ -142,7 +144,10 @@ export default function ResidentDetailPage() {
         date: day(payment.paymentDate),
         seq: payment.paymentDate,
         at: timestamp(payment.createdAt, payment.paymentDate),
-        label: `${t('res.payment')} · ${t(`method.${payment.method}`)}`,
+        // a refund is a payment with a negative amount
+        label: `${
+          Number(payment.amount) < 0 ? t('res.refund') : t('res.payment')
+        } · ${t(`method.${payment.method}`)}`,
         amount: Number(payment.amount),
       })),
     ]
@@ -687,8 +692,16 @@ export default function ResidentDetailPage() {
                     <div key={row.key} className="grid gap-1 rounded-[10px] border border-line-faint p-3 text-[16px]">
                       <div className="flex items-start justify-between gap-2">
                         <strong className="min-w-0 text-[17px] text-ink-soft">{row.label}</strong>
-                        <span className={`flex-none whitespace-nowrap text-[16px] font-[650] ${row.kind === 'charge' ? 'text-[#a1442f]' : 'text-[#3a7148]'}`}>
-                          {row.kind === 'charge' ? `\u2212${money(row.amount)}` : `+${money(row.amount)}`}
+                        <span
+                          className={`flex-none whitespace-nowrap text-[16px] font-[650] ${
+                            row.kind === 'charge' || row.amount < 0 ? 'text-[#a1442f]' : 'text-[#3a7148]'
+                          }`}
+                        >
+                          {row.kind === 'charge'
+                            ? `\u2212${money(row.amount)}`
+                            : row.amount < 0
+                              ? `\u2212${money(Math.abs(row.amount))}`
+                              : `+${money(row.amount)}`}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-x-4 text-[#818a82]">

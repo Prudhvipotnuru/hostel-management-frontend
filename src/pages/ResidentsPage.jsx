@@ -8,6 +8,7 @@ import { useLanguage } from '../i18n/LanguageContext.jsx'
 import Pager from '../components/Pager.jsx'
 import { usePageSize } from '../hooks/usePageSize.js'
 import CheckInForm from '../components/CheckInForm.jsx'
+import CheckoutDialog from '../components/CheckoutDialog.jsx'
 import { billFor } from '../utils/billing.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 
@@ -53,8 +54,6 @@ export default function ResidentsPage() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [checkoutResident, setCheckoutResident] = useState(null)
-  const [checkoutDate, setCheckoutDate] = useState(today())
-  const [checkoutSaving, setCheckoutSaving] = useState(false)
   const [rentEditResident, setRentEditResident] = useState(null)
   const [rentForm, setRentForm] = useState({
     billingMethod: 'JOINING_DATE',
@@ -198,47 +197,6 @@ export default function ResidentsPage() {
       setError(err.message)
     } finally {
       setSaving(false)
-    }
-  }
-
-  // what the checkout date does to the period he is in, before he commits
-  const checkoutSettlement = (() => {
-    if (!checkoutResident || !checkoutDate) return null
-    const rows = rentRecords.filter((r) => r.residentId === checkoutResident.id)
-    const covering = rows
-      .filter((r) => r.periodStart <= checkoutDate && checkoutDate < r.periodEnd)
-      .sort((a, b) => String(b.periodStart).localeCompare(String(a.periodStart)))[0]
-    if (!covering) return null
-    const days = Math.round(
-      (new Date(checkoutDate + 'T00:00:00') - new Date(covering.periodStart + 'T00:00:00')) / 86400000,
-    )
-    if (days <= 0) return null
-    const rate = checkoutResident.billingMode === 'DAILY'
-      ? Number(checkoutResident.dailyRate) || 0
-      : (Number(checkoutResident.monthlyRent) || 0) / 30
-    const now = Math.round(days * rate * 100) / 100
-    const was = Number(covering.amount) || 0
-    if (Math.abs(now - was) < 0.005) return null
-    const inr = (n) => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })
-    return { days, was: inr(was), now: inr(now), diff: Math.round((was - now) * 100) / 100 }
-  })()
-
-  async function confirmCheckout() {
-    if (!checkoutResident) return
-    setCheckoutSaving(true)
-    setError('')
-    try {
-      await api.post(
-        `/residents/${checkoutResident.id}/checkouts`,
-        { checkedOutOn: checkoutDate },
-        { hostelId: selectedHostel.id },
-      )
-      setCheckoutResident(null)
-      await load()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setCheckoutSaving(false)
     }
   }
 
@@ -510,10 +468,7 @@ export default function ResidentsPage() {
                           </button>
                           <button
                             className="border-0 bg-transparent text-green-mid text-[16px] py-1 px-0.5 whitespace-nowrap hover:[text-decoration:underline] font-[650]"
-                            onClick={() => {
-                              setCheckoutResident(resident)
-                              setCheckoutDate(today())
-                            }}
+                            onClick={() => setCheckoutResident(resident)}
                           >
                             {t('act.checkOut')}
                           </button>
@@ -535,73 +490,15 @@ export default function ResidentsPage() {
         )}
       </section>
       {checkoutResident && (
-        <div
-          className="fixed inset-0 bg-scrim grid place-items-center p-4.5 z-50"
-          role="presentation"
-        >
-          <section
-            className="confirm-modal w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-line-faint bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)] [&_h2]:font-serif [&_h2]:text-[30px] [&_h2]:font-medium [&_h2]:text-forest-ink [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-2 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[16px] [&>label]:text-label [&>label]:mt-[15px] [&>label_input]:min-h-11 [&>label_input]:border [&>label_input]:border-line [&>label_input]:rounded-[9px] [&>label_input]:py-2 [&>label_input]:px-2.5 [&>label_input]:bg-surface [&>label_input]:text-ink [&>label_input]:[font:inherit] [&>label_input]:text-[18px] max-mobile:p-5 [&>label]:font-[650] [&>label_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)]"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="checkout-title"
-          >
-            <p className="eyebrow text-[14px] tracking-[1.55px] font-[750] text-eyebrow mt-0 mx-0 mb-2 [.balance-section-heading_&]:mb-[5px] [.balance-section-heading_&]:text-eyebrow-muted">
-              {t('modal.checkoutTitle')}
-            </p>
-            <h2 id="checkout-title">Check out {checkoutResident.fullName}?</h2>
-            <p className="text-text-subtle text-[18px] mt-2 mx-0 mb-0 max-mobile:max-w-82.5 max-mobile:leading-[1.5] [.confirm-modal>&]:leading-[1.6] [.confirm-modal>&]:mt-0 [.confirm-modal>&]:mx-0 [.confirm-modal>&]:mb-[17px] [.mobile-first-page_&]:text-[18px] [.mobile-first-page_&]:leading-[1.5] [.mobile-first-page_&]:m-0 leading-[1.55] max-w-162.5">
-              The bed will be released and the resident’s rent, payment, and allocation
-              history will remain recorded.
-            </p>
-            <label>
-              {t('form.checkoutDate')}
-              <input
-                type="date"
-                value={checkoutDate}
-                onChange={(e) => setCheckoutDate(e.target.value)}
-              />
-            </label>
-            {checkoutSettlement && (
-              <div className="my-3 mx-0 py-3 px-[13px] bg-[#eef7ef] border border-[#cfe3d3] rounded-[11px] text-[16px] text-[#2b4033] leading-[1.5]">
-                {t('res.checkoutSettle')
-                  .replace('{days}', String(checkoutSettlement.days))
-                  .replace('{was}', checkoutSettlement.was)
-                  .replace('{now}', checkoutSettlement.now)}
-                {checkoutSettlement.diff > 0 && (
-                  <span className="block text-[15px] text-[#3f5a45] mt-[4px]">
-                    {t('res.checkoutSettleCredit').replace('{amount}', checkoutSettlement.diff)}
-                  </span>
-                )}
-              </div>
-            )}
-            <div className="my-4 mx-0 py-3 px-[13px] bg-[#f5f8f3] border border-[#e7eee4] rounded-[11px] [&_span]:block [&_strong]:block [&_small]:block [&_span]:text-[14px] [&_span]:text-[#7f8b80] [&_strong]:text-[19px] [&_strong]:text-[#3a493c] [&_strong]:my-[5px] [&_strong]:mx-0 [&_small]:text-[14px] [&_small]:text-[#8b958b] [&_small]:leading-[1.5]">
-              <span>{t('residents.outstandingRecords')}</span>
-              <strong>
-                ₹
-                {rentRecords
-                  .filter((record) => record.residentId === checkoutResident.id)
-                  .reduce((sum, record) => sum + Number(record.outstanding), 0)
-                  .toLocaleString('en-IN')}
-              </strong>
-              <small>Outstanding rent does not prevent checkout.</small>
-            </div>
-            <div className="flex justify-end gap-2 mt-4.5">
-              <button
-                className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-line bg-surface text-moss hover:bg-surface-tint hover:border-line-strong"
-                onClick={() => setCheckoutResident(null)}
-              >
-                Cancel
-              </button>
-              <button
-                className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
-                onClick={confirmCheckout}
-                disabled={checkoutSaving}
-              >
-                {checkoutSaving ? 'Checking out…' : 'Confirm checkout'}
-              </button>
-            </div>
-          </section>
-        </div>
+        <CheckoutDialog
+          resident={checkoutResident}
+          hostelId={selectedHostel.id}
+          onClose={() => setCheckoutResident(null)}
+          onDone={async () => {
+            setCheckoutResident(null)
+            await load()
+          }}
+        />
       )}
       {rentEditResident && (
         <div
