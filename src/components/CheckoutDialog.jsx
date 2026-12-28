@@ -148,14 +148,37 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                 <span className="text-[15px] font-[650] text-[#2b4033]">{t('checkout.rentToSettle')}</span>
                 <span className="text-[17px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
                   {money(
-                    (preview.lines || []).reduce(
-                      (sum, line) =>
-                        sum + (line.settled ? Number(preview.nowCharged ?? line.amount) : Number(line.amount)),
-                      0,
-                    ),
+                    (preview.lines || []).length > 0
+                      ? (preview.lines || []).reduce(
+                          (sum, line) =>
+                            sum +
+                            (line.settled ? Number(preview.nowCharged ?? line.amount) : Number(line.amount)),
+                          0,
+                        )
+                      : Number(preview.nowCharged || 0),
                   )}
                 </span>
               </div>
+
+              {(preview.lines || []).length === 0 && (
+                <div className={`${ROW} mt-2`}>
+                  <span className="text-[14px] text-text-muted">
+                    {t('checkout.rentForStay')}
+                    <span className="block text-[13px]">
+                      {t('checkout.daysStayed').replace('{days}', String(preview.daysStayed || 0))}
+                    </span>
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={charge === '' ? String(preview.nowCharged ?? '') : charge}
+                    onChange={(e) => setCharge(e.target.value)}
+                    aria-label={t('checkout.rentForStay')}
+                    className={FIELD}
+                  />
+                </div>
+              )}
 
               {(preview.lines || []).map((line, index) => {
                 const days = Math.round(
