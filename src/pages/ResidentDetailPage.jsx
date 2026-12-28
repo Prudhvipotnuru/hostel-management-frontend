@@ -47,6 +47,7 @@ function roomsFrom(beds) {
       byRoom.set(bed.roomId, {
         roomId: bed.roomId,
         roomNumber: bed.roomNumber,
+        note: bed.note,
         monthlyRent: bed.monthlyRent,
         dailyRate: bed.dailyRate,
         free: [],
@@ -440,7 +441,18 @@ export default function ResidentDetailPage() {
                 {detail.fullName}
               </h1>
               <p className="mt-1.5 text-[16px] text-text-subtle m-0">
-                {detail.roomNumber ? `${t('rooms.room')} ${detail.roomNumber} · ${detail.bedLabel}` : t('res.unassigned')}
+                {detail.roomNumber ? (
+                  <>
+                    {t('rooms.room')} {detail.roomNumber} · {detail.bedLabel}
+                    {detail.roomNote && (
+                      <span className="ml-2 inline-block rounded-[6px] bg-[#eef4ee] px-[7px] py-[2px] align-[1px] text-[13px] font-[650] text-[#4c6b52]">
+                        {detail.roomNote}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  t('res.unassigned')
+                )}
               </p>
             </div>
             <span
@@ -505,7 +517,18 @@ export default function ResidentDetailPage() {
                 <Field label={t('res.joined')}>{formatDate(detail.joinedOn)}</Field>
                 <Field label={t('res.stayDuration')}>{stayText}</Field>
                 <Field label={t('res.roomBed')}>
-                  {detail.roomNumber ? `${detail.roomNumber} · ${detail.bedLabel}` : t('res.unassigned')}
+                  {detail.roomNumber ? (
+                    <>
+                      {detail.roomNumber} · {detail.bedLabel}
+                      {detail.roomNote && (
+                        <span className="ml-2 inline-block rounded-[6px] bg-[#eef4ee] px-[7px] py-[2px] align-[1px] text-[13px] font-[650] text-[#4c6b52]">
+                          {detail.roomNote}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    t('res.unassigned')
+                  )}
                 </Field>
                 {detail.roomNumber && (
                   <button type="button" className={`${BTN_GHOST} w-full`} onClick={openMove}>
@@ -714,8 +737,15 @@ export default function ResidentDetailPage() {
               <p className="text-[17px] text-[#6d7a70]">{t('res.noFreeBeds')}</p>
             ) : pickedRoom ? (
               <div className="flex min-h-12 items-center justify-between gap-2 rounded-[10px] border border-accent-strong bg-mint-soft px-4">
-                <span className="text-[17px] font-[650] text-forest">
-                  {freeRooms.find((room) => room.roomId === pickedRoom)?.roomNumber}
+                <span className="flex min-w-0 items-center gap-2 text-[17px] font-[650] text-forest">
+                  <span className="truncate">
+                    {freeRooms.find((room) => room.roomId === pickedRoom)?.roomNumber}
+                  </span>
+                  {freeRooms.find((room) => room.roomId === pickedRoom)?.note && (
+                    <span className="flex-none rounded-[6px] bg-surface px-[7px] py-[2px] text-[13px] font-[650] text-[#4c6b52]">
+                      {freeRooms.find((room) => room.roomId === pickedRoom)?.note}
+                    </span>
+                  )}
                   <span className="ml-2 text-[15px] font-[600] text-text-muted">
                     {t('form.roomFree').replace(
                       '{count}',
@@ -764,7 +794,14 @@ export default function ResidentDetailPage() {
                         onClick={() => pickMoveRoom(room)}
                         className="flex min-h-12 items-center justify-between rounded-[10px] border border-line bg-surface px-4 text-left text-[17px] font-[650] text-ink disabled:cursor-not-allowed disabled:opacity-45"
                       >
-                        <span>{room.roomNumber}</span>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate">{room.roomNumber}</span>
+                          {room.note && (
+                            <span className="flex-none rounded-[6px] bg-[#eef4ee] px-[7px] py-[2px] text-[13px] font-[650] text-[#4c6b52]">
+                              {room.note}
+                            </span>
+                          )}
+                        </span>
                         <span className="text-[15px] font-[600] text-text-muted">
                           {room.free.length === 0
                             ? t('form.roomFull')

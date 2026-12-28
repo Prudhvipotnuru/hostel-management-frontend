@@ -19,7 +19,12 @@ function groupRooms(beds) {
   for (const bed of beds) {
     if (bed.status === 'MAINTENANCE') continue
     if (!byRoom.has(bed.roomId)) {
-      byRoom.set(bed.roomId, { roomId: bed.roomId, roomNumber: bed.roomNumber, beds: [] })
+      byRoom.set(bed.roomId, {
+        roomId: bed.roomId,
+        roomNumber: bed.roomNumber,
+        note: bed.note,
+        beds: [],
+      })
     }
     byRoom.get(bed.roomId).beds.push(bed)
   }
@@ -448,7 +453,14 @@ export default function ResidentsPage() {
                     </td>
                     <td>
                       {resident.roomNumber ? (
-                        `Room ${resident.roomNumber} · ${resident.bedLabel}`
+                        <span className="inline-flex items-center gap-1.5">
+                          <span>{`Room ${resident.roomNumber} · ${resident.bedLabel}`}</span>
+                          {resident.roomNote && (
+                            <span className="rounded-[6px] bg-[#eef4ee] px-[6px] py-[1px] text-[13px] font-[650] text-[#4c6b52]">
+                              {resident.roomNote}
+                            </span>
+                          )}
+                        </span>
                       ) : (
                         <span className="text-[#929a93] text-[16px]!">{t('res.unassigned')}</span>
                       )}

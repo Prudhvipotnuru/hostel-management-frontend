@@ -250,7 +250,8 @@ export default function CheckInForm({ form, setForm, rooms, pickRoom, saving, on
               <option value="">{t('form.noBedYet')}</option>
               {rooms.map((room) => (
                 <option key={room.roomId} value={room.roomId} disabled={room.free.length === 0}>
-                  {room.roomNumber} ·{' '}
+                  {room.roomNumber}
+                  {room.note ? ` (${room.note})` : ''} ·{' '}
                   {room.free.length === 0
                     ? t('form.roomFull')
                     : t('form.roomFree').replace('{count}', room.free.length)}

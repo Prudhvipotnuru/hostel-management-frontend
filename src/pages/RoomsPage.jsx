@@ -177,6 +177,7 @@ export default function RoomsPage() {
                 {t('form.roomNumber')}
                 <input
                   required
+                  maxLength={10}
                   value={form.roomNumber}
                   onChange={(event) =>
                     setForm({ ...form, roomNumber: event.target.value })
@@ -188,6 +189,7 @@ export default function RoomsPage() {
                 Floor{' '}
                 <span className="text-text-ghost font-normal ml-[3px]">{t('form.optional')}</span>
                 <input
+                  maxLength={20}
                   value={form.floorLabel}
                   onChange={(event) =>
                     setForm({ ...form, floorLabel: event.target.value })
@@ -202,7 +204,7 @@ export default function RoomsPage() {
                   value={form.note}
                   onChange={(event) => setForm({ ...form, note: event.target.value })}
                   placeholder={t('form.roomNotePlaceholder')}
-                  maxLength={120}
+                  maxLength={20}
                 />
               </label>
             </div>
