@@ -112,24 +112,46 @@ export default function ResidentsPage() {
     })
   }
 
-  const load = useCallback(async () => {
-    const [residentPage, bedList, rentList, roomPage] = await Promise.all([
-      api.get(
-        `/residents?page=${page}&size=${PAGE_SIZE}&status=${statusTab}&search=${encodeURIComponent(query)}`,
-        { hostelId: selectedHostel.id },
-      ),
-      api.get('/beds', { hostelId: selectedHostel.id }),
-      api.get('/rent-records?outstandingOnly=true', { hostelId: selectedHostel.id }),
-      api.get('/rooms?size=200', { hostelId: selectedHostel.id }),
-    ])
-    setRoomRates(
-      Object.fromEntries((roomPage.content || []).map((room) => [room.id, room])),
+  // the list itself: it answers to the page, the tab and the search
+  const loadResidents = useCallback(async () => {
+    const residentPage = await api.get(
+      `/residents?page=${page}&size=${PAGE_SIZE}&status=${statusTab}&search=${encodeURIComponent(query)}`,
+      { hostelId: selectedHostel.id },
     )
     setResidents(residentPage.content || [])
     setResidentPage(residentPage)
+  }, [selectedHostel, page, PAGE_SIZE, statusTab, query])
+
+  // what the check-in form and the row actions need: it answers to the hostel
+  // alone, so flipping a page or typing a search does not ask for it again
+  const loadSupport = useCallback(async () => {
+    const [bedList, rentList, roomPage, hostels] = await Promise.all([
+      api.get('/beds', { hostelId: selectedHostel.id }),
+      api.get('/rent-records?outstandingOnly=true', { hostelId: selectedHostel.id }),
+      api.get('/rooms?size=200', { hostelId: selectedHostel.id }),
+      api.get('/hostels'),
+    ])
+    setRoomRates(Object.fromEntries((roomPage.content || []).map((room) => [room.id, room])))
     setBeds(bedList)
     setRentRecords(rentList)
-  }, [selectedHostel, page, PAGE_SIZE, statusTab, query])
+    const current = hostels.find((item) => item.id === selectedHostel.id)
+    setHostelDailyRate(current?.defaultDailyRate ?? '')
+    setForm((prev) => ({
+      ...prev,
+      monthlyRent: current?.defaultMonthlyRent ?? '',
+      // the per-day figure for a part month: the hostel's proration rate,
+      // or the monthly fee divided by 30
+      dailyRate:
+        current?.defaultProrationRate ??
+        (Number(current?.defaultMonthlyRent) > 0
+          ? (Number(current.defaultMonthlyRent) / 30).toFixed(2)
+          : ''),
+    }))
+  }, [selectedHostel])
+
+  const load = useCallback(async () => {
+    await Promise.all([loadResidents(), loadSupport()])
+  }, [loadResidents, loadSupport])
 
   useEffect(() => {
     setPage(0)
@@ -148,23 +170,9 @@ export default function ResidentsPage() {
   useEffect(() => {
     let active = true
     setLoading(true)
-    Promise.all([load(), api.get('/hostels')])
-      .then(([, hostels]) => {
-        if (!active) return
-        const current = hostels.find((item) => item.id === selectedHostel.id)
-        setHostelDailyRate(current?.defaultDailyRate ?? '')
-        setForm((prev) => ({
-          ...prev,
-          monthlyRent: current?.defaultMonthlyRent ?? '',
-          // the per-day figure for a part month: the hostel's proration rate,
-          // or the monthly fee divided by 30
-          dailyRate:
-            current?.defaultProrationRate ??
-            (Number(current?.defaultMonthlyRent) > 0
-              ? (Number(current.defaultMonthlyRent) / 30).toFixed(2)
-              : ''),
-        }))
-        setError('')
+    loadResidents()
+      .then(() => {
+        if (active) setError('')
       })
       .catch((err) => {
         if (active) setError(err.message)
@@ -175,7 +183,11 @@ export default function ResidentsPage() {
     return () => {
       active = false
     }
-  }, [load, selectedHostel])
+  }, [loadResidents])
+
+  useEffect(() => {
+    loadSupport().catch(() => {})
+  }, [loadSupport])
 
   function checkIn(event) {
     event.preventDefault()

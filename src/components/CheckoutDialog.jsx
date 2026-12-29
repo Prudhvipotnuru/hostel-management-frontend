@@ -37,6 +37,13 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
   // what the owner decides to charge for the stay; '' = the days he stayed
   // null = the calculated amount, '' = the owner cleared the field
   const [charge, setCharge] = useState(null)
+  // the box the owner types in, and the value the preview asks for - one
+  // request when the typing stops instead of one per keystroke
+  const [chargeQuery, setChargeQuery] = useState(null)
+  useEffect(() => {
+    const timer = setTimeout(() => setChargeQuery(charge), 300)
+    return () => clearTimeout(timer)
+  }, [charge])
   const depositTouched = useRef(false)
   // a tap outside closes it, unless the checkout is being saved
   const backdrop = useDialogClose(() => {
@@ -51,14 +58,15 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
     api
       .get(
         `/residents/${resident.id}/checkout-preview?on=${date}${
-          charge !== null && charge !== '' && Number(charge) >= 0 ? `&charge=${charge}` : ''
+          chargeQuery !== null && chargeQuery !== '' && Number(chargeQuery) >= 0
+            ? `&charge=${chargeQuery}`
+            : ''
         }`,
         { hostelId },
       )
       .then((rows) => {
         if (!active) return
         setPreview(rows)
-        setRefundAmount('')
         // owes money and has a deposit: clear the dues with it unless the
         // owner says otherwise - a refund while he still owes makes no sense
         if (!depositTouched.current) {
@@ -76,7 +84,7 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
     return () => {
       active = false
     }
-  }, [resident.id, hostelId, date, charge])
+  }, [resident.id, hostelId, date, chargeQuery])
 
   const due = Number(preview?.amountDue || 0)
   const unused = Number(preview?.unusedRent || 0)
@@ -152,6 +160,8 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
             onChange={(e) => {
               setDate(e.target.value)
               setCharge(null)
+              // another date is another unused-rent figure: start it over
+              setRefundAmount('')
             }}
             className="block w-full mt-[5px] min-h-11 rounded-[9px] border border-line px-2.5 text-[17px]"
           />
