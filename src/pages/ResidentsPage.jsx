@@ -428,7 +428,7 @@ export default function ResidentsPage() {
             <h2>{noResidentsAtAll ? t('empty.noResidents') : t('empty.noMatchingResidents')}</h2>
             <p>
               {searching
-                ? 'Try a different name, phone number or room.'
+                ? t('empty.noMatchHint')
                 : 'Check in your first resident to create their hostel record and initial rent records.'}
             </p>
             {noResidentsAtAll && (
@@ -513,7 +513,7 @@ export default function ResidentsPage() {
                         (resident.billingMode === 'DAILY' ? resident.dailyRate : resident.monthlyRent) || 0,
                       ).toLocaleString('en-IN')}
                       <span className="ml-1 text-[13px] font-normal text-[#7c877c]">
-                        {resident.billingMode === 'DAILY' ? t('res.perDay') : t('res.perMonth')}
+                        / {resident.billingMode === 'DAILY' ? t('res.perDay') : t('res.perMonth')}
                       </span>
                     </td>
                     <td>
@@ -596,7 +596,7 @@ export default function ResidentsPage() {
                   setAllocationDate(today())
                 }}
               >
-                Assign bed
+                {t('act.assignBed')}
               </button>
             )}
           </div>
