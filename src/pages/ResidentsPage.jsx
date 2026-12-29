@@ -186,7 +186,8 @@ export default function ResidentsPage() {
       email: form.email || null,
       billingStartOn: form.billingStartOn || null,
       billingStartTouched: undefined,
-      openingBalance: form.openingBalance ? Number(form.openingBalance) : null,
+      // nothing owed is the same as an empty box: 0 would fail the minimum of 0.01
+      openingBalance: Number(form.openingBalance) > 0 ? Number(form.openingBalance) : null,
       monthlyRent: Number(form.monthlyRent),
       dailyRate: Number(form.dailyRate),
       cycleDay: form.billingMethod === 'CUSTOM_DAY' ? Number(form.cycleDay) : null,
