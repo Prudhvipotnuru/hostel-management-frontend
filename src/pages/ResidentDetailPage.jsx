@@ -8,6 +8,7 @@ import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { formatDate, formatMoney as money, formatPeriod } from '../utils/formatters.js'
 import { isoDay, shortDay } from '../utils/billing.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
+import { useDialogClose } from '../utils/dialog.js'
 
 const CARD =
   'rounded-[15px] border border-line-soft bg-[rgba(255,_255,_255,0.94)] p-4 shadow-[0_3px_12px_rgba(31,_60,_41,0.04)]'
@@ -84,6 +85,7 @@ export default function ResidentDetailPage() {
   const [terms, setTerms] = useState({ billingMethod: 'JOINING_DATE', cycleDay: 1, monthlyRent: '', dailyRate: '' })
   const [saving, setSaving] = useState(false)
   const [moveOpen, setMoveOpen] = useState(false)
+  const moveBackdrop = useDialogClose(() => setMoveOpen(false))
   const [freeRooms, setFreeRooms] = useState([])
   const [pickedRoom, setPickedRoom] = useState('')
   const [moveRent, setMoveRent] = useState('')
@@ -729,7 +731,11 @@ export default function ResidentDetailPage() {
       )}
 
       {moveOpen && (
-        <div className="fixed inset-0 bg-scrim grid place-items-center p-4 z-50" role="presentation">
+        <div
+          className="fixed inset-0 bg-scrim grid place-items-center p-4 z-50"
+          role="presentation"
+          {...moveBackdrop}
+        >
           <section
             className="w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-line-faint bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)]"
             role="dialog"

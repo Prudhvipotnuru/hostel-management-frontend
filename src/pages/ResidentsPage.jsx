@@ -9,6 +9,7 @@ import Pager from '../components/Pager.jsx'
 import { usePageSize } from '../hooks/usePageSize.js'
 import CheckInForm from '../components/CheckInForm.jsx'
 import CheckoutDialog from '../components/CheckoutDialog.jsx'
+import { useDialogClose } from '../utils/dialog.js'
 import { billFor } from '../utils/billing.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 
@@ -54,6 +55,8 @@ export default function ResidentsPage() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [checkoutResident, setCheckoutResident] = useState(null)
+  const rentBackdrop = useDialogClose(() => setRentEditResident(null))
+  const bedBackdrop = useDialogClose(() => setBedResident(null))
   const [rentEditResident, setRentEditResident] = useState(null)
   const [rentForm, setRentForm] = useState({
     billingMethod: 'JOINING_DATE',
@@ -504,6 +507,7 @@ export default function ResidentsPage() {
         <div
           className="fixed inset-0 bg-scrim grid place-items-center p-4.5 z-50"
           role="presentation"
+          {...rentBackdrop}
         >
           <section
             className="confirm-modal w-[min(520px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-line-faint bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)] [&_h2]:font-serif [&_h2]:text-[30px] [&_h2]:font-medium [&_h2]:text-forest-ink [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-2 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[16px] [&>label]:text-label [&>label]:mt-[15px] [&>label_input]:min-h-11 [&>label_input]:border [&>label_input]:border-line [&>label_input]:rounded-[9px] [&>label_input]:py-2 [&>label_input]:px-2.5 [&>label_input]:bg-surface [&>label_input]:text-ink [&>label_input]:[font:inherit] [&>label_input]:text-[18px] max-mobile:p-5 [&>label]:font-[650] [&>label_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)]"
@@ -636,6 +640,7 @@ export default function ResidentsPage() {
         <div
           className="fixed inset-0 bg-scrim grid place-items-center p-4.5 z-50"
           role="presentation"
+          {...bedBackdrop}
         >
           <section
             className="confirm-modal w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-line-faint bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)] [&_h2]:font-serif [&_h2]:text-[30px] [&_h2]:font-medium [&_h2]:text-forest-ink [&_h2]:mt-0 [&_h2]:mx-0 [&_h2]:mb-2 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[16px] [&>label]:text-label [&>label]:mt-[15px] [&>label_input]:min-h-11 [&>label_input]:border [&>label_input]:border-line [&>label_input]:rounded-[9px] [&>label_input]:py-2 [&>label_input]:px-2.5 [&>label_input]:bg-surface [&>label_input]:text-ink [&>label_input]:[font:inherit] [&>label_input]:text-[18px] max-mobile:p-5 [&>label]:font-[650] [&>label_input]:[transition:border-color_0.16s_ease,_box-shadow_0.16s_ease] [&_input:focus]:[outline:0] [&_input:focus]:border-accent [&_input:focus]:shadow-[0_0_0_3px_rgba(89,_151,_105,_0.13)]"

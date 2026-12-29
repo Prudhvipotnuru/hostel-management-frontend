@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../services/apiClient.js'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { isoDay, shortDay } from '../utils/billing.js'
+import { useDialogClose } from '../utils/dialog.js'
 import { lastDayOf } from '../utils/formatters.js'
 
 const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
@@ -37,6 +38,10 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
   // null = the calculated amount, '' = the owner cleared the field
   const [charge, setCharge] = useState(null)
   const depositTouched = useRef(false)
+  // a tap outside closes it, unless the checkout is being saved
+  const backdrop = useDialogClose(() => {
+    if (!saving) onClose()
+  })
 
   useEffect(() => {
     if (!date) return
@@ -80,8 +85,6 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
   const usedForDues = useDeposit && due > 0 && depositHeld > 0 ? round2(Math.min(due, depositHeld)) : 0
   const remainingDue = round2(due - usedForDues)
   // what he still owes beyond the bill being settled: dues from earlier periods
-  const linesOwed = (preview?.lines || []).reduce((sum, line) => sum + Number(line.outstanding || 0), 0)
-  const earlierDues = Math.max(0, round2(Number(preview?.amountDue || 0) - linesOwed))
   const heldAfterDues = round2(depositHeld - usedForDues)
   const deducted = Math.min(Math.max(Number(deductAmount) || 0, 0), heldAfterDues)
   const depositRefund = round2(heldAfterDues - deducted)
@@ -125,7 +128,11 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
   }
 
   return (
-    <div className="fixed inset-0 bg-scrim grid place-items-center p-4 z-50" role="presentation">
+    <div
+      className="fixed inset-0 bg-scrim grid place-items-center p-4 z-50"
+      role="presentation"
+      {...backdrop}
+    >
       <section
         className="w-[min(470px,_100%)] max-h-[90vh] overflow-auto rounded-[18px] border border-line-faint bg-surface p-6 shadow-[0_25px_90px_rgba(15,_39,_24,_0.28)] max-mobile:p-5"
         role="dialog"
@@ -157,6 +164,40 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
         {preview && (
           <>
             <div className={`${CARD} mt-3`}>
+              {(preview.earlierLines || []).length > 0 && (
+                <details className="mb-2.5 pb-2.5 border-b border-[#eef2ee] group">
+                  <summary className="flex items-baseline justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                    <span className="text-[14px] text-text-muted">
+                      {t('checkout.previousBills').replace('{count}', String(preview.earlierLines.length))}
+                    </span>
+                    <span className="flex items-center gap-2 text-[15px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
+                      {money(
+                        preview.earlierLines.reduce((sum, line) => sum + Number(line.amount || 0), 0),
+                      )}
+                      <span className="text-[12px] text-text-muted group-open:hidden">▾</span>
+                      <span className="text-[12px] text-text-muted hidden group-open:inline">▴</span>
+                    </span>
+                  </summary>
+                  <div className="grid gap-1.5 mt-2">
+                    {preview.earlierLines.map((line, index) => (
+                      <div key={`${line.from}-e${index}`} className={ROW}>
+                        <span className="text-[13px] text-text-muted">
+                          {shortDay(line.from)} → {shortDay(isoDay(lastDayOf(line.to)))}
+                          {Number(line.outstanding) > 0 && (
+                            <span className="block text-[12px] text-[#a1442f]">
+                              {t('checkout.stillOwed').replace('{amount}', money(line.outstanding))}
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-[15px] text-[#2b4033] tabular-nums whitespace-nowrap">
+                          {money(line.amount)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
+
               {(preview.lines || []).map((line, index) => {
                 const days = Math.round(
                   (new Date(`${line.to}T00:00:00`) - new Date(`${line.from}T00:00:00`)) / 86400000,
@@ -208,15 +249,6 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
                     aria-label={t('checkout.rentForStay')}
                     className={FIELD}
                   />
-                </div>
-              )}
-
-              {earlierDues > 0 && (
-                <div className={`${ROW} mt-1.5`}>
-                  <span className="text-[14px] text-text-muted">{t('checkout.earlierDues')}</span>
-                  <span className="text-[16px] font-[650] text-[#2b4033] tabular-nums whitespace-nowrap">
-                    {money(earlierDues)}
-                  </span>
                 </div>
               )}
 
