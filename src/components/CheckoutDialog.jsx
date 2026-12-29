@@ -4,9 +4,14 @@ import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { isoDay, shortDay } from '../utils/billing.js'
 import { useDialogClose } from '../utils/dialog.js'
 import { lastDayOf } from '../utils/formatters.js'
+import {
+  deductFromDeposit,
+  depositForDues,
+  round2,
+  unusedRefundAmount,
+} from '../utils/checkout.js'
 
 const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
-const round2 = (n) => Math.round(n * 100) / 100
 const CARD = 'rounded-[12px] border border-[#dbe7dc] bg-surface p-3'
 const ROW = 'flex items-baseline justify-between gap-3'
 const FIELD =
@@ -90,16 +95,13 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
   const unused = Number(preview?.unusedRent || 0)
   const depositHeld = Number(preview?.depositHeld || 0)
 
-  const usedForDues = useDeposit && due > 0 && depositHeld > 0 ? round2(Math.min(due, depositHeld)) : 0
+  const usedForDues = depositForDues(due, depositHeld, useDeposit)
   const remainingDue = round2(due - usedForDues)
   // what the deposit still holds after the dues took their share
   const heldAfterDues = round2(depositHeld - usedForDues)
-  const deducted = Math.min(Math.max(Number(deductAmount) || 0, 0), heldAfterDues)
+  const deducted = deductFromDeposit(deductAmount, heldAfterDues)
   const depositRefund = round2(heldAfterDues - deducted)
-  const unusedRefund =
-    unusedRent === 'REFUND'
-      ? round2(Math.min(refundAmount === '' ? unused : Math.max(0, Number(refundAmount) || 0), unused))
-      : 0
+  const unusedRefund = unusedRent === 'REFUND' ? unusedRefundAmount(unused, refundAmount) : 0
   const totalRefund = round2(depositRefund + unusedRefund)
 
   // what is left of the deposit after the dues is all that can be deducted

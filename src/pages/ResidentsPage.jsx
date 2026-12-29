@@ -9,6 +9,7 @@ import { usePageSize } from '../hooks/usePageSize.js'
 import CheckInForm from '../components/CheckInForm.jsx'
 import CheckoutDialog from '../components/CheckoutDialog.jsx'
 import { useDialogClose } from '../utils/dialog.js'
+import { cycleLabel } from '../utils/cycle.js'
 import { billFor } from '../utils/billing.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 
@@ -35,18 +36,6 @@ function groupRooms(beds) {
       free: room.beds.filter((bed) => !bed.residentId && bed.status === 'AVAILABLE'),
     }))
     .sort((a, b) => a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true }))
-}
-
-const ordinal = (n) =>
-  `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
-
-/** The rent cycle in plain words: Monthly · 26th, Daily stay. */
-function cycleLabel(resident, t) {
-  if (resident.billingMode === 'DAILY') return t('res.dailyStay')
-  const day = Number(resident.cycleDay) || 1
-  if (resident.billingMethod === 'FIRST_OF_MONTH') return t('res.cycleFirst')
-  if (resident.billingMethod === 'CUSTOM_DAY') return t('res.cycleEvery').replace('{day}', ordinal(day))
-  return t('res.cycleJoining').replace('{day}', ordinal(day))
 }
 
 export default function ResidentsPage() {
