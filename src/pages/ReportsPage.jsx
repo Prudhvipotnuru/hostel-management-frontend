@@ -70,6 +70,13 @@ export default function ReportsPage() {
   const sixCollected = monthly.reduce((sum, m) => sum + Number(m.collected), 0)
   const sixBilled = monthly.reduce((sum, m) => sum + Number(m.billed), 0)
   const thisMonthRate = pct(data.collectedThisMonth, data.billedThisMonth)
+  const sixRate = pct(sixCollected, sixBilled)
+  // a month's takings can exceed that month's bill - a resident clears an old
+  // due, or pays the next month ahead - so never claim "123% of what was billed"
+  const collectedAheadOfBill =
+    Number(data.billedThisMonth) > 0
+      ? Number(data.collectedThisMonth) > Number(data.billedThisMonth)
+      : Number(data.collectedThisMonth) > 0
   const thisMonthKey = monthly.length ? monthly[monthly.length - 1].month : ''
   const bedsPct = pct(occupancy.occupied, occupancy.total)
 
@@ -108,7 +115,9 @@ export default function ReportsPage() {
             />
           </div>
           <p className="text-[13px] text-text-muted mt-1 mb-0">
-            {thisMonthRate}% {t('reports.ofBilled')}
+            {collectedAheadOfBill
+              ? t('reports.includesEarlierDues')
+              : `${thisMonthRate}% ${t('reports.ofBilled')}`}
           </p>
         </Kpi>
         <Kpi
@@ -219,8 +228,13 @@ export default function ReportsPage() {
             <div>
               <p className="text-[13px] text-text-muted m-0">{t('reports.collectionRate')}</p>
               <p className="text-[18px] font-[650] text-deep-green mt-0.5 mb-0 tabular-nums">
-                {pct(sixCollected, sixBilled)}%
+                {Math.min(100, sixRate)}%
               </p>
+              {sixRate > 100 && (
+                <p className="text-[12px] text-text-muted mt-0.5 mb-0">
+                  {t('reports.includesEarlierDues')}
+                </p>
+              )}
             </div>
           </div>
         </section>
