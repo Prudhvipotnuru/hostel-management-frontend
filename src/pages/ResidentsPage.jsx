@@ -391,7 +391,7 @@ export default function ResidentsPage() {
             />
           </div>
           <span className="text-[17px] text-[#435649] font-[650] [&_span]:text-[#b5bdb5] [&_span]:py-0 [&_span]:px-1">
-            {t('res.count', { count: residents.length })}
+            {t('res.count', { count: residentPage?.totalElements ?? residents.length })}
           </span>
         </div>
         <div className="flex items-center gap-1.5 px-[19px] pt-3 pb-2 max-mobile:px-3">

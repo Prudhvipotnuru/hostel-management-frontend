@@ -84,13 +84,13 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
 
   const usedForDues = useDeposit && due > 0 && depositHeld > 0 ? round2(Math.min(due, depositHeld)) : 0
   const remainingDue = round2(due - usedForDues)
-  // what he still owes beyond the bill being settled: dues from earlier periods
+  // what the deposit still holds after the dues took their share
   const heldAfterDues = round2(depositHeld - usedForDues)
   const deducted = Math.min(Math.max(Number(deductAmount) || 0, 0), heldAfterDues)
   const depositRefund = round2(heldAfterDues - deducted)
   const unusedRefund =
     unusedRent === 'REFUND'
-      ? round2(Math.min(Number(refundAmount) > 0 ? Number(refundAmount) : unused, unused))
+      ? round2(Math.min(refundAmount === '' ? unused : Math.max(0, Number(refundAmount) || 0), unused))
       : 0
   const totalRefund = round2(depositRefund + unusedRefund)
 
