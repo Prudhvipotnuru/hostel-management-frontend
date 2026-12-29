@@ -8,6 +8,7 @@ import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { formatDate, formatMoney as money, formatPeriod } from '../utils/formatters.js'
 import { isoDay, shortDay } from '../utils/billing.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
+import CheckoutDialog from '../components/CheckoutDialog.jsx'
 import { useDialogClose } from '../utils/dialog.js'
 
 const CARD =
@@ -85,6 +86,7 @@ export default function ResidentDetailPage() {
   const [terms, setTerms] = useState({ billingMethod: 'JOINING_DATE', cycleDay: 1, monthlyRent: '', dailyRate: '' })
   const [saving, setSaving] = useState(false)
   const [moveOpen, setMoveOpen] = useState(false)
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
   const moveBackdrop = useDialogClose(() => setMoveOpen(false))
   const [freeRooms, setFreeRooms] = useState([])
   const [pickedRoom, setPickedRoom] = useState('')
@@ -462,16 +464,35 @@ export default function ResidentDetailPage() {
                 )}
               </p>
             </div>
-            <span
-              className={`rounded-full px-3 py-1.5 text-[15px] font-[700] ${
-                detail.status === 'ACTIVE'
-                  ? 'bg-mint-soft text-leaf'
-                  : 'bg-[#f0f2ef] text-[#6d786f]'
-              }`}
-            >
-              {detail.status === 'ACTIVE' ? t('status.active') : t('status.checkedOut')}
-            </span>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span
+                className={`rounded-full px-3 py-1.5 text-[15px] font-[700] ${
+                  detail.status === 'ACTIVE'
+                    ? 'bg-mint-soft text-leaf'
+                    : 'bg-[#f0f2ef] text-[#6d786f]'
+                }`}
+              >
+                {detail.status === 'ACTIVE' ? t('status.active') : t('status.checkedOut')}
+              </span>
+              {detail.status === 'ACTIVE' && (
+                <button type="button" className={BTN} onClick={() => setCheckoutOpen(true)}>
+                  {t('act.checkOut')}
+                </button>
+              )}
+            </div>
           </header>
+
+          {checkoutOpen && (
+            <CheckoutDialog
+              resident={detail}
+              hostelId={selectedHostel.id}
+              onClose={() => setCheckoutOpen(false)}
+              onDone={async () => {
+                setCheckoutOpen(false)
+                await load()
+              }}
+            />
+          )}
 
           {notice && (
             <div className="mb-4 rounded-[10px] border border-[#cfe6d4] bg-mint-soft px-4 py-3 text-[16px] text-leaf">

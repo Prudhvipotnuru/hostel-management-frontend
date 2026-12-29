@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../components/Icon.jsx'
-import { fuzzyMatch } from '../utils/search.js'
 import { api } from '../services/apiClient.js'
 import { useHostels } from '../context/HostelContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
@@ -38,6 +37,18 @@ function groupRooms(beds) {
     .sort((a, b) => a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true }))
 }
 
+const ordinal = (n) =>
+  `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
+
+/** The rent cycle in plain words: Monthly · 26th, Daily stay. */
+function cycleLabel(resident, t) {
+  if (resident.billingMode === 'DAILY') return t('res.dailyStay')
+  const day = Number(resident.cycleDay) || 1
+  if (resident.billingMethod === 'FIRST_OF_MONTH') return t('res.cycleFirst')
+  if (resident.billingMethod === 'CUSTOM_DAY') return t('res.cycleEvery').replace('{day}', ordinal(day))
+  return t('res.cycleJoining').replace('{day}', ordinal(day))
+}
+
 export default function ResidentsPage() {
   const { t } = useLanguage()
   const [page, setPage] = useState(0)
@@ -54,6 +65,9 @@ export default function ResidentsPage() {
   const [pendingCheckIn, setPendingCheckIn] = useState(null)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
+  const [query, setQuery] = useState('')
+  const [statusTab, setStatusTab] = useState('ALL')
+  const [rowMenu, setRowMenu] = useState(null)
   const [checkoutResident, setCheckoutResident] = useState(null)
   const rentBackdrop = useDialogClose(() => setRentEditResident(null))
   const bedBackdrop = useDialogClose(() => setBedResident(null))
@@ -89,9 +103,21 @@ export default function ResidentsPage() {
     dailyRate: '',
   })
 
+  function openRowMenu(event, resident) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    setRowMenu({
+      resident,
+      top: Math.min(rect.bottom + 6, window.innerHeight - 170),
+      left: Math.max(8, rect.right - 198),
+    })
+  }
+
   const load = useCallback(async () => {
     const [residentPage, bedList, rentList, roomPage] = await Promise.all([
-      api.get(`/residents?page=${page}&size=${PAGE_SIZE}`, { hostelId: selectedHostel.id }),
+      api.get(
+        `/residents?page=${page}&size=${PAGE_SIZE}&status=${statusTab}&search=${encodeURIComponent(query)}`,
+        { hostelId: selectedHostel.id },
+      ),
       api.get('/beds', { hostelId: selectedHostel.id }),
       api.get('/rent-records?outstandingOnly=true', { hostelId: selectedHostel.id }),
       api.get('/rooms?size=200', { hostelId: selectedHostel.id }),
@@ -103,11 +129,21 @@ export default function ResidentsPage() {
     setResidentPage(residentPage)
     setBeds(bedList)
     setRentRecords(rentList)
-  }, [selectedHostel, page, PAGE_SIZE])
+  }, [selectedHostel, page, PAGE_SIZE, statusTab, query])
 
   useEffect(() => {
     setPage(0)
   }, [PAGE_SIZE])
+
+  // the search is the server's job, so it finds a room number and a resident
+  // who is on another page
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setQuery(search.trim())
+      setPage(0)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [search])
 
   useEffect(() => {
     let active = true
@@ -281,9 +317,15 @@ export default function ResidentsPage() {
     }
   }
 
-  const visible = residents.filter((resident) =>
-    fuzzyMatch(`${resident.fullName} ${resident.phoneNumber}`, search),
-  )
+  const visible = residents
+  const searching = query.length > 0 || statusTab !== 'ALL'
+  const noResidentsAtAll = (residentPage?.statusCounts?.ALL ?? 0) === 0
+  const statusCounts = residentPage?.statusCounts ?? {}
+  const tabs = [
+    ['ALL', t('status.all')],
+    ['ACTIVE', t('status.active')],
+    ['CHECKED_OUT', t('status.checkedOut')],
+  ]
   const availableBeds = beds.filter(
     (bed) => !bed.residentId && bed.status === 'AVAILABLE',
   )
@@ -352,6 +394,28 @@ export default function ResidentsPage() {
             {t('res.count', { count: residents.length })}
           </span>
         </div>
+        <div className="flex items-center gap-1.5 px-[19px] pt-3 pb-2 max-mobile:px-3">
+          {tabs.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setStatusTab(id)
+                setPage(0)
+              }}
+              className={`min-h-9 rounded-full px-3.5 text-[15px] font-[650] border cursor-pointer ${
+                statusTab === id
+                  ? 'bg-mint-soft border-accent-strong text-leaf'
+                  : 'bg-surface border-line text-[#5f6c62]'
+              }`}
+            >
+              {label}
+              <span className="ml-1.5 text-[13px] text-text-muted tabular-nums">
+                {id === 'ALL' ? statusCounts.ALL ?? 0 : statusCounts[id] ?? 0}
+              </span>
+            </button>
+          ))}
+        </div>
         {loading ? (
           <div className="py-[35px] px-4.5 text-center text-text-faint text-[15px]">
             {t('empty.loadingResidents')}
@@ -361,13 +425,13 @@ export default function ResidentsPage() {
             <span className="w-[45px] h-[45px] border border-line-faint rounded-[14px] bg-mint-soft text-green-mid grid place-items-center">
               <Icon name="people" size={23} />
             </span>
-            <h2>{residents.length ? t('empty.noMatchingResidents') : t('empty.noResidents')}</h2>
+            <h2>{noResidentsAtAll ? t('empty.noResidents') : t('empty.noMatchingResidents')}</h2>
             <p>
-              {residents.length
-                ? 'Try a different name or phone number.'
+              {searching
+                ? 'Try a different name, phone number or room.'
                 : 'Check in your first resident to create their hostel record and initial rent records.'}
             </p>
-            {!residents.length && (
+            {noResidentsAtAll && (
               <button
                 className="h-[43px] rounded-[10px] py-0 px-[17px] inline-flex items-center justify-center gap-[7px] text-[17px] font-[650] whitespace-nowrap border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] shadow-[0_5px_12px_rgba(34,_101,_63,_0.15)] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] max-mobile:[.page-heading-row>&]:mt-3 max-narrow:[.page-heading-row>&]:mt-[15px] [.mobile-first-page_.page-heading-row>&]:w-full [.mobile-first-page_.page-heading-row>&]:min-h-12 [.mobile-first-page_.page-heading-row>&]:justify-center [.mobile-first-page_.page-heading-row>&]:m-0 [.mobile-first-page_.form-actions_&]:w-full [.mobile-first-page_.form-actions_&]:min-h-12 [.mobile-first-page_.form-actions_&]:justify-center [.bed-count-form_&]:min-h-11 [.bed-count-form_&]:justify-center compact:[.mobile-first-page_.page-heading-row>&]:w-auto compact:[.mobile-first-page_.page-heading-row>&]:min-w-45 hover:shadow-[0_8px_18px_rgba(34,_101,_63,_0.2)] disabled:opacity-[0.58] disabled:shadow-[none] disabled:[cursor:not-allowed]"
                 onClick={() => setShowForm(true)}
@@ -409,6 +473,22 @@ export default function ResidentsPage() {
                             {resident.fullName}
                           </Link>
                           <small>{resident.phoneNumber}</small>
+                          {Number(resident.amountDue) > 0 && (
+                            <span className="mt-1 inline-flex w-fit rounded-[6px] bg-[#fff6df] px-[6px] py-[1px] text-[12px] font-[700] text-[#8f6b1f] whitespace-nowrap">
+                              {t('res.owesChip').replace(
+                                '{amount}',
+                                '₹' + Number(resident.amountDue).toLocaleString('en-IN'),
+                              )}
+                            </span>
+                          )}
+                          {Number(resident.rentCredit) > 0 && (
+                            <span className="mt-1 inline-flex w-fit rounded-[6px] bg-[#eef5ec] px-[6px] py-[1px] text-[12px] font-[700] text-[#527453] whitespace-nowrap">
+                              {t('res.creditChip').replace(
+                                '{amount}',
+                                '₹' + Number(resident.rentCredit).toLocaleString('en-IN'),
+                              )}
+                            </span>
+                          )}
                         </span>
                       </div>
                     </td>
@@ -426,19 +506,15 @@ export default function ResidentsPage() {
                         <span className="text-[#929a93] text-[16px]!">{t('res.unassigned')}</span>
                       )}
                     </td>
-                    <td>
-                      {resident.billingMode === 'DAILY'
-                        ? t('res.dailyStay')
-                        : resident.billingMethod === 'CUSTOM_DAY'
-                          ? `Every ${resident.cycleDay}`
-                          : resident.billingMethod === 'FIRST_OF_MONTH'
-                            ? '1st of month'
-                            : `${t('res.joiningDate')} · ${resident.cycleDay}`}
-                    </td>
-                    <td className="font-[650] text-[#39453b]">
-                      {resident.billingMode === 'DAILY'
-                        ? `₹${Number(resident.dailyRate || 0).toLocaleString('en-IN')}/day`
-                        : `₹${Number(resident.monthlyRent || 0).toLocaleString('en-IN')}`}
+                    <td>{cycleLabel(resident, t)}</td>
+                    <td className="font-[650] text-[#39453b] whitespace-nowrap">
+                      ₹
+                      {Number(
+                        (resident.billingMode === 'DAILY' ? resident.dailyRate : resident.monthlyRent) || 0,
+                      ).toLocaleString('en-IN')}
+                      <span className="ml-1 text-[13px] font-normal text-[#7c877c]">
+                        {resident.billingMode === 'DAILY' ? t('res.perDay') : t('res.perMonth')}
+                      </span>
                     </td>
                     <td>
                       <span
@@ -449,33 +525,16 @@ export default function ResidentsPage() {
                     </td>
                     <td>
                       {resident.status === 'ACTIVE' && (
-                        <div className="flex items-center gap-2.5 max-mobile:flex-col max-mobile:items-start">
-                          {!resident.roomNumber && (
-                            <button
-                              className="border-0 bg-transparent text-green-mid text-[16px] py-1 px-0.5 whitespace-nowrap hover:[text-decoration:underline] font-[650]"
-                              onClick={() => {
-                                setBedResident(resident)
-                                setAssignRoomId('')
-                                setBedId('')
-                                setAllocationDate(today())
-                              }}
-                            >
-                              Assign bed
-                            </button>
-                          )}
-                          <button
-                            className="border-0 bg-transparent text-green-mid text-[16px] py-1 px-0.5 whitespace-nowrap hover:[text-decoration:underline] font-[650]"
-                            onClick={() => openRentChange(resident)}
-                          >
-                            {t('act.changeRent')}
-                          </button>
-                          <button
-                            className="border-0 bg-transparent text-green-mid text-[16px] py-1 px-0.5 whitespace-nowrap hover:[text-decoration:underline] font-[650]"
-                            onClick={() => setCheckoutResident(resident)}
-                          >
-                            {t('act.checkOut')}
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          aria-label={t('act.more')}
+                          aria-haspopup="menu"
+                          aria-expanded={rowMenu?.resident.id === resident.id}
+                          onClick={(event) => openRowMenu(event, resident)}
+                          className="h-9 w-9 grid place-items-center rounded-[8px] border border-line bg-surface text-[20px] leading-none text-[#5a6a5e] cursor-pointer hover:bg-surface-tint"
+                        >
+                          ⋯
+                        </button>
                       )}
                     </td>
                   </tr>
@@ -492,6 +551,57 @@ export default function ResidentsPage() {
           </div>
         )}
       </section>
+      {rowMenu && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setRowMenu(null)} />
+          <div
+            role="menu"
+            style={{ top: rowMenu.top, left: rowMenu.left }}
+            className="fixed z-50 w-[190px] rounded-[10px] border border-line bg-surface p-1.5 shadow-[0_12px_34px_rgba(15,39,24,0.18)] grid gap-0.5"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              className="text-left rounded-[7px] px-3 py-2 text-[16px] font-[650] text-forest cursor-pointer hover:bg-surface-tint"
+              onClick={() => {
+                setRowMenu(null)
+                setCheckoutResident(rowMenu.resident)
+              }}
+            >
+              {t('act.checkOut')}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="text-left rounded-[7px] px-3 py-2 text-[16px] font-[650] text-forest cursor-pointer hover:bg-surface-tint"
+              onClick={() => {
+                const resident = rowMenu.resident
+                setRowMenu(null)
+                openRentChange(resident)
+              }}
+            >
+              {t('act.changeRent')}
+            </button>
+            {!rowMenu.resident.roomNumber && (
+              <button
+                type="button"
+                role="menuitem"
+                className="text-left rounded-[7px] px-3 py-2 text-[16px] font-[650] text-forest cursor-pointer hover:bg-surface-tint"
+                onClick={() => {
+                  const resident = rowMenu.resident
+                  setRowMenu(null)
+                  setBedResident(resident)
+                  setAssignRoomId('')
+                  setBedId('')
+                  setAllocationDate(today())
+                }}
+              >
+                Assign bed
+              </button>
+            )}
+          </div>
+        </>
+      )}
       {checkoutResident && (
         <CheckoutDialog
           resident={checkoutResident}
