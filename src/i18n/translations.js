@@ -108,6 +108,8 @@ export const translations = {
     'landing.s.dues.title': 'See who owes',
     'landing.s.dues.text': 'Dues, reports and a WhatsApp reminder in one tap.',
     'landing.mock.title': 'RESIDENTS',
+    'landing.mock.rooms': 'ROOMS',
+    'landing.mock.beds': '{count} beds',
     'landing.mock.cta': 'Record payment',
 
     'landing.eyebrow': 'FOR HOSTEL AND PG OWNERS',
@@ -757,6 +759,8 @@ export const translations = {
     'landing.s.dues.title': 'ఎవరు బాకీ ఉన్నారో చూడండి',
     'landing.s.dues.text': 'బాకీలు, రిపోర్ట్స్, ఒక్క నొక్కుడులో వాట్సాప్ రిమైండర్.',
     'landing.mock.title': 'రెసిడెంట్స్',
+    'landing.mock.rooms': 'రూమ్‌లు',
+    'landing.mock.beds': '{count} బెడ్‌లు',
     'landing.mock.cta': 'పేమెంట్ నమోదు',
 
     'landing.eyebrow': 'హాస్టల్, PG యజమానుల కోసం',

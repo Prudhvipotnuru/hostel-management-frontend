@@ -94,12 +94,36 @@ export default function LandingPage() {
             <p className="text-[rgba(198,226,205,0.8)] text-[15px] mt-4 mb-0">{t('landing.note')}</p>
           </div>
 
-          {/* a phone, so the page shows the thing itself - on a phone the
-              page IS the phone, so it steps aside */}
-          <div className="justify-self-center w-[250px] max-mobile:hidden rounded-[32px] border-[7px] border-[#0b2114] bg-white shadow-[0_34px_70px_rgba(2,_16,_8,0.45)] overflow-hidden rotate-[-2deg] max-mobile:w-[212px]">
+          {/* a phone, so the page shows the thing itself */}
+          <div className="justify-self-center w-[250px] rounded-[32px] border-[7px] border-[#0b2114] bg-white shadow-[0_34px_70px_rgba(2,_16,_8,0.45)] overflow-hidden rotate-[-2deg] max-mobile:w-[224px] max-mobile:rotate-0">
             <div className="h-[22px] w-[86px] mx-auto rounded-b-[12px] bg-[#0b2114]" />
             <div className="px-3.5 pb-4 pt-3">
               <p className="text-[11px] font-[750] tracking-[1.4px] text-[#849386] m-0">
+                {t('landing.mock.rooms')}
+              </p>
+              <div className="mt-1.5 rounded-[12px] border border-[#e6ece5] bg-[#fbfdfb] p-2.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <strong className="text-[15px] font-[650] text-[#243d2c]">Room 202</strong>
+                  <span className="text-[12px] text-[#8b968c]">
+                    {t('landing.mock.beds').replace('{count}', '3')}
+                  </span>
+                </div>
+                <div className="flex gap-1.5 mt-2">
+                  {['occupied', 'occupied', 'free'].map((state, index) => (
+                    <span
+                      key={index}
+                      className={`flex-1 h-[42px] rounded-[10px] grid place-items-center ${
+                        state === 'occupied'
+                          ? 'bg-[#e9f2e9] text-[#3e724c]'
+                          : 'bg-[#f1f3f0] text-[#a3ada4]'
+                      }`}
+                    >
+                      <Icon name="bed" size={17} />
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <p className="text-[11px] font-[750] tracking-[1.4px] text-[#849386] mt-3 mb-0">
                 {t('landing.mock.title')}
               </p>
               {[
