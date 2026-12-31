@@ -9,6 +9,7 @@ import RentPage from './pages/RentPage.jsx'
 import DepositsPage from './pages/DepositsPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import HelpPage from './pages/HelpPage.jsx'
+import LandingPage from './pages/LandingPage.jsx'
 import ReportsPage from './pages/ReportsPage.jsx'
 import { RequireFeature } from './components/RequireFeature.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -32,7 +33,7 @@ function PrivateLayout() {
   const { hostels, loading } = useHostels()
   const location = useLocation()
   if (!ready || (owner && loading)) return <LoadingScreen />
-  if (!owner) return <Navigate to="/login" replace />
+  if (!owner) return <Navigate to="/welcome" replace />
   if (hostels.length === 0 && location.pathname !== '/hostels/new')
     return <Navigate to="/hostels/new" replace />
   return <AppLayout />
@@ -46,6 +47,7 @@ function LoginRoute() {
 }
 
 const router = createBrowserRouter([
+  { path: '/welcome', element: <LandingPage /> },
   { path: '/login', element: <LoginRoute /> },
   {
     path: '/',
