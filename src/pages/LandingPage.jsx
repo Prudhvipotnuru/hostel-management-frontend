@@ -222,8 +222,66 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t border-[#e3ebe2] py-5 text-center text-text-muted text-[15px] max-mobile:py-4">
-        Staywise <span className="mx-1.5">·</span> {t('landing.footer')}
+      <footer className="bg-[linear-gradient(160deg,_#0f2d1b,_#16402a)] text-white">
+        <div className="w-[min(1080px,_100%)] mx-auto px-5 pt-10 pb-6 max-mobile:px-4 max-mobile:pt-7">
+          <div className="grid grid-cols-[1.3fr_0.7fr_0.8fr] gap-8 max-mobile:grid-cols-1 max-mobile:gap-6">
+            <div>
+              <span className="flex items-center gap-2.5">
+                <span className="h-[34px] w-[34px] rounded-[11px] bg-[linear-gradient(145deg,_#79c489,_#338054)] text-on-accent grid place-items-center font-serif text-[26px] font-semibold italic leading-[1]">
+                  s
+                </span>
+                <span className="font-serif font-bold text-[22px] tracking-[-0.6px] leading-[1.1] text-white">
+                  staywise
+                </span>
+              </span>
+              <p className="text-[rgba(214,236,220,0.82)] text-[16.5px] leading-[1.55] mt-3 mb-0 max-w-[330px]">
+                {t('landing.footer')}
+              </p>
+              <p className="text-[rgba(170,205,180,0.75)] text-[15px] mt-2 mb-0">
+                {t('landing.note')}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-[13px] font-[750] tracking-[1.4px] text-[#9ec9ab] m-0">
+                {t('landing.footer.links')}
+              </p>
+              <ul className="list-none p-0 mt-3 mb-0 grid gap-2 text-[16.5px]">
+                <li>
+                  <Link to="/login" className="text-[rgba(226,243,229,0.92)] [text-decoration:none] hover:text-white hover:underline">
+                    {t('landing.login')}
+                  </Link>
+                </li>
+                <li>
+                  <a href={`tel:${STAYWISE_PHONE.tel}`} className="text-[rgba(226,243,229,0.92)] [text-decoration:none] hover:text-white hover:underline">
+                    {t('landing.call')}
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-[13px] font-[750] tracking-[1.4px] text-[#9ec9ab] m-0">
+                {t('landing.footer.talk')}
+              </p>
+              <a
+                href={`tel:${STAYWISE_PHONE.tel}`}
+                className="mt-3 inline-flex items-center gap-2 text-[21px] font-[650] text-white [text-decoration:none] hover:underline whitespace-nowrap"
+              >
+                <Icon name="phone" size={18} />
+                {STAYWISE_PHONE.display}
+              </a>
+              <p className="text-[rgba(170,205,180,0.75)] text-[15px] mt-1.5 mb-0">
+                {t('landing.footer.hours')}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-9 pt-4 border-t border-[rgba(198,238,210,0.16)] flex flex-wrap items-center justify-between gap-2 text-[14.5px] text-[rgba(170,205,180,0.8)]">
+            <span>© {new Date().getFullYear()} Staywise</span>
+            <span>{t('landing.footer.madeIn')}</span>
+          </div>
+        </div>
       </footer>
 
       {/* the one thing to do, always in reach on a phone */}
