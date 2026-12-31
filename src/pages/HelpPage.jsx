@@ -1,4 +1,5 @@
 import { useLanguage } from '../i18n/LanguageContext.jsx'
+import { Icon } from '../components/Icon.jsx'
 
 /** The questions owners ask most, in the order a new hostel meets them. */
 const SECTIONS = ['start', 'rooms', 'checkin', 'payment', 'change', 'checkout', 'reports', 'language']
@@ -43,7 +44,21 @@ export default function HelpPage() {
           )
         })}
 
-        <p className="text-text-muted text-[17px] leading-[1.6] mt-1 mx-0 mb-0">{t('help.stuck')}</p>
+        <section className="bg-[rgba(255,_255,_255,_0.94)] border border-accent-strong rounded-[15px] p-6 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] max-mobile:rounded-[13px] max-mobile:p-[17px]">
+          <h2 className="font-serif text-[22px] font-medium text-heading-strong m-0">
+            {t('help.callTitle')}
+          </h2>
+          <p className="text-text-subtle text-[17px] leading-[1.6] mt-1.5 mx-0 mb-4">
+            {t('help.callHint')}
+          </p>
+          <a
+            href="tel:+917989737195"
+            className="inline-flex items-center gap-2.5 h-[52px] rounded-[11px] px-5 text-[21px] font-[650] border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] [text-decoration:none] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] whitespace-nowrap"
+          >
+            <Icon name="phone" size={20} />
+            79897 37195
+          </a>
+        </section>
       </div>
     </div>
   )

@@ -123,9 +123,10 @@ export const translations = {
     'help.checkout.s3': 'What he still owes stays on the rent page until it is paid.',
     'help.reports.title': 'Reports',
     'help.reports.s1': 'Reports shows what came in, what was billed, what is still owed and how full the hostel is, this month and for the last six.',
+    'help.callTitle': 'Still stuck? Call us',
+    'help.callHint': 'Talk to the Staywise team directly — we can walk you through it.',
     'help.language.title': 'Language',
     'help.language.s1': 'English / తెలుగు at the bottom of the side menu switches the whole app.',
-    'help.stuck': 'Still stuck? Show this page to the person who set up Staywise for your hostel.',
 
     'nav.open': 'Open navigation',
     'nav.close': 'Close navigation',
@@ -737,9 +738,10 @@ export const translations = {
     'help.checkout.s3': 'అతని బాకీ ఉంటే అది రెంట్ పేజీలో చెల్లించే వరకు ఉంటుంది.',
     'help.reports.title': 'రిపోర్ట్స్',
     'help.reports.s1': 'Reports లో ఈ నెలకు, గత ఆరు నెలలకు వచ్చినది, బిల్ చేసినది, బాకీ, హాస్టల్ ఎంత నిండిందో కనిపిస్తుంది.',
+    'help.callTitle': 'ఇంకా సందేహం ఉందా? మాకు కాల్ చేయండి',
+    'help.callHint': 'Staywise టీమ్‌తో నేరుగా మాట్లాడండి — మేము దశలవారీగా చెప్పిస్తాము.',
     'help.language.title': 'భాష',
     'help.language.s1': 'సైడ్ మెనూ కింద ఉన్న English / తెలుగు మొత్తం యాప్‌ను మారుస్తుంది.',
-    'help.stuck': 'ఇంకా సందేహం ఉందా? మీ హాస్టల్‌కు Staywise సెట్ చేసిన వ్యక్తికి ఈ పేజీ చూపండి.',
 
     'nav.open': 'నావిగేషన్ తెరవండి',
     'nav.close': 'నావిగేషన్ మూసివేయండి',
