@@ -249,14 +249,27 @@ export default function RentPage() {
             <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[13px] max-mobile:grid-cols-[1fr] [.mobile-first-page_&]:grid-cols-[1fr] [.mobile-first-page_&]:gap-3 compact:[.mobile-first-page_&]:grid-cols-[repeat(2,_minmax(0,_1fr))]">
               <label>
                 {t('form.paymentAmount')}
-                <input
-                  required
-                  min="0.01"
-                  step="0.01"
-                  type="number"
-                  value={form.amount}
-                  onChange={(event) => setForm({ ...form, amount: event.target.value })}
-                />
+                <span className="relative block [&_input]:pr-10">
+                  <input
+                    required
+                    min="0.01"
+                    step="0.01"
+                    type="number"
+                    value={form.amount}
+                    onChange={(event) => setForm({ ...form, amount: event.target.value })}
+                  />
+                  {form.amount !== '' && (
+                    <button
+                      type="button"
+                      aria-label={t('common.clear')}
+                      title={t('common.clear')}
+                      onClick={() => setForm({ ...form, amount: '' })}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 grid place-items-center rounded-full border-0 bg-transparent text-[22px] leading-none text-text-muted cursor-pointer hover:bg-[#eef2ee] hover:text-ink"
+                    >
+                      ×
+                    </button>
+                  )}
+                </span>
               </label>
               <label>
                 {t('form.paymentDate')}

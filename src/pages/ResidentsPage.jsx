@@ -325,8 +325,8 @@ export default function ResidentsPage() {
   const noResidentsAtAll = (residentPage?.statusCounts?.ALL ?? 0) === 0
   const statusCounts = residentPage?.statusCounts ?? {}
   const tabs = [
-    ['ALL', t('status.all')],
     ['ACTIVE', t('status.active')],
+    ['ALL', t('status.all')],
     ['CHECKED_OUT', t('status.checkedOut')],
   ]
   const availableBeds = beds.filter(
