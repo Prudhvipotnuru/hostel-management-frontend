@@ -8,6 +8,7 @@ import RoomSettingsPage from './pages/RoomSettingsPage.jsx'
 import RentPage from './pages/RentPage.jsx'
 import DepositsPage from './pages/DepositsPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
+import HelpPage from './pages/HelpPage.jsx'
 import ReportsPage from './pages/ReportsPage.jsx'
 import { RequireFeature } from './components/RequireFeature.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -58,6 +59,7 @@ const router = createBrowserRouter([
       { path: 'rooms/:id/settings', element: <RoomSettingsPage /> },
       { path: 'rent', element: <RentPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'help', element: <HelpPage /> },
       { path: 'reports', element: <ReportsPage /> },
       {
         path: 'deposits',
