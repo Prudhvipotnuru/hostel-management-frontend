@@ -34,11 +34,13 @@ export default function AppLayout() {
   const activeItem = navigation.find(
     (item) => item.to === location.pathname || (item.to !== '/' && location.pathname.startsWith(item.to + '/')),
   )
-  const title = activeItem
-    ? t(activeItem.key)
-    : location.pathname === '/hostels/new'
-      ? t('nav.newHostel')
-      : t('nav.overview')
+  // pages that are not in the side menu still need a name up top
+  const otherTitles = {
+    '/hostels/new': t('nav.newHostel'),
+    '/settings': t('nav.settings'),
+    '/help': t('nav.help'),
+  }
+  const title = activeItem ? t(activeItem.key) : (otherTitles[location.pathname] ?? t('nav.overview'))
   const today = formatLongDate(new Date())
 
   async function signOut() {
@@ -149,7 +151,11 @@ export default function AppLayout() {
               ))}
             </div>
           </div>
-          <div className="bg-[rgba(255,_255,_255,_0.065)] border border-[#edf0eb] rounded-[11px] p-3 flex items-center gap-[9px] mt-0 mx-[1px] mb-3.5 [&>div:nth-child(2)]:flex-1 [&_strong]:block [&_span]:block [&_strong]:text-[18px] [&_strong]:font-[650] [&_span]:text-[#a9c0ae] [&_span]:text-[17px] [&_span]:mt-[3px] [&>svg]:text-[#9fc2a6] border-[rgba(230,_245,_233,_0.12)] text-[#f3f8f3] mb-[15px]">
+          <Link
+            to="/help"
+            onClick={() => setMenuOpen(false)}
+            className="bg-[rgba(255,_255,_255,_0.065)] border border-[#edf0eb] rounded-[11px] p-3 flex items-center gap-[9px] mt-0 mx-[1px] mb-3.5 [&>div:nth-child(2)]:flex-1 [&_strong]:block [&_span]:block [&_strong]:text-[18px] [&_strong]:font-[650] [&_span]:text-[#a9c0ae] [&_span]:text-[17px] [&_span]:mt-[3px] [&>svg]:text-[#9fc2a6] border-[rgba(230,_245,_233,_0.12)] text-[#f3f8f3] mb-[15px] [text-decoration:none] hover:bg-[rgba(255,_255,_255,_0.11)]"
+          >
             <div className="w-5.5 h-5.5 rounded-[50%] border border-[#c7d2c6] grid place-items-center text-[#b2d8b8] font-serif text-[19px] border-[rgba(223,_246,_228,_0.45)]">
               ?
             </div>
@@ -158,7 +164,7 @@ export default function AppLayout() {
               <span>{t('nav.helpCenter')}</span>
             </div>
             <Icon name="arrow" size={15} />
-          </div>
+          </Link>
           <div className="relative w-full border-t border-t-[#edf0ec] border-[rgba(231,_247,_235,_0.15)] pt-[15px] flex items-center text-left gap-[9px] text-[#f2f7f1]">
             <span className="w-8 h-8 rounded-[50%] bg-[#d9ebdd] text-[#27563a] grid place-items-center text-[19px] font-bold">
               {owner?.fullName?.[0]?.toUpperCase() || 'O'}
@@ -237,7 +243,10 @@ export default function AppLayout() {
             {t('nav.footer')}
           </span>
           <span>
-            {t('nav.helpCenter')} <b>·</b> {t('nav.feedback')}
+            <Link to="/help" className="text-inherit [text-decoration:none] hover:underline">
+              {t('nav.helpCenter')}
+            </Link>{' '}
+            <b>·</b> {t('nav.feedback')}
           </span>
         </footer>
       </main>
