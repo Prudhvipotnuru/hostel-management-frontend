@@ -1,5 +1,6 @@
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { Icon } from '../components/Icon.jsx'
+import { STAYWISE_PHONE } from '../utils/contact.js'
 
 /** The questions owners ask most, in the order a new hostel meets them. */
 const SECTIONS = ['start', 'rooms', 'checkin', 'payment', 'change', 'checkout', 'reports', 'language']
@@ -52,11 +53,11 @@ export default function HelpPage() {
             {t('help.callHint')}
           </p>
           <a
-            href="tel:+917989737195"
+            href={`tel:${STAYWISE_PHONE.tel}`}
             className="inline-flex items-center gap-2.5 h-[52px] rounded-[11px] px-5 text-[21px] font-[650] border border-accent-strong text-on-accent bg-[linear-gradient(135deg,_#347d50,_#236442)] [text-decoration:none] hover:bg-[linear-gradient(135deg,_#286c43,_#1b5535)] whitespace-nowrap"
           >
             <Icon name="phone" size={20} />
-            79897 37195
+            {STAYWISE_PHONE.display}
           </a>
         </section>
       </div>
