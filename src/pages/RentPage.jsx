@@ -105,6 +105,25 @@ export default function RentPage() {
     }
   }, [load])
 
+  /** The red due chip: open the payment form with that resident and that amount. */
+  function payDue(balance) {
+    setError('')
+    setSuccess('')
+    setPaymentKey(newPaymentKey())
+    setForm({
+      residentId: balance.residentId,
+      amount: String(Number(balance.amountDue)),
+      paymentDate: today(),
+      method: 'UPI',
+      referenceNumber: '',
+      note: '',
+    })
+    setShowForm(true)
+    setTimeout(() => {
+      document.getElementById('payment-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 60)
+  }
+
   async function submitPayment(event) {
     event.preventDefault()
     setSaving(true)
@@ -210,7 +229,7 @@ export default function RentPage() {
         </div>
       )}
       {showForm && (
-        <section className="payment-entry-panel bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
+        <section id="payment-form" className="payment-entry-panel bg-[rgba(255,_255,_255,_0.94)] border border-line-soft rounded-[15px] min-w-0 p-6 mb-[15px] [&_h2]:mb-0.5 [.mobile-first-page_&]:p-4 [.mobile-first-page_&]:mb-3.5 shadow-[0_8px_26px_rgba(29,_55,_39,_0.055)] overflow-hidden [&_h2]:m-0 [&_h2]:text-heading-strong [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-medium max-mobile:rounded-[13px] max-mobile:p-[17px]">
           <form
             className="inline-form"
             onSubmit={submitPayment}
@@ -230,14 +249,27 @@ export default function RentPage() {
             <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[13px] max-mobile:grid-cols-[1fr] [.mobile-first-page_&]:grid-cols-[1fr] [.mobile-first-page_&]:gap-3 compact:[.mobile-first-page_&]:grid-cols-[repeat(2,_minmax(0,_1fr))]">
               <label>
                 {t('form.paymentAmount')}
-                <input
-                  required
-                  min="0.01"
-                  step="0.01"
-                  type="number"
-                  value={form.amount}
-                  onChange={(event) => setForm({ ...form, amount: event.target.value })}
-                />
+                <span className="relative block [&_input]:pr-10">
+                  <input
+                    required
+                    min="0.01"
+                    step="0.01"
+                    type="number"
+                    value={form.amount}
+                    onChange={(event) => setForm({ ...form, amount: event.target.value })}
+                  />
+                  {form.amount !== '' && (
+                    <button
+                      type="button"
+                      aria-label={t('common.clear')}
+                      title={t('common.clear')}
+                      onClick={() => setForm({ ...form, amount: '' })}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 grid place-items-center rounded-full border-0 bg-transparent text-[22px] leading-none text-text-muted cursor-pointer hover:bg-[#eef2ee] hover:text-ink"
+                    >
+                      ×
+                    </button>
+                  )}
+                </span>
               </label>
               <label>
                 {t('form.paymentDate')}
@@ -431,7 +463,7 @@ export default function RentPage() {
                 to={`/residents/${balance.residentId}?from=rent`}
                 className="block [text-decoration:none] text-inherit rounded-[12px] focus-visible:outline-3 focus-visible:outline-accent"
               >
-                <BalanceCard balance={balance}  hostelName={selectedHostel?.name}/>
+                <BalanceCard balance={balance} hostelName={selectedHostel?.name} onPay={payDue} />
               </Link>
             ))}
           </div>

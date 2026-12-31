@@ -4,9 +4,14 @@ import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { isoDay, shortDay } from '../utils/billing.js'
 import { useDialogClose } from '../utils/dialog.js'
 import { lastDayOf } from '../utils/formatters.js'
+import {
+  deductFromDeposit,
+  depositForDues,
+  round2,
+  unusedRefundAmount,
+} from '../utils/checkout.js'
 
 const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
-const round2 = (n) => Math.round(n * 100) / 100
 const CARD = 'rounded-[12px] border border-[#dbe7dc] bg-surface p-3'
 const ROW = 'flex items-baseline justify-between gap-3'
 const FIELD =
@@ -37,6 +42,13 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
   // what the owner decides to charge for the stay; '' = the days he stayed
   // null = the calculated amount, '' = the owner cleared the field
   const [charge, setCharge] = useState(null)
+  // the box the owner types in, and the value the preview asks for - one
+  // request when the typing stops instead of one per keystroke
+  const [chargeQuery, setChargeQuery] = useState(null)
+  useEffect(() => {
+    const timer = setTimeout(() => setChargeQuery(charge), 300)
+    return () => clearTimeout(timer)
+  }, [charge])
   const depositTouched = useRef(false)
   // a tap outside closes it, unless the checkout is being saved
   const backdrop = useDialogClose(() => {
@@ -51,14 +63,15 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
     api
       .get(
         `/residents/${resident.id}/checkout-preview?on=${date}${
-          charge !== null && charge !== '' && Number(charge) >= 0 ? `&charge=${charge}` : ''
+          chargeQuery !== null && chargeQuery !== '' && Number(chargeQuery) >= 0
+            ? `&charge=${chargeQuery}`
+            : ''
         }`,
         { hostelId },
       )
       .then((rows) => {
         if (!active) return
         setPreview(rows)
-        setRefundAmount('')
         // owes money and has a deposit: clear the dues with it unless the
         // owner says otherwise - a refund while he still owes makes no sense
         if (!depositTouched.current) {
@@ -76,22 +89,19 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
     return () => {
       active = false
     }
-  }, [resident.id, hostelId, date, charge])
+  }, [resident.id, hostelId, date, chargeQuery])
 
   const due = Number(preview?.amountDue || 0)
   const unused = Number(preview?.unusedRent || 0)
   const depositHeld = Number(preview?.depositHeld || 0)
 
-  const usedForDues = useDeposit && due > 0 && depositHeld > 0 ? round2(Math.min(due, depositHeld)) : 0
+  const usedForDues = depositForDues(due, depositHeld, useDeposit)
   const remainingDue = round2(due - usedForDues)
-  // what he still owes beyond the bill being settled: dues from earlier periods
+  // what the deposit still holds after the dues took their share
   const heldAfterDues = round2(depositHeld - usedForDues)
-  const deducted = Math.min(Math.max(Number(deductAmount) || 0, 0), heldAfterDues)
+  const deducted = deductFromDeposit(deductAmount, heldAfterDues)
   const depositRefund = round2(heldAfterDues - deducted)
-  const unusedRefund =
-    unusedRent === 'REFUND'
-      ? round2(Math.min(Number(refundAmount) > 0 ? Number(refundAmount) : unused, unused))
-      : 0
+  const unusedRefund = unusedRent === 'REFUND' ? unusedRefundAmount(unused, refundAmount) : 0
   const totalRefund = round2(depositRefund + unusedRefund)
 
   // what is left of the deposit after the dues is all that can be deducted
@@ -152,6 +162,8 @@ export default function CheckoutDialog({ resident, hostelId, onClose, onDone }) 
             onChange={(e) => {
               setDate(e.target.value)
               setCharge(null)
+              // another date is another unused-rent figure: start it over
+              setRefundAmount('')
             }}
             className="block w-full mt-[5px] min-h-11 rounded-[9px] border border-line px-2.5 text-[17px]"
           />

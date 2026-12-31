@@ -9,6 +9,7 @@ import { usePageSize } from '../hooks/usePageSize.js'
 import CheckInForm from '../components/CheckInForm.jsx'
 import CheckoutDialog from '../components/CheckoutDialog.jsx'
 import { useDialogClose } from '../utils/dialog.js'
+import { cycleLabel } from '../utils/cycle.js'
 import { billFor } from '../utils/billing.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 
@@ -37,18 +38,6 @@ function groupRooms(beds) {
     .sort((a, b) => a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true }))
 }
 
-const ordinal = (n) =>
-  `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
-
-/** The rent cycle in plain words: Monthly · 26th, Daily stay. */
-function cycleLabel(resident, t) {
-  if (resident.billingMode === 'DAILY') return t('res.dailyStay')
-  const day = Number(resident.cycleDay) || 1
-  if (resident.billingMethod === 'FIRST_OF_MONTH') return t('res.cycleFirst')
-  if (resident.billingMethod === 'CUSTOM_DAY') return t('res.cycleEvery').replace('{day}', ordinal(day))
-  return t('res.cycleJoining').replace('{day}', ordinal(day))
-}
-
 export default function ResidentsPage() {
   const { t } = useLanguage()
   const [page, setPage] = useState(0)
@@ -66,7 +55,8 @@ export default function ResidentsPage() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
-  const [statusTab, setStatusTab] = useState('ALL')
+  // the people who live here now: checked-out ones are one tab away
+  const [statusTab, setStatusTab] = useState('ACTIVE')
   const [rowMenu, setRowMenu] = useState(null)
   const [checkoutResident, setCheckoutResident] = useState(null)
   const rentBackdrop = useDialogClose(() => setRentEditResident(null))
@@ -112,24 +102,46 @@ export default function ResidentsPage() {
     })
   }
 
-  const load = useCallback(async () => {
-    const [residentPage, bedList, rentList, roomPage] = await Promise.all([
-      api.get(
-        `/residents?page=${page}&size=${PAGE_SIZE}&status=${statusTab}&search=${encodeURIComponent(query)}`,
-        { hostelId: selectedHostel.id },
-      ),
-      api.get('/beds', { hostelId: selectedHostel.id }),
-      api.get('/rent-records?outstandingOnly=true', { hostelId: selectedHostel.id }),
-      api.get('/rooms?size=200', { hostelId: selectedHostel.id }),
-    ])
-    setRoomRates(
-      Object.fromEntries((roomPage.content || []).map((room) => [room.id, room])),
+  // the list itself: it answers to the page, the tab and the search
+  const loadResidents = useCallback(async () => {
+    const residentPage = await api.get(
+      `/residents?page=${page}&size=${PAGE_SIZE}&status=${statusTab}&search=${encodeURIComponent(query)}`,
+      { hostelId: selectedHostel.id },
     )
     setResidents(residentPage.content || [])
     setResidentPage(residentPage)
+  }, [selectedHostel, page, PAGE_SIZE, statusTab, query])
+
+  // what the check-in form and the row actions need: it answers to the hostel
+  // alone, so flipping a page or typing a search does not ask for it again
+  const loadSupport = useCallback(async () => {
+    const [bedList, rentList, roomPage, hostels] = await Promise.all([
+      api.get('/beds', { hostelId: selectedHostel.id }),
+      api.get('/rent-records?outstandingOnly=true', { hostelId: selectedHostel.id }),
+      api.get('/rooms?size=200', { hostelId: selectedHostel.id }),
+      api.get('/hostels'),
+    ])
+    setRoomRates(Object.fromEntries((roomPage.content || []).map((room) => [room.id, room])))
     setBeds(bedList)
     setRentRecords(rentList)
-  }, [selectedHostel, page, PAGE_SIZE, statusTab, query])
+    const current = hostels.find((item) => item.id === selectedHostel.id)
+    setHostelDailyRate(current?.defaultDailyRate ?? '')
+    setForm((prev) => ({
+      ...prev,
+      monthlyRent: current?.defaultMonthlyRent ?? '',
+      // the per-day figure for a part month: the hostel's proration rate,
+      // or the monthly fee divided by 30
+      dailyRate:
+        current?.defaultProrationRate ??
+        (Number(current?.defaultMonthlyRent) > 0
+          ? (Number(current.defaultMonthlyRent) / 30).toFixed(2)
+          : ''),
+    }))
+  }, [selectedHostel])
+
+  const load = useCallback(async () => {
+    await Promise.all([loadResidents(), loadSupport()])
+  }, [loadResidents, loadSupport])
 
   useEffect(() => {
     setPage(0)
@@ -148,23 +160,9 @@ export default function ResidentsPage() {
   useEffect(() => {
     let active = true
     setLoading(true)
-    Promise.all([load(), api.get('/hostels')])
-      .then(([, hostels]) => {
-        if (!active) return
-        const current = hostels.find((item) => item.id === selectedHostel.id)
-        setHostelDailyRate(current?.defaultDailyRate ?? '')
-        setForm((prev) => ({
-          ...prev,
-          monthlyRent: current?.defaultMonthlyRent ?? '',
-          // the per-day figure for a part month: the hostel's proration rate,
-          // or the monthly fee divided by 30
-          dailyRate:
-            current?.defaultProrationRate ??
-            (Number(current?.defaultMonthlyRent) > 0
-              ? (Number(current.defaultMonthlyRent) / 30).toFixed(2)
-              : ''),
-        }))
-        setError('')
+    loadResidents()
+      .then(() => {
+        if (active) setError('')
       })
       .catch((err) => {
         if (active) setError(err.message)
@@ -175,7 +173,11 @@ export default function ResidentsPage() {
     return () => {
       active = false
     }
-  }, [load, selectedHostel])
+  }, [loadResidents])
+
+  useEffect(() => {
+    loadSupport().catch(() => {})
+  }, [loadSupport])
 
   function checkIn(event) {
     event.preventDefault()
@@ -185,7 +187,8 @@ export default function ResidentsPage() {
       email: form.email || null,
       billingStartOn: form.billingStartOn || null,
       billingStartTouched: undefined,
-      openingBalance: form.openingBalance ? Number(form.openingBalance) : null,
+      // nothing owed is the same as an empty box: 0 would fail the minimum of 0.01
+      openingBalance: Number(form.openingBalance) > 0 ? Number(form.openingBalance) : null,
       monthlyRent: Number(form.monthlyRent),
       dailyRate: Number(form.dailyRate),
       cycleDay: form.billingMethod === 'CUSTOM_DAY' ? Number(form.cycleDay) : null,
@@ -318,12 +321,12 @@ export default function ResidentsPage() {
   }
 
   const visible = residents
-  const searching = query.length > 0 || statusTab !== 'ALL'
+  const searching = query.length > 0
   const noResidentsAtAll = (residentPage?.statusCounts?.ALL ?? 0) === 0
   const statusCounts = residentPage?.statusCounts ?? {}
   const tabs = [
-    ['ALL', t('status.all')],
     ['ACTIVE', t('status.active')],
+    ['ALL', t('status.all')],
     ['CHECKED_OUT', t('status.checkedOut')],
   ]
   const availableBeds = beds.filter(
@@ -391,7 +394,7 @@ export default function ResidentsPage() {
             />
           </div>
           <span className="text-[17px] text-[#435649] font-[650] [&_span]:text-[#b5bdb5] [&_span]:py-0 [&_span]:px-1">
-            {t('res.count', { count: residents.length })}
+            {t('res.count', { count: residentPage?.totalElements ?? residents.length })}
           </span>
         </div>
         <div className="flex items-center gap-1.5 px-[19px] pt-3 pb-2 max-mobile:px-3">
@@ -428,8 +431,10 @@ export default function ResidentsPage() {
             <h2>{noResidentsAtAll ? t('empty.noResidents') : t('empty.noMatchingResidents')}</h2>
             <p>
               {searching
-                ? 'Try a different name, phone number or room.'
-                : 'Check in your first resident to create their hostel record and initial rent records.'}
+                ? t('empty.noMatchHint')
+                : noResidentsAtAll
+                  ? 'Check in your first resident to create their hostel record and initial rent records.'
+                  : t('empty.tryAnotherTab')}
             </p>
             {noResidentsAtAll && (
               <button
@@ -513,7 +518,7 @@ export default function ResidentsPage() {
                         (resident.billingMode === 'DAILY' ? resident.dailyRate : resident.monthlyRent) || 0,
                       ).toLocaleString('en-IN')}
                       <span className="ml-1 text-[13px] font-normal text-[#7c877c]">
-                        {resident.billingMode === 'DAILY' ? t('res.perDay') : t('res.perMonth')}
+                        / {resident.billingMode === 'DAILY' ? t('res.perDay') : t('res.perMonth')}
                       </span>
                     </td>
                     <td>
@@ -596,7 +601,7 @@ export default function ResidentsPage() {
                   setAllocationDate(today())
                 }}
               >
-                Assign bed
+                {t('act.assignBed')}
               </button>
             )}
           </div>

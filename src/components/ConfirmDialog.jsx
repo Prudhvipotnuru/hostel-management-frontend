@@ -43,8 +43,10 @@ export default function ConfirmDialog({
         onClick={(event) => event.stopPropagation()}
       >
         <h2 className="font-serif text-[22px] font-medium text-heading-strong m-0">{title}</h2>
+        {/* a div, not a p: some callers pass a block of rows (the check-in
+            summary), and a p cannot hold a div */}
         {message && (
-          <p className="text-[17px] leading-[1.55] text-text-subtle mt-2.5 mb-0">{message}</p>
+          <div className="text-[17px] leading-[1.55] text-text-subtle mt-2.5 mb-0">{message}</div>
         )}
         <div className="mt-5 flex gap-2 justify-end max-mobile:flex-col-reverse">
           <button
