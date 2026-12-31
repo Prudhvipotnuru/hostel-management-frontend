@@ -55,7 +55,8 @@ export default function ResidentsPage() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
-  const [statusTab, setStatusTab] = useState('ALL')
+  // the people who live here now: checked-out ones are one tab away
+  const [statusTab, setStatusTab] = useState('ACTIVE')
   const [rowMenu, setRowMenu] = useState(null)
   const [checkoutResident, setCheckoutResident] = useState(null)
   const rentBackdrop = useDialogClose(() => setRentEditResident(null))
@@ -320,7 +321,7 @@ export default function ResidentsPage() {
   }
 
   const visible = residents
-  const searching = query.length > 0 || statusTab !== 'ALL'
+  const searching = query.length > 0
   const noResidentsAtAll = (residentPage?.statusCounts?.ALL ?? 0) === 0
   const statusCounts = residentPage?.statusCounts ?? {}
   const tabs = [
@@ -431,7 +432,9 @@ export default function ResidentsPage() {
             <p>
               {searching
                 ? t('empty.noMatchHint')
-                : 'Check in your first resident to create their hostel record and initial rent records.'}
+                : noResidentsAtAll
+                  ? 'Check in your first resident to create their hostel record and initial rent records.'
+                  : t('empty.tryAnotherTab')}
             </p>
             {noResidentsAtAll && (
               <button

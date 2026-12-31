@@ -4,11 +4,18 @@ import { Icon } from './Icon.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { useFeatures } from '../hooks/useFeatures.js'
 
-export function BalanceCard({ balance, hostelName }) {
+export function BalanceCard({ balance, hostelName, onPay }) {
   const { t, translateCode } = useLanguage()
   const due = Number(balance.amountDue)
   const credit = Number(balance.rentCredit)
   const state = due > 0 ? 'due' : credit > 0 ? 'credit' : 'clear'
+  const CHIP = `flex-none rounded-[9px] py-[7px] px-[9px] text-[16px] font-bold whitespace-nowrap [&.due]:bg-danger-soft [&.due]:text-[#a34430] [&.credit]:bg-[#e9f5eb] [&.credit]:text-[#286b3b] [&.clear]:bg-[#f0f2ef] [&.clear]:text-[#6d786f] ${state}`
+  const chipText =
+    state === 'due'
+      ? t('rent.amountDue', { amount: money(due) })
+      : state === 'credit'
+        ? `${money(credit)} credit`
+        : t('rent.filterSettled')
   return (
     <article className="min-w-0 border border-line-faint rounded-[12px] bg-surface p-[13px] hover:-translate-y-[2px] hover:shadow-[0_13px_30px_rgba(29,_55,_39,_0.09)] border-line-faint shadow-[0_3px_12px_rgba(31,_60,_41,_0.025)] [transition:transform_0.16s_ease,_box-shadow_0.16s_ease]">
       <div className="flex flex-wrap items-center gap-2.5 min-w-0">
@@ -35,15 +42,27 @@ export function BalanceCard({ balance, hostelName }) {
           )}
         </div>
         <div className="flex items-center gap-2 flex-none max-mobile:basis-full max-mobile:justify-end max-mobile:mt-1">
-        <span
-          className={`flex-none rounded-[9px] py-[7px] px-[9px] text-[16px] font-bold whitespace-nowrap [&.due]:bg-danger-soft [&.due]:text-[#a34430] [&.credit]:bg-[#e9f5eb] [&.credit]:text-[#286b3b] [&.clear]:bg-[#f0f2ef] [&.clear]:text-[#6d786f] ${state}`}
-        >
-          {state === 'due'
-            ? t('rent.amountDue', { amount: money(due) })
-            : state === 'credit'
-              ? `${money(credit)} credit`
-              : t('rent.filterSettled')}
-        </span>
+        {onPay && state === 'due' ? (
+          // the red amount is the one thing the owner wants to act on: a tap
+          // opens the payment form already filled with it
+          <button
+            type="button"
+            title={t('act.recordPayment')}
+            aria-label={`${t('act.recordPayment')} — ${balance.residentName}`}
+            className={`${CHIP} cursor-pointer border-0 hover:brightness-95`}
+            // the card sits inside a Link: without this the router swallows the
+            // tap and opens the resident instead of the payment form
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              onPay(balance)
+            }}
+          >
+            {chipText}
+          </button>
+        ) : (
+          <span className={CHIP}>{chipText}</span>
+        )}
         <WhatsAppReminder balance={balance} hostelName={hostelName} />
         </div>
       </div>
