@@ -85,7 +85,7 @@
   }
 
   body {
-    @apply m-0 min-h-screen min-w-[360px];
+    @apply m-0 min-h-dvh min-w-[360px];
   }
 
   button {
