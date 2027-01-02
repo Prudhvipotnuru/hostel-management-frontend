@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { STAYWISE_PHONE } from '../utils/contact.js'
+import { useInstallPrompt } from '../hooks/useInstallPrompt.js'
 
 /** What an owner gets, in the order they meet it. */
 const FEATURES = [
@@ -20,6 +21,7 @@ const STEPS = ['checkin', 'payment', 'dues']
 export default function LandingPage() {
   const { owner, ready } = useAuth()
   const { t, lang, setLang, languages } = useLanguage()
+  const { canInstall, install } = useInstallPrompt()
   if (ready && owner) return <Navigate to="/" replace />
 
   return (
@@ -83,6 +85,16 @@ export default function LandingPage() {
                 <Icon name="arrow" size={18} />
                 {t('landing.login')}
               </Link>
+              {canInstall && (
+                <button
+                  type="button"
+                  onClick={install}
+                  className="inline-flex items-center justify-center gap-2 h-[52px] rounded-[11px] px-6 text-[19px] font-[650] border border-[rgba(198,238,210,0.45)] bg-[rgba(126,_214,150,0.16)] text-white cursor-pointer hover:bg-[rgba(126,_214,150,0.26)] max-mobile:w-full"
+                >
+                  <Icon name="download" size={18} />
+                  {t('landing.install')}
+                </button>
+              )}
               <a
                 href={`tel:${STAYWISE_PHONE.tel}`}
                 className="inline-flex items-center justify-center gap-2 h-[52px] rounded-[11px] px-6 text-[19px] font-[650] border border-[rgba(198,238,210,0.45)] text-white [text-decoration:none] hover:bg-[rgba(255,255,255,0.09)] max-mobile:w-full"
