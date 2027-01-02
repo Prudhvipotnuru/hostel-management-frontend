@@ -25,7 +25,7 @@ export default function LandingPage() {
   if (ready && owner) return <Navigate to="/" replace />
 
   return (
-    <main className="min-h-dvh bg-[#f3f7f2] text-ink max-mobile:pb-[calc(86px_+_env(safe-area-inset-bottom))]">
+    <main className="min-h-screen min-h-dvh bg-[#f3f7f2] text-ink max-mobile:pb-[calc(86px_+_env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-20 border-b border-[#e3ebe2] bg-[rgba(243,247,242,0.88)] [backdrop-filter:blur(14px)]">
         <div className="w-[min(1080px,_100%)] mx-auto px-5 h-16 flex items-center justify-between gap-3 max-mobile:px-4 max-mobile:h-14">
           <span className="flex items-center gap-2.5">

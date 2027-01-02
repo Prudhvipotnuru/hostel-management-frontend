@@ -49,7 +49,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#f6f7f5] text-[#202a24] flex min-h-dvh bg-[radial-gradient(ellipse_at_85%_2%,_rgba(215,_236,_218,_0.42),_transparent_31%),_#f4f7f3]">
+    <div className="min-h-screen min-h-dvh bg-[#f6f7f5] text-[#202a24] flex min-h-screen min-h-dvh bg-[radial-gradient(ellipse_at_85%_2%,_rgba(215,_236,_218,_0.42),_transparent_31%),_#f4f7f3]">
       <aside
         id="owner-navigation"
         className={`sidebar fixed inset-y-0 left-0 right-auto w-66 bg-[linear-gradient(165deg,_#173d2c_0%,_#123424_64%,_#102d21_100%)] border-r border-r-[#e9ece8] flex flex-col pt-6 px-4 pb-4 z-20 overflow-y-auto overscroll-contain max-mobile:z-40 max-tablet:w-57.5 max-mobile:w-[min(310px,_86vw)] max-mobile:transition-transform max-mobile:duration-[380ms] max-mobile:ease-[cubic-bezier(0.32,0.72,0,1)] max-mobile:will-change-transform motion-reduce:max-mobile:transition-none border-0 text-[#f2f7f1] shadow-[10px_0_35px_rgba(19,_51,_34,_0.08)] max-mobile:pt-5.5 max-mobile:px-4 max-mobile:pb-[calc(92px_+_env(safe-area-inset-bottom))] wide:w-69 ${menuOpen ? 'max-mobile:translate-x-0' : 'max-mobile:-translate-x-full'}`}
@@ -216,7 +216,7 @@ export default function AppLayout() {
         }`}
       />
 
-      <main className="w-[calc(100%_-_264px)] ml-66 min-h-dvh flex flex-col max-mobile:pb-[calc(92px_+_env(safe-area-inset-bottom))] max-tablet:w-[calc(100%_-_230px)] max-tablet:ml-57.5 max-mobile:w-full max-mobile:ml-0 wide:w-[calc(100%_-_276px)] wide:ml-69">
+      <main className="w-[calc(100%_-_264px)] ml-66 min-h-screen min-h-dvh flex flex-col max-mobile:pb-[calc(92px_+_env(safe-area-inset-bottom))] max-tablet:w-[calc(100%_-_230px)] max-tablet:ml-57.5 max-mobile:w-full max-mobile:ml-0 wide:w-[calc(100%_-_276px)] wide:ml-69">
         <header className="h-17 [border-bottom:1px_solid_rgba(222,_232,_224,_0.9)] bg-[rgba(249,_251,_248,_0.82)] flex items-center justify-between py-0 px-[clamp(20px,_4vw,_54px)] sticky [top:0] z-10 [backdrop-filter:blur(16px)] max-tablet:py-0 max-tablet:px-[25px] max-mobile:h-15 max-mobile:py-0 max-mobile:px-[15px] max-mobile:justify-start max-mobile:gap-[13px] shadow-[0_3px_16px_rgba(34,_54,_41,_0.025)]">
           <button
             className="hidden max-mobile:block max-mobile:border-0 max-mobile:[background:none] max-mobile:text-[#526153] max-mobile:text-[24px] max-mobile:p-1"
